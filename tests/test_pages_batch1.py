@@ -67,7 +67,14 @@ def test_pages_batch1_batch_assertions(client, auth_client, app):
         "/tools/qr-code",
         "/tools/text-to-speech",
         "/tools/background-remover",
-        "/tools/background-replacer"
+        "/tools/background-replacer",
+        "/tools/photo-repair",
+        "/tools/audio-remover",
+        "/tools/video-enhancer",
+        "/tools/speech-translator",
+        "/tools/video-speech-translator",
+        "/tools/combine-pdf",
+        "/tools/auto-edit-video"
     ]
     for page in pages:
         res = auth_client.get(page)
