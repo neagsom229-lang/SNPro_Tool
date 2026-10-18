@@ -2,70 +2,58 @@ import os
 import ast
 
 def generate_matrix():
-    tools = [
-        "video_downloader", "speech_to_text", "video_to_frames", "pdf_to_word",
-        "images_to_video", "qr_code", "text_to_speech", "background_remover",
-        "background_replacer", "photo_repair", "audio_remover", "video_enhancer",
-        "speech_translator", "combine_pdf", "video_speech_translator", "auto_edit_video"
-    ]
+    tools = {
+        "video_downloader": ["video_downloader", "video-downloader"],
+        "speech_to_text": ["speech_to_text", "speech-to-text"],
+        "video_to_frames": ["video_to_frames", "video-to-frames"],
+        "pdf_to_word": ["pdf_to_word", "pdf-to-word"],
+        "images_to_video": ["images_to_video", "images-to-video"],
+        "qr_code": ["qr_code", "qr-code"],
+        "text_to_speech": ["text_to_speech", "text-to-speech"],
+        "background_remover": ["background_remover", "background-remover"],
+        "background_replacer": ["background_replacer", "background-replacer"],
+        "photo_repair": ["photo_repair", "photo-repair"],
+        "audio_remover": ["audio_remover", "audio-remover"],
+        "video_enhancer": ["video_enhancer", "video-enhancer"],
+        "speech_translator": ["speech_translator", "speech-translator"],
+        "combine_pdf": ["combine_pdf", "combine-pdf"],
+        "video_speech_translator": ["video_speech_translator", "video-speech-translator"],
+        "auto_edit_video": ["auto_edit_video", "auto-edit-video"]
+    }
 
-    # Parse tests/ with AST to resolve test functions and patches
-    tool_patches = {t: [] for t in tools}
+    tool_status = {t: "real" for t in tools}
+    tool_notes = {t: "No patches / local execution" for t in tools}
+
     test_dir = "tests"
     for filename in os.listdir(test_dir):
         if not filename.endswith(".py"):
             continue
         path = os.path.join(test_dir, filename)
         with open(path, "r", encoding="utf-8") as f:
+            code = f.read()
             try:
-                tree = ast.parse(f.read(), filename=filename)
+                tree = ast.parse(code, filename=filename)
             except Exception:
                 continue
 
         for node in ast.walk(tree):
             if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
-                # Find which tool this test exercises
-                matched_tool = None
-                for t in tools:
-                    if t in node.name or t.replace("_", "") in node.name.replace("_", ""):
-                        matched_tool = t
-                        break
-                
-                # Find patches in decorators or body
-                patches = []
-                for deco in node.decorator_list:
-                    if isinstance(deco, ast.Call) and isinstance(deco.func, ast.Name) and "patch" in deco.func.id:
-                        for arg in deco.args:
-                            if isinstance(arg, ast.Constant):
-                                patches.append(str(arg.value))
-                            elif isinstance(arg, ast.Str): # Python <3.8 fallback
-                                patches.append(arg.s)
-                
-                for subnode in ast.walk(node):
-                    if isinstance(subnode, ast.Call) and isinstance(subnode.func, ast.Name) and "patch" in subnode.func.id:
-                        for arg in subnode.args:
-                            if isinstance(arg, ast.Constant):
-                                patches.append(str(arg.value))
-                            elif isinstance(arg, ast.Str):
-                                patches.append(arg.s)
+                # Extract code string of this test function
+                func_code = ast.get_source_segment(code, node) or ""
+                for t, keys in tools.items():
+                    if any(k in node.name or k in func_code for k in keys):
+                        if "apply_async" in func_code:
+                            tool_status[t] = "mocked"
+                            tool_notes[t] = "Patched apply_async"
+                        elif "patch" in func_code or "mock" in func_code:
+                            if tool_status[t] != "mocked":
+                                tool_status[t] = "partial"
+                                tool_notes[t] = "Patched helpers/API"
 
-                if matched_tool and patches:
-                    tool_patches[matched_tool].extend(patches)
-
-    print("\n| Tool Name | Engine Test Status | Patches / Mocks Reported |")
+    print("\n| Tool Name | Engine Test Status | Notes |")
     print("|---|---|---|")
     for t in tools:
-        patches = list(set(tool_patches[t]))
-        if not patches:
-            status = "real"
-            notes = "No patches / local execution"
-        elif any("apply_async" in p or "gtts" in p or "transcribe" in p or "replicate" in p or "openai" in p for p in patches):
-            status = "mocked"
-            notes = f"Patched: {', '.join(patches[:2])}"
-        else:
-            status = "partial"
-            notes = f"Patched helpers: {', '.join(patches[:2])}"
-        print(f"| {t} | {status} | {notes} |")
+        print(f"| {t} | {tool_status[t]} | {tool_notes[t]} |")
 
 if __name__ == "__main__":
     generate_matrix()
