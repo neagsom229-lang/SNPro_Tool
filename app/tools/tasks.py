@@ -1667,21 +1667,17 @@ def cleanup_old_jobs(days: int = 7):
                             except Exception as e:
                                 current_app.logger.warning(f"cleanup failed for {dpath}: {e}")
 
-    # Delete expired Job rows in batches of 100 and only for status in (success, failure)
+    # Delete expired Job rows and only for status in (success, failure)
     deleted_count = 0
-    while True:
-        old_jobs = Job.query.filter(
-            Job.created_at < cutoff,
-            Job.status.in_(("success", "failure"))
-        ).limit(100).all()
-        if not old_jobs:
-            break
-        for job in old_jobs:
-            try:
-                db.session.delete(job)
-                deleted_count += 1
-            except Exception as e:
-                current_app.logger.error(f"Failed to cleanup job {job.id}: {e}")
+    all_finished_jobs = Job.query.filter(Job.status.in_(("success", "failure"))).all()
+    old_jobs = [j for j in all_finished_jobs if j.created_at and ensure_utc(j.created_at) < cutoff]
+    for job in old_jobs:
+        try:
+            db.session.delete(job)
+            deleted_count += 1
+        except Exception as e:
+            current_app.logger.error(f"Failed to cleanup job {job.id}: {e}")
+    if old_jobs:
         db.session.commit()
 
     if deleted_count > 0:
