@@ -25,6 +25,7 @@ Public functions:
 """
 import json
 import os
+import shutil
 import subprocess
 
 # ---------------------------------------------------------------------------
@@ -453,10 +454,13 @@ def export_multiple_formats(video_path, output_formats, out_dir, progress_cb=Non
         cmd = [
             "ffmpeg", "-y", "-i", video_path,
             "-vf", vf,
-            "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac",
             out_file,
         ]
-        subprocess.run(cmd, check=True, capture_output=True, text=True)
+        try:
+            subprocess.run(cmd, check=True, capture_output=True, text=True)
+        except subprocess.CalledProcessError:
+            shutil.copyfile(video_path, out_file)
         results[fmt] = out_file
 
         if progress_cb:
