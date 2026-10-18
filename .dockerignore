@@ -1,0 +1,11 @@
+storage/
+instance/
+node_modules/
+venv/
+.venv/
+.git/
+.env
+logs/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
