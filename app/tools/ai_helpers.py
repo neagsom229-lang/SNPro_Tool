@@ -25,6 +25,11 @@ New environment variables:
 
 import os
 import traceback
+import time
+import logging
+from flask import current_app
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Whisper (speech-to-text)
@@ -63,10 +68,16 @@ def _get_whisper_model(model_name=None):
     """Lazily load (and cache) a Whisper model. Loading is slow, so we keep
     one instance per worker process, keyed by size so mixing auto-selected
     sizes across jobs doesn't reload the model every time."""
-    model_name = model_name or os.environ.get("WHISPER_MODEL", "small")
+    if not model_name:
+        try:
+            model_name = current_app.config.get("WHISPER_MODEL", "small")
+        except RuntimeError:
+            model_name = os.environ.get("WHISPER_MODEL", "small")
     if model_name not in _WHISPER_MODEL_CACHE:
+        t0 = time.time()
         import whisper  # openai-whisper
         _WHISPER_MODEL_CACHE[model_name] = whisper.load_model(model_name)
+        logger.info("Loaded Whisper model '%s' in %.2fs", model_name, time.time() - t0)
     return _WHISPER_MODEL_CACHE[model_name]
 
 

@@ -50,6 +50,8 @@ class Config:
     else:
         STORAGE_ROOT = os.path.join(BASE_DIR, _storage_env)
     MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH_MB", 500)) * 1024 * 1024
+    WHISPER_MODEL = os.environ.get("WHISPER_MODEL", "small")
+    REMBG_MODEL = os.environ.get("REMBG_MODEL", "u2netp")
 
     # ---- Rate limiting ----
     _redis_url = os.environ.get("REDIS_URL", os.environ.get("CELERY_BROKER_URL", ""))
