@@ -808,6 +808,30 @@ def job_delete(job_id):
     return redirect(safe_url)
 
 
+@tools_bp.route("/job/<int:job_id>/cancel", methods=["POST"])
+@login_required
+def job_cancel(job_id):
+    job = db.get_or_404(Job, job_id)
+    if job.user_id != current_user.id:
+        abort(403)
+
+    if job.status in ("pending", "running"):
+        job.status = "failure"
+        job.message = "Job cancelled by user."
+        db.session.commit()
+        if job.task_id:
+            try:
+                from extensions import celery
+                celery.control.revoke(job.task_id, terminate=True)
+            except Exception:
+                pass
+        flash("Job has been cancelled.", "info")
+    else:
+        flash("Job cannot be cancelled (already completed or failed).", "warning")
+
+    return redirect(url_for("tools.job_view", job_id=job.id))
+
+
 # ---------------------------------------------------------------------------
 # Generic fallback for tool pages (must be LAST)
 # ---------------------------------------------------------------------------

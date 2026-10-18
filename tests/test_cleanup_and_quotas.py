@@ -129,3 +129,22 @@ def test_job_download_ownership_and_path_traversal(app, client):
     res = client.get(f"/tools/job/{job2_id}/download")
     assert res.status_code == 200
     assert res.get_data() == b"user2 data"
+
+def test_job_cancel(app, client):
+    flask_app = app["app"]
+    u1_id = app["user1_id"]
+    login_as(client, u1_id)
+
+    with flask_app.app_context():
+        job = Job(user_id=u1_id, tool="qr_code", status="pending")
+        db.session.add(job)
+        db.session.commit()
+        job_id = job.id
+
+    res = client.post(f"/tools/job/{job_id}/cancel", follow_redirects=True)
+    assert res.status_code == 200
+    with flask_app.app_context():
+        db.session.expire_all()
+        job = db.session.get(Job, job_id)
+        assert job.status == "failure"
+        assert "cancelled" in job.message.lower()

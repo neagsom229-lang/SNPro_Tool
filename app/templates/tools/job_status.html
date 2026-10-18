@@ -40,6 +40,15 @@
           <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Retry
         </a>
       </div>
+
+      <div id="jobCancelWrap" class="{{ '' if job.status in ('pending', 'running') else 'd-none' }}">
+        <form method="post" action="{{ url_for('tools.job_cancel', job_id=job.id) }}" class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-x-circle me-1" aria-hidden="true"></i> Cancel Job
+          </button>
+        </form>
+      </div>
     </div>
 
     {% if job.status in ('pending', 'running') %}
