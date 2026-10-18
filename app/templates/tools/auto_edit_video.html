@@ -50,7 +50,7 @@
       </label>
     </div>
   </div>
-  <div id="custom-template-upload" class="mt-2" style="display:none;">
+  <div id="custom-template-upload" class="mt-2 d-none">
     <label class="form-label">Custom template JSON</label>
     <input type="file" name="custom_template" class="form-control" accept=".json">
     <div class="form-text">JSON must match the template schema (see documentation).</div>
@@ -82,13 +82,13 @@
         </label>
       </div>
     </div>
-    <div class="col-md-6" id="highlight-duration-wrap" style="display:none;">
+    <div class="col-md-6 d-none" id="highlight-duration-wrap">
       <label class="form-label" for="highlight-duration">Target highlight length</label>
       <div class="input-group">
         <input type="range" class="form-range" id="highlight-duration" name="highlight_duration"
                min="10" max="300" step="5" value="30"
                aria-describedby="highlight-duration-value">
-        <span class="input-group-text" id="highlight-duration-value" style="min-width:4.5rem; justify-content:center;">30s</span>
+        <span class="input-group-text highlight-val-box" id="highlight-duration-value">30s</span>
       </div>
       <p class="text-muted small mb-0 mt-1">
         Picks the highest-energy moments up to about this length.

@@ -38,7 +38,7 @@
   </div>
 </div>
 
-<div id="voiceoverOptions" style="display:none;">
+<div id="voiceoverOptions" class="d-none">
   <div class="mb-3">
     <label class="form-label fw-semibold" for="script">Script for voiceover</label>
     <textarea class="form-control" id="script" name="script" rows="4" placeholder="Write a script to narrate your slideshow..."></textarea>
@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const options = document.getElementById('voiceoverOptions');
   if (cb && options) {
     cb.addEventListener('change', function() {
-      options.style.display = cb.checked ? 'block' : 'none';
+      options.classList.toggle('d-none', !cb.checked);
     });
   }
 });

@@ -81,7 +81,7 @@
 
       const info = document.createElement("div");
       info.className = "d-flex align-items-center gap-2 text-start text-truncate";
-      info.innerHTML = `<i class="bi bi-file-earmark-check text-success fs-5"></i><div class="text-truncate"><div class="fw-semibold small text-truncate">${file.name}</div><div class="text-secondary" style="font-size:0.75rem;">${humanSize(file.size)}</div></div>`;
+      info.innerHTML = `<i class="bi bi-file-earmark-check text-success fs-5"></i><div class="text-truncate"><div class="fw-semibold small text-truncate">${file.name}</div><div class="text-secondary dz-file-size">${humanSize(file.size)}</div></div>`;
       item.appendChild(info);
 
       const removeBtn = document.createElement("button");
