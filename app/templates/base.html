@@ -116,8 +116,7 @@
 <li class="nav-item dropdown">
   <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="userDropdown"
      role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    <span class="avatar-placeholder rounded-circle bg-accent text-dark d-flex align-items-center justify-content-center"
-          style="width:28px;height:28px;font-weight:600;font-size:0.8rem;">
+    <span class="avatar-placeholder rounded-circle bg-accent text-dark d-flex align-items-center justify-content-center user-avatar-sm">
       {{ current_user.username[:1] | upper }}
     </span>
     <span class="d-none d-lg-inline">{{ current_user.username }}</span>
@@ -160,7 +159,7 @@
   {% block content %}{% endblock %}
 
   <div id="loadingSkeleton" class="d-none mt-4" aria-hidden="true">
-    <div class="skeleton-card card-snpro p-4" style="height:200px;"></div>
+    <div class="skeleton-card card-snpro p-4 skeleton-card-h200"></div>
   </div>
 </main>
 
