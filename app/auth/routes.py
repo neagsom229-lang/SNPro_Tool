@@ -106,6 +106,7 @@ def login():
     if form.validate_on_submit():
         ident = form.username.data.strip()
         user = User.query.filter(or_(User.username == ident, User.email == ident.lower())).first()
+        print("DEBUG LOGIN found user:", user)
 
         # Check account lockout
         if user and user.is_locked:
@@ -116,6 +117,7 @@ def login():
         ok = False
         if user:
             ok = user.check_password(form.password.data)
+            print("DEBUG LOGIN check_password:", ok)
         else:
             check_password_hash(_DUMMY_HASH, form.password.data)
             ok = False
@@ -123,6 +125,7 @@ def login():
         if ok and user:
             if not user.is_verified:
                 flash("Please verify your email address before logging in. Check your inbox for the verification link.", "warning")
+                print("DEBUG LOGIN not verified")
                 return render_template("auth/login.html", form=form)
 
             # Reset failed attempts & update last login
@@ -135,8 +138,10 @@ def login():
             next_page = request.args.get("next")
             safe_next = _safe_next_url(next_page)
             flash(f"Welcome back, {user.username}!", "success")
+            print("DEBUG LOGIN SUCCESS redirecting to:", safe_next)
             return redirect(safe_next)
         else:
+            print("DEBUG LOGIN FAILED credentials")
             if user:
                 user.failed_login_attempts += 1
                 if user.failed_login_attempts >= 5:
@@ -148,6 +153,9 @@ def login():
                     flash("Invalid credentials.", "danger")
             else:
                 flash("Invalid credentials.", "danger")
+    else:
+        if request.method == "POST":
+            print("LOGIN FORM VALIDATION FAILED:", form.errors)
 
     return render_template("auth/login.html", form=form)
 

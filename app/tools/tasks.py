@@ -1003,7 +1003,7 @@ def _ffmpeg_encode(in_path, out_path, vf_filter, out_fps, hwaccel_in, hwaccel_ou
         cmd += ["-vf", vf_filter]
     if out_fps:
         cmd += ["-r", str(out_fps)]
-    cmd += [*hwaccel_out, "-preset", "medium", "-crf", str(crf), "-c:a", "copy", out_path]
+    cmd += [*hwaccel_out, "-preset", "medium", "-crf", str(crf), "-c:a", "copy", "-movflags", "+faststart", out_path]
     subprocess.run(cmd, check=True, capture_output=True, text=True)
     return out_path
 

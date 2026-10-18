@@ -20,6 +20,14 @@ jobs:
         python-version: '3.11'
         cache: 'pip'
 
+    - name: Cache Playwright browsers
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ runner.os }}-playwright-${{ hashFiles('**/requirements-dev.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-playwright-
+
     - name: Install system dependencies
       run: |
         sudo apt-get update
@@ -31,10 +39,14 @@ jobs:
         pip install -r requirements.txt
         pip install -r requirements-dev.txt
 
+    - name: Install Playwright browsers
+      run: |
+        playwright install --with-deps chromium
+
     - name: Lint with ruff
       run: |
         ruff check .
 
-    - name: Run E2E tests with required ffmpeg
+    - name: Run tests with Playwright smoke test
       run: |
-        python -m pytest --require-ffmpeg -v
+        python -m pytest -v

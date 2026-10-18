@@ -455,6 +455,7 @@ def export_multiple_formats(video_path, output_formats, out_dir, progress_cb=Non
             "ffmpeg", "-y", "-i", video_path,
             "-vf", vf,
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac",
+            "-movflags", "+faststart",
             out_file,
         ]
         try:

@@ -1,3 +1,4 @@
+import json
 import pytest
 from app import create_app
 import extensions
@@ -8,44 +9,34 @@ def app():
     app.config["TESTING"] = True
     return app
 
-def test_monolith_split_parity(app):
+def test_monolith_split_parity_snapshots(app):
     with app.app_context():
-        endpoints = [rule.endpoint for rule in app.url_map.iter_rules()]
-        assert "tools.video_downloader" in endpoints
-        assert "tools.speech_to_text" in endpoints
-        assert "tools.pdf_to_word" in endpoints
-        assert "tools.qr_code" in endpoints
-        assert "tools.images_to_video" in endpoints
-        assert "tools.text_to_speech" in endpoints
-        assert "tools.background_remover" in endpoints
-        assert "tools.background_replacer" in endpoints
-        assert "tools.photo_repair" in endpoints
-        assert "tools.audio_remover" in endpoints
-        assert "tools.video_enhancer" in endpoints
-        assert "tools.speech_translator" in endpoints
-        assert "tools.combine_pdf" in endpoints
-        assert "tools.video_speech_translator" in endpoints
-        assert "tools.auto_edit_video" in endpoints
+        current_url_map = []
+        for rule in app.url_map.iter_rules():
+            current_url_map.append({
+                "rule": rule.rule,
+                "methods": sorted(list(rule.methods - {"HEAD", "OPTIONS"})),
+                "endpoint": rule.endpoint
+            })
+        current_url_map.sort(key=lambda x: (x["rule"], x["endpoint"]))
 
-        assert extensions.celery is not None
-        task_names = list(extensions.celery.tasks.keys())
-        expected_tasks = [
-            "app.tools.tasks.task_download_video",
-            "app.tools.tasks.task_speech_to_text",
-            "app.tools.tasks.task_video_to_frames",
-            "app.tools.tasks.task_pdf_to_word",
-            "app.tools.tasks.task_images_to_video",
-            "app.tools.tasks.task_remove_background",
-            "app.tools.tasks.task_replace_background",
-            "app.tools.tasks.task_repair_photo",
-            "app.tools.tasks.task_remove_audio",
-            "app.tools.tasks.task_enhance_video",
-            "tools.translate_speech_task",
-            "app.tools.tasks.task_combine_to_pdf",
-            "app.tools.tasks.task_translate_video_speech",
-            "app.tools.tasks.task_auto_edit_video",
-            "tools.cleanup_old_jobs",
-            "tools.watchdog_stuck_jobs",
-        ]
+        with open("tests/snapshots/url_map.json", "r", encoding="utf-8") as f:
+            expected_url_map = json.load(f)
+        assert current_url_map == expected_url_map, "URL map differs from snapshot parity"
+
+        current_tasks = sorted(list(extensions.celery.tasks.keys()))
+        with open("tests/snapshots/celery_tasks.json", "r", encoding="utf-8") as f:
+            expected_tasks = json.load(f)
         for t in expected_tasks:
-            assert t in task_names, f"Missing task {t} in celery tasks"
+            assert t in current_tasks, f"Missing task {t} in celery tasks"
+
+        current_beat = {}
+        if extensions.celery.conf.beat_schedule:
+            for k, v in extensions.celery.conf.beat_schedule.items():
+                current_beat[k] = {
+                    "task": v.get("task"),
+                    "schedule": str(v.get("schedule"))
+                }
+        with open("tests/snapshots/beat_schedule.json", "r", encoding="utf-8") as f:
+            expected_beat = json.load(f)
+        assert current_beat == expected_beat, "Beat schedule differs from snapshot parity"
