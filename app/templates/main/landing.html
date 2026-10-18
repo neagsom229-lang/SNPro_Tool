@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="{{ static_url('css/pages/landing.css') }}">
   {# Swiper CSS only - AOS is already loaded once, globally, by base.html #}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-  <style>
+  <style nonce="{{ csp_nonce }}">
     /* Additional carousel polish */
     .tools-swiper .swiper-slide {
       height: auto;

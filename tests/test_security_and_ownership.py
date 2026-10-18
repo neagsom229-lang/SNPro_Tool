@@ -79,7 +79,11 @@ def test_security_headers_and_csp_nonce(client):
     
     csp = res.headers.get("Content-Security-Policy", "")
     assert "nonce-" in csp
-    assert "default-src" in csp
+    assert "default-src 'self'" in csp
+    assert "base-uri 'self'" in csp
+    assert "form-action 'self'" in csp
+    assert "frame-ancestors 'none'" in csp
+    assert "img-src 'self' data: blob:;" in csp
 
 
 def test_ownership_isolation(client, users):

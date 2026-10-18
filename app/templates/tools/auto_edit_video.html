@@ -146,7 +146,7 @@
 {% endblock %}
 
 {% block tool_extra_scripts %}
-<style>
+<style nonce="{{ csp_nonce }}">
   .template-card {
     display: flex;
     flex-direction: column;
