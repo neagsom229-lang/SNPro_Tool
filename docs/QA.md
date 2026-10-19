@@ -15,11 +15,11 @@
 | **AI Background Replacer** | Subject photo + BG photo | Composite PNG image | light | Max 500MB (enforced in config.py:64) | Complex lighting needs contrast |
 | **Photo Repair** | Old/noisy photo | Restored/denoised image | light | Max 500MB (enforced in config.py:64) | Preserves original colors |
 | **Remove/Replace Audio** | Video file (+ optional audio) | Modified MP4 video | light | Max 500MB (enforced in config.py:64) | Audio sample rate matching required |
-| **Video Enhancer** | Video file | Enhanced MP4 (up to 4K) | heavy | Max 500MB (enforced in config.py:64) | AI upscaling is CPU/GPU intensive |
+| **Video Enhancer** | Video file | Enhanced MP4 (up to 4K) | heavy | Max 15 min (enforced in app/tools/tasks.py:930), Max 500MB (config.py:64) | AI upscaling is CPU/GPU intensive |
 | **Speech Translator** | Audio file + target language | Translated audio MP3 | light | Max 500MB (enforced in config.py:64) | Relies on transcription + translation + TTS pipeline |
 | **Combine to PDF** | Multiple files (images/PDFs/text) | Merged PDF document | light | Max 500MB (enforced in config.py:64) | Multi-format layout rendering |
 | **Video Speech Translator** | Video file + target language | Dubbed video MP4 + SRT | heavy | Max 500MB (enforced in config.py:64) | Dubbing generation takes time |
-| **Auto-Edit Video** | Multiple video clips | Polished MP4 video | heavy | Max 500MB (enforced in config.py:64) | Highlight detection & silence trimming |
+| **Auto-Edit Video** | Multiple video clips | Polished MP4 video | heavy | Min clip 2s (enforced in app/tools/tasks.py:1405), Max 500MB (config.py:64) | Highlight detection & silence trimming |
 
 ## Startup Commands
 
