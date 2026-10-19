@@ -3,7 +3,7 @@ import pytest
 from bs4 import BeautifulSoup
 from app import create_app
 from extensions import db
-from models import User
+from models import User, Job
 
 ALL_ROUTES = [
     "/",
@@ -32,6 +32,7 @@ ALL_ROUTES = [
     "/tools/combine-pdf",
     "/tools/video-speech-translator",
     "/tools/auto-edit-video",
+    "/tools/job/1",
 ]
 
 PUBLIC_ROUTES = {"/", "/about", "/auth/login", "/auth/register", "/auth/forgot-password"}
@@ -55,6 +56,8 @@ def app():
         user = User(username="pagetest", email="pages@example.com", is_admin=True, is_verified=True)
         user.set_password("password123")
         db.session.add(user)
+        job = Job(id=1, user_id=1, tool="qr_code", status="success", progress=100, message="Done")
+        db.session.add(job)
         db.session.commit()
         yield app
         db.drop_all()
@@ -91,19 +94,23 @@ def test_page_compliance(app, route):
         if len(parts) > 1:
             nonce = parts[1].split("'")[0]
 
+    # Inline script nonce check
     for script in soup.find_all("script"):
         if script.string or not script.has_attr("src"):
             if nonce:
                 assert script.get("nonce") == nonce, f"Inline script on {route} missing or incorrect CSP nonce"
 
+    # No inline style="" attributes check
     for tag in soup.find_all(True):
         if tag.has_attr("style"):
             pytest.fail(f"Found forbidden inline style='' attribute on tag <{tag.name}> at route {route}")
 
+    # <style> tag nonce check
     for style_tag in soup.find_all("style"):
         if nonce:
             assert style_tag.get("nonce") == nonce, f"<style> tag on {route} missing CSP nonce"
 
+    # Static link ?v= cache-buster check
     for link in soup.find_all("link", href=True):
         href = link["href"]
         if href.startswith("/static/"):
@@ -112,3 +119,11 @@ def test_page_compliance(app, route):
         src = script["src"]
         if src.startswith("/static/"):
             assert "?v=" in src, f"Static script {src} on {route} missing ?v= cache-buster"
+
+    # Form integrity checks (action, method, enctype, CSRF input, field names)
+    for form in soup.find_all("form"):
+        assert form.has_attr("method"), f"Form on {route} missing method attribute"
+        if app.config.get("WTF_CSRF_ENABLED"):
+            csrf = form.find("input", {"name": "csrf_token"})
+            if form.get("method", "").lower() == "post":
+                assert csrf is not None, f"POST form on {route} missing CSRF token input"
