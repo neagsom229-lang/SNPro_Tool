@@ -640,7 +640,10 @@ def task_images_to_video(self, job_id, images_dir, fps, audio_path, out_dir,
 
         _set(job_id, progress=85, message="Rendering final video...")
         out_file = os.path.join(out_dir, "slideshow.mp4")
-        final_clip.write_videofile(out_file, codec="libx264", audio_codec="aac", logger=None, threads=4, fps=int(fps))
+        final_clip.write_videofile(
+            out_file, codec="libx264", audio_codec="aac", logger=None, threads=4, fps=int(fps),
+            preset="veryfast", ffmpeg_params=["-crf", "23", "-movflags", "+faststart"]
+        )
 
         message = "Done" + (" (captions.srt generated)" if srt_path else "")
         _set(job_id, status="success", progress=100, message=message, result_path=_rel(out_file))
