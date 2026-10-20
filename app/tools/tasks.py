@@ -1199,10 +1199,10 @@ def translate_speech_task(self, job_id: int, source_audio_path: str, target_lang
         }
         db.session.commit()
 
-        output_dir = os.path.join("app", "static", "generated", "speech_translator")
-        os.makedirs(output_dir, exist_ok=True)
+        out_dir = os.path.join(current_app.config["STORAGE_ROOT"], str(job.user_id), "outputs", "speech_translator", str(job_id))
+        os.makedirs(out_dir, exist_ok=True)
         output_filename = f"job_{job_id}_translated.mp3"
-        output_path = os.path.join(output_dir, output_filename)
+        output_path = os.path.join(out_dir, output_filename)
 
         tts_result = synthesize_speech(
             translation.translated_text,
