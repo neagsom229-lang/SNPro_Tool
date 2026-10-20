@@ -38,8 +38,8 @@ def make_celery(app):
         accept_content=["json"],
         timezone="UTC",
         enable_utc=True,
-        task_soft_time_limit=1800,
-        task_time_limit=1900,
+        task_soft_time_limit=600,
+        task_time_limit=660,
         task_acks_late=True,
         worker_max_tasks_per_child=50,
         worker_prefetch_multiplier=1,          # <-- prevents queue starvation
@@ -50,6 +50,11 @@ def make_celery(app):
             "app.tools.tasks.task_enhance_video": {"queue": "heavy"},
             "app.tools.tasks.task_images_to_video": {"queue": "heavy"},
             # all other tasks go to "light" queue (default)
+        },
+        task_annotations={
+            "app.tools.tasks.task_auto_edit_video": {"soft_time_limit": 1800, "time_limit": 1900},
+            "app.tools.tasks.task_enhance_video": {"soft_time_limit": 1800, "time_limit": 1900},
+            "app.tools.tasks.task_images_to_video": {"soft_time_limit": 1800, "time_limit": 1900},
         },
         # --- Recommended: retry broker connection at startup instead of crashing ---
         broker_connection_retry_on_startup=True,
