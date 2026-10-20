@@ -71,6 +71,7 @@ def login_as(client, user_id):
 
 
 def test_security_headers_and_csp_nonce(client):
+    import re
     res = client.get("/")
     assert res.status_code == 200
     assert res.headers.get("X-Content-Type-Options") == "nosniff"
@@ -78,7 +79,12 @@ def test_security_headers_and_csp_nonce(client):
     assert res.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
     
     csp = res.headers.get("Content-Security-Policy", "")
-    assert "nonce-" in csp
+    m = re.search(r"nonce-([a-zA-Z0-9]+)", csp)
+    assert m, "CSP missing nonce"
+    nonce = m.group(1)
+    assert f"script-src 'self' 'nonce-{nonce}'" in csp
+    assert f"style-src 'self' 'nonce-{nonce}'" in csp
+    assert "unsafe-inline" not in csp
     assert "default-src 'self'" in csp
     assert "base-uri 'self'" in csp
     assert "form-action 'self'" in csp
