@@ -12,7 +12,6 @@ from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen.canvas import Canvas
 
 def measure_baseline():
-    start_time = time.time()
     p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(0.2)"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     peak_rss = 0.0
     try:

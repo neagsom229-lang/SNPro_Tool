@@ -16,6 +16,6 @@ def test_landing_page_fallback_and_aspect_ratio(client):
     assert 'hero-3d-box' in html
     assert 'hero.js' in html or 'hero.bundle.min.js' in html
 
-    css_res = client.get("/static/css/pages/landing.css")
+    css_res = client.get("/static/css/components.css")
     assert css_res.status_code == 200
     assert "hero-3d-box" in css_res.get_data(as_text=True)
