@@ -1692,30 +1692,36 @@ def watchdog_stuck_jobs():
     """
     Celery beat task to mark stuck jobs as failed:
     - pending jobs older than 2 hours (7200s) based on created_at.
-    - running jobs older than task_time_limit + 300 seconds (2200s) based on updated_at.
+    - running jobs older than task_time_limit + 300 seconds based on updated_at.
     Uses timezone-aware utcnow().
     """
     from datetime import timedelta
     now = utcnow()
     pending_cutoff = now - timedelta(hours=2)
-    running_cutoff = now - timedelta(seconds=2200)
 
     stuck_pending = Job.query.filter(
         Job.status == "pending",
         Job.created_at < pending_cutoff
     ).all()
 
-    stuck_running = Job.query.filter(
-        Job.status == "running",
-        Job.updated_at < running_cutoff
-    ).all()
+    running_jobs = Job.query.filter(Job.status == "running").all()
 
     count = 0
-    for job in stuck_pending + stuck_running:
+    for job in stuck_pending:
         job.status = "failure"
         job.message = "Job timed out or worker crashed"
         job.error_message = "Job timed out or worker crashed"
         count += 1
+
+    heavy_tools = {"auto_edit_video", "video_enhancer", "images_to_video", "video_speech_translator"}
+    for job in running_jobs:
+        t_limit = 1900 if job.tool in heavy_tools else 660
+        cutoff = now - timedelta(seconds=t_limit + 300)
+        if job.updated_at and ensure_utc(job.updated_at) < cutoff:
+            job.status = "failure"
+            job.message = "Job timed out or worker crashed"
+            job.error_message = "Job timed out or worker crashed"
+            count += 1
 
     if count > 0:
         db.session.commit()
