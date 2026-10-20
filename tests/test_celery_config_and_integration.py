@@ -46,26 +46,41 @@ def test_celery_configuration_limits(celery_app):
 def test_celery_prefork_timeout_integration(celery_app):
     import subprocess
     import time
-    from celery import shared_task
+    import os
+    from app.tools._test_tasks import task_test_prefork_timeout
     from extensions import db
     from models import User, Job
 
     app = create_app()
     app.config["TESTING"] = True
-    
-    @shared_task(name="app.tools.tasks.task_test_prefork_timeout", soft_time_limit=3, time_limit=6)
-    def task_test_prefork_timeout(job_id):
-        time.sleep(30)
-        return "done"
 
+    env = {**os.environ, "SNPRO_TEST_TASKS": "1"}
     proc = subprocess.Popen(
-        [sys.executable, "-m", "celery", "-A", "celery_worker.celery", "worker", "-P", "prefork", "-c", "1", "-Q", "light", "--loglevel=info"],
+        [sys.executable, "-m", "celery", "-A", "celery_worker.celery", "worker", "-P", "prefork", "-c", "1", "-Q", "light", "-I", "app.tools._test_tasks", "--loglevel=info"],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        text=True
+        text=True,
+        env=env
     )
     try:
-        time.sleep(4) # allow worker to start
+        worker_ready = False
+        start_ping = time.time()
+        while time.time() - start_ping < 30:
+            try:
+                pong = celery_app.control.ping(timeout=1)
+                if pong:
+                    worker_ready = True
+                    break
+            except Exception:
+                pass
+            if proc.poll() is not None:
+                break
+            time.sleep(0.5)
+
+        if not worker_ready:
+            stdout, stderr = proc.communicate(timeout=2)
+            pytest.fail(f"Celery worker failed to start. Stdout:\n{stdout}\nStderr:\n{stderr}")
+
         with app.app_context():
             user = User.query.first()
             if not user:
@@ -90,7 +105,13 @@ def test_celery_prefork_timeout_integration(celery_app):
                     failed = True
                     break
             time.sleep(1)
-        assert failed or res.failed(), "Task exceeding soft time limit should fail under prefork worker within 20s"
+
+        stdout, stderr = proc.communicate(timeout=1) if proc.poll() is not None else ("", "")
+        assert failed or res.failed(), f"Task exceeding soft time limit should fail under prefork worker within 20s. Worker stdout:\n{stdout}\nStderr:\n{stderr}"
     finally:
-        proc.terminate()
-        proc.wait()
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                proc.kill()
