@@ -13,5 +13,5 @@ def test_landing_page_fallback_and_aspect_ratio(client):
     assert response.status_code == 200
     html = response.get_data(as_text=True)
     assert 'id="hero3DContainer"' in html
-    assert 'hero-3d-box' in html
+    assert 'aspect-ratio: 4 / 3' in html
     assert 'hero.js' in html or 'hero.bundle.min.js' in html
