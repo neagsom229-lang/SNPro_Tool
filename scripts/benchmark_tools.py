@@ -609,6 +609,10 @@ with app.app_context():
 """)
         ]
 
+        if scale_mode:
+            scale_tools_set = {"video_enhancer", "auto_edit_video", "video_to_frames", "audio_remover"}
+            tools = [t for t in tools if t[0] in scale_tools_set]
+
         for name, indesc, engine_desc, is_model_tool, code in tools:
             if name == "speech_to_text" and not check_model_downloaded("whisper"):
                 print(f"| {name} | {indesc} | {engine_desc} | SKIPPED | SKIPPED | skipped: model not downloaded |")
