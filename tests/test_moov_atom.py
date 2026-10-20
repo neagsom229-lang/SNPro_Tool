@@ -1,7 +1,5 @@
 import os
 import subprocess
-import pytest
-from app import create_app
 from app.tools.video_helpers import _moviepy_replace_audio
 
 def test_moov_atom_before_mdat(tmp_path):
