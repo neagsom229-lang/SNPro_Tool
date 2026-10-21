@@ -6,6 +6,7 @@ import traceback
 import json
 import subprocess
 from celery import shared_task
+from celery.exceptions import SoftTimeLimitExceeded
 
 from extensions import db
 
