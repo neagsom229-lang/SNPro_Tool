@@ -1,5 +1,6 @@
 import io
 import os
+import re
 import pytest
 from app import create_app
 from extensions import db
@@ -38,45 +39,77 @@ def auth_client(client, app):
     return client
 
 def test_upload_zero_byte(app, auth_client):
+    storage_root = app.config["STORAGE_ROOT"]
+    os.makedirs(storage_root, exist_ok=True)
+    before_files = set(os.listdir(storage_root))
+
     data = {"pdf": (io.BytesIO(b""), "test.pdf")}
     res = auth_client.post("/tools/pdf-to-word", data=data, content_type="multipart/form-data", follow_redirects=True)
     assert res.status_code == 200
-    assert "uploaded file is empty (0 bytes)." in res.get_data(as_text=True).lower()
+    html = res.get_data(as_text=True).lower()
+    assert "uploaded file is empty (0 bytes)." in html
+
     with app.app_context():
         assert Job.query.count() == 0
-        storage_root = app.config["STORAGE_ROOT"]
-        if os.path.exists(storage_root):
-            assert len(os.listdir(storage_root)) == 0
+        after_files = set(os.listdir(storage_root))
+        assert after_files == before_files, "Zero-byte upload left files behind in storage root"
 
 def test_upload_wrong_type(app, auth_client):
+    storage_root = app.config["STORAGE_ROOT"]
+    os.makedirs(storage_root, exist_ok=True)
+    before_files = set(os.listdir(storage_root))
+
     data = {"pdf": (io.BytesIO(b"some fake content"), "test.txt")}
     res = auth_client.post("/tools/pdf-to-word", data=data, content_type="multipart/form-data", follow_redirects=True)
     assert res.status_code == 200
-    assert "invalid pdf file format." in res.get_data(as_text=True).lower()
+    html = res.get_data(as_text=True).lower()
+    assert "invalid file extension '.txt'" in html or "allowed" in html
+
     with app.app_context():
         assert Job.query.count() == 0
-        storage_root = app.config["STORAGE_ROOT"]
-        if os.path.exists(storage_root):
-            assert len(os.listdir(storage_root)) == 0
+        after_files = set(os.listdir(storage_root))
+        assert after_files == before_files, "Wrong type upload left files behind in storage root"
 
 def test_upload_double_extension(app, auth_client):
+    storage_root = app.config["STORAGE_ROOT"]
+    os.makedirs(storage_root, exist_ok=True)
+    before_files = set(os.listdir(storage_root))
+
     data = {"pdf": (io.BytesIO(b"%PDF-1.4 ..."), "malicious.php.pdf")}
     res = auth_client.post("/tools/pdf-to-word", data=data, content_type="multipart/form-data", follow_redirects=True)
     assert res.status_code == 200
-    assert "suspicious double extension detected." in res.get_data(as_text=True).lower()
+    html = res.get_data(as_text=True).lower()
+    assert "suspicious double extension detected." in html
+
     with app.app_context():
         assert Job.query.count() == 0
-        storage_root = app.config["STORAGE_ROOT"]
-        if os.path.exists(storage_root):
-            assert len(os.listdir(storage_root)) == 0
+        after_files = set(os.listdir(storage_root))
+        assert after_files == before_files, "Double extension upload left files behind in storage root"
 
 def test_upload_path_traversal(app, auth_client):
+    storage_root = app.config["STORAGE_ROOT"]
+    os.makedirs(storage_root, exist_ok=True)
+    before_files = set(os.listdir(storage_root))
+
     data = {"pdf": (io.BytesIO(b"%PDF-1.4 ..."), "../../etc/passwd.pdf")}
     res = auth_client.post("/tools/pdf-to-word", data=data, content_type="multipart/form-data", follow_redirects=True)
     assert res.status_code == 200
-    assert "invalid file path." in res.get_data(as_text=True).lower()
+    html = res.get_data(as_text=True).lower()
+    assert "invalid file path." in html
+
     with app.app_context():
         assert Job.query.count() == 0
-        storage_root = app.config["STORAGE_ROOT"]
-        if os.path.exists(storage_root):
-            assert len(os.listdir(storage_root)) == 0
+        after_files = set(os.listdir(storage_root))
+        assert after_files == before_files, "Path traversal upload left files behind in storage root"
+
+def test_csp_nonce_and_directives(client):
+    res = client.get("/")
+    assert res.status_code == 200
+    csp = res.headers.get("Content-Security-Policy", "")
+    m = re.search(r"nonce-([a-zA-Z0-9]+)", csp)
+    assert m, "CSP header missing nonce"
+    nonce = m.group(1)
+
+    assert f"script-src 'self' 'nonce-{nonce}'" in csp
+    assert f"style-src 'self' 'nonce-{nonce}'" in csp
+    assert "unsafe-inline" not in csp

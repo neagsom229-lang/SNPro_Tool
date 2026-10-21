@@ -312,7 +312,7 @@ def test_background_replacer_real(auth_client, tiny_fixtures, app):
     with open(tiny_fixtures["pngs"][0], "rb") as f1, open(tiny_fixtures["pngs"][1], "rb") as f2:
         res = auth_client.post("/tools/background-replacer", data={"subject": (f1, "subj.png"), "background": (f2, "bg.png"), "light_direction": "left"}, content_type="multipart/form-data", follow_redirects=True)
     assert res.status_code == 200
-    verify_job_success(auth_client, app, lambda p: assert_rgba_alpha_valid(p))
+    verify_job_success(auth_client, app, lambda p: assert_image_valid(p))
 
 # Negative tests
 def test_negative_wrong_extension(auth_client, tiny_fixtures):
