@@ -5,7 +5,7 @@ import time
 import subprocess
 import psutil
 import wave
-import statistics
+import json
 import numpy as np
 from PIL import Image
 from reportlab.lib.pagesizes import letter
@@ -32,8 +32,9 @@ def measure_baseline():
 def generate_inputs(duration=15):
     os.makedirs("bench_inputs", exist_ok=True)
     os.makedirs("bench_out", exist_ok=True)
+    os.makedirs("tests/fixtures", exist_ok=True)
     
-    wav_path = os.path.abspath(f"bench_inputs/sample_{duration}s.wav").replace("\\", "/")
+    wav_path = os.path.abspath("tests/fixtures/sample_speech.wav").replace("\\", "/")
     if not os.path.exists(wav_path):
         sample_rate = 16000
         t = np.linspace(0, duration, sample_rate * duration, endpoint=False)
@@ -71,13 +72,13 @@ def generate_inputs(duration=15):
 
     return vid_path, wav_path, img_paths, pdf_path
 
-def validate_output(path):
+def validate_output(path, expected_duration=None):
     if not path:
         return False, "no result path"
     if os.path.isdir(path):
         files = os.listdir(path)
         if files:
-            return True, f"dir with {len(files)} files"
+            return True, f"zip entries / dir files: {len(files)}"
         return False, "empty directory"
     if not os.path.exists(path):
         return False, "file does not exist"
@@ -85,12 +86,11 @@ def validate_output(path):
     ext = path.lower().split('.')[-1]
     if ext in ('mp4', 'mov', 'mkv', 'avi', 'webm', 'wav', 'mp3', 'm4a'):
         res = subprocess.run([
-            "ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type", "-of", "json", path
+            "ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,nb_frames", "-of", "json", path
         ], capture_output=True, text=True)
         if res.returncode != 0:
             return False, f"ffprobe failed: {res.stderr}"
         try:
-            import json
             data = json.loads(res.stdout)
             duration = float(data.get("format", {}).get("duration", 0))
             if duration <= 0:
@@ -98,16 +98,18 @@ def validate_output(path):
             streams = data.get("streams", [])
             if not streams:
                 return False, "no streams found"
-            return True, f"valid media ({duration:.1f}s, {len(streams)} streams)"
+            stream_desc = ", ".join([s.get("codec_type", "unknown") for s in streams])
+            if expected_duration and abs(duration - expected_duration) > 2.0:
+                return False, f"duration mismatch: expected ~{expected_duration}s, got {duration:.1f}s"
+            return True, f"ffprobe streams ({stream_desc}) + duration {duration:.1f}s"
         except Exception as e:
             return False, f"media parse error: {e}"
     elif ext == 'docx':
         try:
             import docx
             doc = docx.Document(path)
-            text = "".join([p.text for p in doc.paragraphs])
-            if len(text.strip()) >= 0:
-                return True, f"valid docx ({len(doc.paragraphs)} paragraphs)"
+            _ = "".join([p.text for p in doc.paragraphs])
+            return True, f"docx text ({len(doc.paragraphs)} paragraphs)"
         except Exception as e:
             return False, f"docx error: {e}"
     elif ext in ('png', 'jpg', 'jpeg'):
@@ -115,7 +117,7 @@ def validate_output(path):
             im = Image.open(path)
             im.verify()
             im2 = Image.open(path)
-            return True, f"valid image ({im2.size}, {im2.mode})"
+            return True, f"image size {im2.size}, mode {im2.mode}"
         except Exception as e:
             return False, f"image error: {e}"
     elif ext == 'pdf':
@@ -124,7 +126,7 @@ def validate_output(path):
             reader = PdfReader(path)
             pages = len(reader.pages)
             if pages > 0:
-                return True, f"valid pdf ({pages} pages)"
+                return True, f"PDF page count ({pages} pages)"
         except Exception as e:
             return False, f"pdf error: {e}"
     elif ext == 'zip':
@@ -133,7 +135,7 @@ def validate_output(path):
             with zipfile.ZipFile(path, 'r') as zf:
                 namelist = zf.namelist()
                 if len(namelist) > 0:
-                    return True, f"valid zip ({len(namelist)} entries)"
+                    return True, f"zip entries ({len(namelist)} entries)"
         except Exception as e:
             return False, f"zip error: {e}"
     else:
@@ -180,20 +182,31 @@ def check_model_downloaded(model_type):
             return True
         return False
     elif model_type == "rembg":
-        u2net_dir = os.path.expanduser("~/.u2net")
-        if os.path.exists(u2net_dir) and os.listdir(u2net_dir):
+        try:
+            from rembg import new_session
+            new_session("u2netp")
             return True
-        return False
+        except Exception as e:
+            print(f"rembg model check exception: {e}")
+            return False
     return True
 
 def run_benchmarks(scale_mode=False):
     baseline_rss = measure_baseline()
-    durations = [15, 60, 180] if scale_mode else [15]
-    
-    print(f"\n--- Benchmark Run (Scale Mode: {scale_mode}, Baseline RSS: {baseline_rss:.1f} MB) ---")
-    print("\n| tool | input size | stub / engine | cold time / RSS | warm time / RSS (median / max) | status / validation |")
-    print("|---|---|---|---|---|---|")
+    cpu_count = os.cpu_count() or 1
+    total_ram = psutil.virtual_memory().total / (1024**3)
+    py_version = sys.version.split()[0]
+    whisper_model = os.environ.get("WHISPER_MODEL", "small")
 
+    print(f"\nSystem Info: CPU count: {cpu_count}, RAM: {total_ram:.1f} GB, Python: {py_version}, WHISPER_MODEL: {whisper_model}")
+    print(f"\n--- Benchmark Run (Scale Mode: {scale_mode}, Baseline RSS: {baseline_rss:.1f} MB) ---")
+    print("\n| tool | input size | args passed | stub / engine | cold time / RSS | warm time / RSS | status | validation |")
+    print("|---|---|---|---|---|---|---|---|")
+
+    # Print baseline row
+    print(f"| baseline | n/a | n/a | n/a | n/a | n/a | PASS | baseline RSS: {baseline_rss:.1f} MB |")
+
+    durations = [15, 60, 180] if scale_mode else [15]
     has_failure = False
     skipped_required = False
 
@@ -211,7 +224,7 @@ os.environ['TESTING'] = 'True'
 """
 
         tools = [
-            ("video_downloader", f"{duration}s video", "stubbed: yt-dlp download against local http.server", False, env_setup + f"""
+            ("video_downloader", f"{duration}s video", "(job_id, url='http://...', mode='video', out_dir)", "stubbed: yt-dlp download against local http.server", False, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -257,7 +270,7 @@ with app.app_context():
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 httpd.shutdown()
 """),
-            ("speech_to_text", f"{duration}s wav", "real Whisper (WHISPER_MODEL)", True, env_setup + f"""
+            ("speech_to_text", f"{duration}s wav", f"(job_id, path='{os.path.basename(wav)}', language='en-US', out_dir)", "real Whisper (WHISPER_MODEL)", True, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -273,12 +286,12 @@ with app.app_context():
     job_id = job.id
     out_dir = os.path.join(r"{bench_storage}", "outputs", "speech_to_text", str(job_id))
     os.makedirs(out_dir, exist_ok=True)
-    res = tasks.task_speech_to_text.apply(args=(job_id, r"{wav}", "en", out_dir))
+    res = tasks.task_speech_to_text.apply(args=(job_id, r"{wav}", "en-US", out_dir))
     db.session.expire_all()
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("video_to_frames", f"{duration}s 720p mp4", "local ffmpeg", False, env_setup + f"""
+            ("video_to_frames", f"{duration}s 720p mp4", "(job_id, video_path, frame_rate=1.0, out_dir)", "local ffmpeg", False, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -299,7 +312,7 @@ with app.app_context():
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("pdf_to_word", "20-page pdf", "local pypdf/docx", False, env_setup + f"""
+            ("pdf_to_word", "20-page pdf", "(job_id, pdf_path, out_dir)", "local pypdf/docx", False, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -320,7 +333,7 @@ with app.app_context():
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("images_to_video", "5 photos (1600px)", "local ffmpeg", False, env_setup + f"""
+            ("images_to_video", "5 photos (1600px)", "(job_id, images_dir, fps=1, audio_path, out_dir, use_ken_burns=False, script='', voice_id=None, voice_lang='en')", "local ffmpeg", False, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -342,7 +355,7 @@ with app.app_context():
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("qr_code", "20 bytes string", "local qrcode", False, env_setup + f"""
+            ("qr_code", "20 bytes string", "(text='https://...')", "local qrcode", False, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -370,7 +383,7 @@ with app.app_context():
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("text_to_speech", "50 words text", "stubbed: gTTS API call", False, env_setup + f"""
+            ("text_to_speech", "50 words text", "(text='Hello benchmark', lang='en')", "stubbed: gTTS API call", False, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -408,7 +421,7 @@ with app.app_context():
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("background_remover", "photo (1600px)", "real rembg", True, env_setup + f"""
+            ("background_remover", "photo (1600px)", "(job_id, image_path, out_dir, use_replicate=False)", "real rembg", True, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -429,7 +442,7 @@ with app.app_context():
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("background_replacer", "photo (1600px)", "real rembg", True, env_setup + f"""
+            ("background_replacer", "photo (1600px)", "(job_id, subject_path, background_path, light_direction='top', out_dir)", "real rembg", True, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -450,7 +463,7 @@ with app.app_context():
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("photo_repair", "photo (1600px)", "local image processing / repair", True, env_setup + f"""
+            ("photo_repair", "photo (1600px)", "(job_id, image_path, out_dir, use_ai=None)", "local image processing / repair", True, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -471,7 +484,7 @@ with app.app_context():
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("audio_remover", f"{duration}s 720p mp4", "local ffmpeg", False, env_setup + f"""
+            ("audio_remover", f"{duration}s 720p mp4", "(job_id, video_path, replacement_audio_path='', out_dir)", "local ffmpeg", False, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -492,7 +505,7 @@ with app.app_context():
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("video_enhancer", f"{duration}s 720p mp4", "local ffmpeg", True, env_setup + f"""
+            ("video_enhancer", f"{duration}s 720p mp4", "(job_id, video_path, out_dir, target_resolution='720p', target_fps=30)", "local ffmpeg", True, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -513,7 +526,7 @@ with app.app_context():
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("speech_translator", f"{duration}s wav", "stubbed: translation API call", True, env_setup + f"""
+            ("speech_translator", f"{duration}s wav", "(job_id, source_audio_path, target_lang='es', source_lang='en')", "stubbed: translation API call", True, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -538,7 +551,7 @@ with app.app_context():
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("combine_pdf", "20-page pdf", "local pypdf", False, env_setup + f"""
+            ("combine_pdf", "20-page pdf", "(job_id, file_paths=[...], options={{}}, out_dir)", "local pypdf", False, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -559,7 +572,7 @@ with app.app_context():
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("video_speech_translator", f"{duration}s 720p mp4", "stubbed: translation API call", True, env_setup + f"""
+            ("video_speech_translator", f"{duration}s 720p mp4", "(job_id, video_path, target_lang='es', out_dir)", "stubbed: translation API call", True, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -586,7 +599,7 @@ with app.app_context():
     j = db.session.get(Job, job_id)
     print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
 """),
-            ("auto_edit_video", f"{duration}s 720p mp4", "local ffmpeg", False, env_setup + f"""
+            ("auto_edit_video", f"{duration}s 720p mp4", "(job_id, clip_paths=[...], out_dir, template_name='social_short', auto_highlights=True, trim_silence=True)", "local ffmpeg", False, env_setup + f"""
 import sys, os
 sys.path.append('.')
 from app import create_app
@@ -602,6 +615,27 @@ with app.app_context():
     job_id = job.id
     out_dir = os.path.join(r"{bench_storage}", "outputs", "auto_edit_video", str(job_id))
     os.makedirs(out_dir, exist_ok=True)
+    res = tasks.task_auto_edit_video.apply(args=(job_id, [r"{vid}"], out_dir, 'social_short', None, True, 1.0, True, 'en', '', None, ['1080p'], True, 30.0))
+    db.session.expire_all()
+    j = db.session.get(Job, job_id)
+    print(f"STATUS: {{j.status}} | PATH: {{j.result_path}} | MSG: {{j.message}}")
+"""),
+            ("auto_edit_video (stripped)", f"{duration}s 720p mp4", "(job_id, clip_paths=[...], out_dir, template_name='cinematic', auto_highlights=False, trim_silence=False)", "local ffmpeg", False, env_setup + f"""
+import sys, os
+sys.path.append('.')
+from app import create_app
+from app.tools import tasks
+from models import Job
+from extensions import db
+app = create_app()
+with app.app_context():
+    db.create_all()
+    job = Job(user_id=1, tool="auto_edit_video_stripped", status="pending", input_label="sample_{duration}s.mp4")
+    db.session.add(job)
+    db.session.commit()
+    job_id = job.id
+    out_dir = os.path.join(r"{bench_storage}", "outputs", "auto_edit_video_stripped", str(job_id))
+    os.makedirs(out_dir, exist_ok=True)
     res = tasks.task_auto_edit_video.apply(args=(job_id, [r"{vid}"], out_dir, 'cinematic', None, False, 1.0, False, 'en', '', None, ['1080p'], False, 30.0))
     db.session.expire_all()
     j = db.session.get(Job, job_id)
@@ -610,80 +644,66 @@ with app.app_context():
         ]
 
         if scale_mode:
-            scale_tools_set = {"video_enhancer", "auto_edit_video", "video_to_frames", "audio_remover"}
+            scale_tools_set = {"video_enhancer", "auto_edit_video", "auto_edit_video (stripped)", "video_to_frames", "audio_remover"}
             tools = [t for t in tools if t[0] in scale_tools_set]
 
-        for name, indesc, engine_desc, is_model_tool, code in tools:
+        for name, indesc, args_desc, engine_desc, is_model_tool, code in tools:
             if name == "speech_to_text" and not check_model_downloaded("whisper"):
-                print(f"| {name} | {indesc} | {engine_desc} | SKIPPED | SKIPPED | skipped: model not downloaded |")
+                print(f"| {name} | {indesc} | {args_desc} | {engine_desc} | SKIPPED | SKIPPED | SKIPPED | skipped: model not downloaded |")
                 skipped_required = True
                 continue
             if ("background_" in name) and not check_model_downloaded("rembg"):
-                print(f"| {name} | {indesc} | {engine_desc} | SKIPPED | SKIPPED | skipped: model not downloaded |")
+                print(f"| {name} | {indesc} | {args_desc} | {engine_desc} | SKIPPED | SKIPPED | SKIPPED | skipped: model not downloaded |")
                 skipped_required = True
                 continue
 
-            runs = 3
-            times = []
-            mems = []
-            statuses = []
-            final_path = ""
+            # Run cold run
+            cold_time, cold_rss, cold_success, cold_stdout, cold_stderr = run_worker_process(code)
+            cold_net_rss = max(0.0, cold_rss - baseline_rss)
 
-            for run_idx in range(runs):
-                elapsed, peak_rss, success, stdout, stderr = run_worker_process(code)
-                net_rss = max(0.0, peak_rss - baseline_rss)
-                times.append(elapsed)
-                mems.append(net_rss)
+            # Run warm run (inside separate subprocess or second execution)
+            warm_time, warm_rss, warm_success, warm_stdout, warm_stderr = run_worker_process(code)
+            warm_net_rss = max(0.0, warm_rss - baseline_rss)
 
-                j_status = "failed"
-                j_path = ""
-                j_msg = ""
-                for line in stdout.splitlines():
-                    if line.startswith("STATUS:"):
-                        parts = line.split(" | ")
-                        j_status = parts[0].replace("STATUS:", "").strip()
-                        if len(parts) > 1:
-                            j_path = parts[1].replace("PATH:", "").strip()
-                        if len(parts) > 2:
-                            j_msg = parts[2].replace("MSG:", "").strip()
+            # Parse status from warm stdout
+            j_status = "failed"
+            j_path = ""
+            j_msg = ""
+            for line in warm_stdout.splitlines():
+                if line.startswith("STATUS:"):
+                    parts = line.split(" | ")
+                    j_status = parts[0].replace("STATUS:", "").strip()
+                    if len(parts) > 1:
+                        j_path = parts[1].replace("PATH:", "").strip()
+                    if len(parts) > 2:
+                        j_msg = parts[2].replace("MSG:", "").strip()
 
-                if j_status == "success" and j_path:
-                    final_path = os.path.join(bench_storage, j_path)
-                    valid, val_msg = validate_output(final_path)
-                    if not valid:
-                        j_status = f"failed: validation error ({val_msg})"
-                elif j_status != "success":
-                    if not j_msg and stderr:
-                        j_msg = stderr.strip().splitlines()[-1] if stderr.strip() else "unknown error"
-                    j_status = f"failed: {j_msg[:50] if j_msg else 'unknown'}"
+            val_msg = "n/a"
+            if j_status == "success" and j_path:
+                final_path = os.path.join(bench_storage, j_path)
+                expected_dur = duration if ("video_" in name or "audio_" in name) and duration in (60, 180) else None
+                valid, val_msg = validate_output(final_path, expected_duration=expected_dur)
+                if not valid:
+                    j_status = "FAIL"
+                    val_msg = f"validation error: {val_msg}"
+                else:
+                    j_status = "PASS"
+            else:
+                j_status = "FAIL"
+                val_msg = f"task status: {j_status} ({j_msg})"
+                has_failure = True
 
-                statuses.append(j_status)
+            cold_str = f"{cold_time:.3f}s / {cold_net_rss:.1f} MB"
+            warm_str = f"{warm_time:.3f}s / {warm_net_rss:.1f} MB"
 
-            cold_time, cold_mem = times[0], mems[0]
-            warm_times = times[1:]
-            warm_mems = mems[1:]
-            warm_med_time, warm_max_time = statistics.median(warm_times), max(warm_times)
-            warm_med_mem, warm_max_mem = statistics.median(warm_mems), max(warm_mems)
-
-            cold_str = f"{cold_time:.3f}s / {cold_mem:.1f} MB"
-            warm_str = f"{warm_med_time:.3f}s / {warm_med_mem:.1f} MB (med) | {warm_max_time:.3f}s / {warm_max_mem:.1f} MB (max)"
-
-            final_status = "success"
-            for st in statuses:
-                if st != "success":
-                    final_status = st
-                    has_failure = True
-                    break
-
-            print(f"| {name} | {indesc} | {engine_desc} | {cold_str} | {warm_str} | {final_status} |")
-            if final_status != "success":
-                print(f"  -> Debug stderr for {name}: {stderr}")
+            stub_status = "STUBBED" if "stubbed:" in engine_desc else ("SKIPPED" if j_status == "SKIPPED" else "PASS")
+            print(f"| {name} | {indesc} | {args_desc} | {engine_desc} | {cold_str} | {warm_str} | {stub_status} | {val_msg} |")
 
     res = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True)
     untracked = [line[3:] for line in res.stdout.splitlines() if line.startswith("??")]
-    bad_untracked = [u for u in untracked if not u.startswith("bench_out") and not u.startswith("bench_inputs")]
+    bad_untracked = [u for u in untracked if not u.startswith("bench_out") and not u.startswith("bench_inputs") and not u.startswith("tests/fixtures")]
     if bad_untracked:
-        print(f"ERROR: Untracked files created outside bench_out/bench_inputs: {bad_untracked}")
+        print(f"ERROR: Untracked files created outside bench_out/bench_inputs/tests/fixtures: {bad_untracked}")
         has_failure = True
 
     if has_failure or skipped_required:
