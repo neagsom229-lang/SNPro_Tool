@@ -42,6 +42,12 @@ def _friendly_error(prefix, exc):
         msg = msg[:300] + "..."
     return f"{prefix}: {msg}"
 
+def handle_task_failure(job_id, prefix, exc, out_dir=None):
+    if out_dir and os.path.exists(out_dir):
+        shutil.rmtree(out_dir, ignore_errors=True)
+    msg = _friendly_error(prefix, exc)
+    _set(job_id, status="failure", message=msg, error_message=str(exc))
+
 # ----- Import helpers from other modules -----
 from app.tools.speech_helpers import (  # noqa: E402
     transcribe_audio, translate_text, synthesize_speech,

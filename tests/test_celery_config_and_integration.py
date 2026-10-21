@@ -107,6 +107,15 @@ def test_celery_prefork_timeout_integration(celery_app):
             time.sleep(1)
 
         stdout, stderr = proc.communicate(timeout=1) if proc.poll() is not None else ("", "")
+        
+        with app.app_context():
+            job = db.session.get(Job, job_id)
+            assert job.status == "failure", f"Job status should be 'failure', got '{job.status}'. Worker stdout:\n{stdout}\nStderr:\n{stderr}"
+            assert "Task timed out" in job.message, f"Job message should contain 'Task timed out', got '{job.message}'. Worker stdout:\n{stdout}\nStderr:\n{stderr}"
+            out_dir = os.path.join(app.config.get("STORAGE_ROOT", "storage"), "temp_test", str(job_id))
+            assert not os.path.exists(out_dir), f"Temp directory {out_dir} should be cleaned up. Worker stdout:\n{stdout}\nStderr:\n{stderr}"
+
+        assert res.state == "FAILURE", f"AsyncResult state should be 'FAILURE', got '{res.state}'. Worker stdout:\n{stdout}\nStderr:\n{stderr}"
         assert failed or res.failed(), f"Task exceeding soft time limit should fail under prefork worker within 20s. Worker stdout:\n{stdout}\nStderr:\n{stderr}"
     finally:
         if proc.poll() is None:
