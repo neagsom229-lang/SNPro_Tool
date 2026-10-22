@@ -49,6 +49,9 @@ def make_celery(app):
             "app.tools.tasks.task_auto_edit_video": {"queue": "heavy"},
             "app.tools.tasks.task_enhance_video": {"queue": "heavy"},
             "app.tools.tasks.task_images_to_video": {"queue": "heavy"},
+            "app.tools.tasks.task_speech_to_text": {"queue": "whisper"},
+            "app.tools.tasks.translate_speech_task": {"queue": "whisper"},
+            "app.tools.tasks.task_translate_video_speech": {"queue": "whisper"},
             # all other tasks go to "light" queue (default)
         },
         task_annotations={

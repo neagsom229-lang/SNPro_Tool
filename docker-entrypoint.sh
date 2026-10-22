@@ -12,13 +12,16 @@ case "$ROLE" in
     exec gunicorn run:app --bind 0.0.0.0:"$PORT" --workers 1 --threads 4 --timeout 120
     ;;
   worker)
-    exec celery -A celery_worker.celery worker -Q heavy,light --concurrency="$CELERY_CONCURRENCY" --loglevel=info
+    exec celery -A celery_worker.celery worker -Q heavy,light,whisper --concurrency="$CELERY_CONCURRENCY" --loglevel=info
     ;;
   worker_light)
     exec celery -A celery_worker.celery worker -Q light --concurrency="${CELERY_CONCURRENCY}" --loglevel=info
     ;;
   worker_heavy)
     exec celery -A celery_worker.celery worker -Q heavy --concurrency="${CELERY_CONCURRENCY}" --loglevel=info
+    ;;
+  worker_whisper)
+    exec celery -A celery_worker.celery worker -Q whisper --concurrency="${CELERY_CONCURRENCY}" --loglevel=info
     ;;
   beat)
     exec celery -A celery_worker.celery beat --loglevel=info

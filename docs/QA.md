@@ -30,12 +30,12 @@ redis-server
 
 ### 2. Start Celery Worker (Windows - prefork is unreliable on Windows; use solo or thread pool)
 ```powershell
-celery -A celery_worker.celery worker -P solo -Q heavy,light --loglevel=info
+celery -A celery_worker.celery worker -P solo -Q heavy,light,whisper --loglevel=info
 ```
 
 ### 3. Start Celery Worker (Linux / macOS)
 ```bash
-celery -A celery_worker.celery worker -Q heavy,light --concurrency=2 --loglevel=info
+celery -A celery_worker.celery worker -Q heavy,light,whisper --concurrency=2 --loglevel=info
 ```
 
 ### 4. Start Celery Beat (Scheduled cleanup & watchdog)

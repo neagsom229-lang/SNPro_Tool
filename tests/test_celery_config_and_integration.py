@@ -124,3 +124,19 @@ def test_celery_prefork_timeout_integration(celery_app):
                 proc.wait(timeout=3)
             except subprocess.TimeoutExpired:
                 proc.kill()
+
+def test_routed_queues_consumed_by_workers(celery_app):
+    conf = celery_app.conf
+    routes = conf.task_routes or {}
+    queues = {"light"} # default queue
+    for task, route in routes.items():
+        if isinstance(route, dict) and "queue" in route:
+            queues.add(route["queue"])
+
+    files_to_check = ["render.yaml", "Procfile", "supervisord.conf", "docs/QA.md"]
+    for filepath in files_to_check:
+        with open(filepath, "r", encoding="utf-8") as f:
+            content = f.read()
+        for q in queues:
+            assert q in content, f"Queue '{q}' from task_routes not found in worker command/config of {filepath}"
+
