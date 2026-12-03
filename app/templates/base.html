@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}SNPro — All-in-one media toolkit{% endblock %}</title>
 
-  <meta name="description" content="SNPro: thirteen professional AI-powered tools, one streamlined toolkit. Boost your workflow.">
+  <meta name="description" content="SNPro: {{ tools_count }} tools, one streamlined toolkit. Boost your workflow.">
   <meta property="og:title" content="SNPro — Media Toolkit">
   <meta property="og:description" content="The all-in-one platform for creators and professionals.">
   <meta property="og:type" content="website">
@@ -54,6 +54,7 @@
   <link rel="stylesheet" href="{{ static_url('css/tokens.css') }}">
   <link rel="stylesheet" href="{{ static_url('css/components.css') }}">
   <link rel="stylesheet" href="{{ static_url('css/style.css') }}">
+  <link rel="stylesheet" href="{{ static_url('css/redesign.css') }}">
 
   <link href="https://cdn.jsdelivr.net/npm/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
@@ -176,7 +177,7 @@
     <div class="row row-cols-1 row-cols-md-3 g-4 stagger">
       <div class="col">
         <h5 class="display-font">SNPro</h5>
-        <p class="text-dim">Thirteen AI-powered tools, one streamlined toolkit. Built for creators and professionals.</p>
+        <p class="text-dim">{{ tools_count }} tools, one streamlined toolkit. Built for creators and professionals.</p>
         <small class="text-dim d-block mt-2">
           &copy; {{ now.year if now is defined else 2026 }} SNPro. All rights reserved.
         </small>
@@ -191,14 +192,9 @@
         </ul>
       </div>
       <div class="col">
-        <h6 class="display-font">Social</h6>
-        <div class="d-flex gap-3 fs-5">
-          <a href="#" aria-label="Twitter"><i class="bi bi-twitter"></i></a>
-          <a href="#" aria-label="GitHub"><i class="bi bi-github"></i></a>
-          <a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
-        </div>
-        <div class="mt-2">
-          <span class="status-pill success"><i class="bi bi-check-circle-fill"></i> All systems operational</span>
+        <h6 class="display-font">Status</h6>
+        <div class="small text-dim">
+          <a href="{{ url_for('main.healthz') }}" class="text-dim">System status</a>
         </div>
       </div>
     </div>

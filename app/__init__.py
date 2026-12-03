@@ -142,7 +142,13 @@ def create_app(config_class=Config):
     @app.context_processor
     def inject_globals():
         from flask_login import current_user
-        return {"current_user": current_user}
+        from app.main.routes import TOOLS
+        return {
+            "current_user": current_user,
+            # Single source of truth for tool counts in templates; never hardcode.
+            "tools_count": len(TOOLS),
+            "ai_tools_count": sum(1 for t in TOOLS if t.get("ai")),
+        }
 
     @app.context_processor
     def inject_now():

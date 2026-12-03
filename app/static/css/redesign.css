@@ -1,0 +1,116 @@
+/*
+ * redesign.css — premium, cohesive polish layer for SNPro.
+ * Loaded AFTER style.css. Uses ONLY existing tokens.css variables.
+ * No layout-breaking resets; restrained motion; honors prefers-reduced-motion.
+ * Does not introduce a competing design system — it tightens the existing one.
+ */
+
+/* ---------- Typography & rhythm ---------- */
+:root {
+  --measure: 68ch;
+  --snpro-focus: 0 0 0 3px var(--accent-subtle), 0 0 0 1.5px var(--accent);
+}
+
+html { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+h1, h2, h3, h4, .display-font { letter-spacing: -0.011em; line-height: 1.15; }
+.text-dim, .text-body-secondary, .text-secondary { color: var(--text-dim) !important; }
+
+/* Comfortable reading measure for prose blocks */
+.prose { max-width: var(--measure); }
+
+/* ---------- Focus (visible, never removed) ---------- */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: none;
+  box-shadow: var(--snpro-focus);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Surfaces ---------- */
+.card-snpro,
+.card {
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
+}
+.card-snpro:hover { border-color: var(--accent) !important; }
+
+/* Prevent double spacing from nested containers inside <main class="container"> */
+main.container > .container { width: 100% !important; max-width: 100% !important; padding-inline: 0 !important; margin-inline: 0 !important; }
+
+/* ---------- Buttons ---------- */
+.btn { border-radius: var(--radius-md); font-weight: 600; letter-spacing: 0.01em; transition: transform var(--dur-fast), background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast); }
+.btn:not(:disabled):active { transform: translateY(1px); }
+.btn-accent { box-shadow: var(--shadow-sm); }
+
+/* Comfortable touch targets */
+.btn, .nav-link, .page-link, .dropdown-item, .category-btn { min-height: 40px; }
+.btn-sm { min-height: 34px; }
+
+/* ---------- Navigation shell ---------- */
+.navbar-snpro {
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: saturate(1.4) blur(8px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+}
+.navbar-snpro .nav-link { color: var(--text-dim); }
+.navbar-snpro .nav-link:hover { color: var(--text); }
+.navbar-snpro .nav-link.active,
+.navbar-snpro .nav-link[aria-current="page"] { color: var(--text); font-weight: 600; }
+
+/* ---------- Tool cards ---------- */
+.tool-tile {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
+}
+.tool-tile:hover { border-color: var(--accent); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.tool-tile:focus-visible { box-shadow: var(--snpro-focus); outline: none; }
+
+/* ---------- Status pills (clear, non-color-only) ---------- */
+.status-pill { font-weight: 600; }
+
+/* ---------- Job progress ---------- */
+.progress-snpro { background: var(--surface-2); border-radius: var(--radius-full); overflow: hidden; }
+
+/* ---------- Forms ---------- */
+.form-control, .form-select, .input-group-text {
+  border-radius: var(--radius-md);
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.form-control:focus, .form-select:focus { border-color: var(--accent); box-shadow: var(--snpro-focus); }
+.form-label, label { font-weight: 600; }
+
+/* Upload dropzone (augments existing .upload-dropzone) */
+.upload-dropzone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  transition: border-color var(--dur-fast), background-color var(--dur-fast);
+}
+.upload-dropzone:hover, .upload-dropzone.drag-over { border-color: var(--accent); }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .tool-tile:hover, .card-snpro:hover, .btn:not(:disabled):active { transform: none !important; }
+}
+
+/* ---------- Responsive safety ---------- */
+img, video, svg, canvas { max-width: 100%; height: auto; }
