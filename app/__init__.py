@@ -143,16 +143,41 @@ def create_app(config_class=Config):
     def inject_globals():
         from flask_login import current_user
         from app.main.routes import TOOLS
+        # `current_tool` = real registry entry for /tools/<slug> pages (single source of truth).
+        current_tool = None
+        try:
+            path = request.path
+        except Exception:
+            path = ""
+        if path.startswith("/tools/"):
+            _parts = path.strip("/").split("/")
+            if len(_parts) >= 2:
+                _slug = _parts[1]
+                current_tool = next((t for t in TOOLS if t.get("slug") == _slug), None)
         return {
             "current_user": current_user,
             # Single source of truth for tool counts in templates; never hardcode.
             "tools_count": len(TOOLS),
             "ai_tools_count": sum(1 for t in TOOLS if t.get("ai")),
+            "current_tool": current_tool,
         }
 
     @app.context_processor
     def inject_now():
         return {"now": datetime.now(timezone.utc)}
+
+    # Friendly 413 for oversized requests (global `MAX_CONTENT_LENGTH`); no stack trace.
+    @app.errorhandler(413)
+    def request_entity_too_large(e):
+        from flask import jsonify
+        max_mb = int(os.environ.get("MAX_CONTENT_LENGTH_MB", "500"))
+        if request.path.startswith("/tools/") and (request.accept_mimetypes.accept_json or request.path.endswith(".json")):
+            return jsonify({"error": "file_too_large", "message": f"Request too large. Global request limit is {max_mb} MB (per-tool limits may be lower)."}), 413
+        from flask import render_template
+        try:
+            return render_template("main/page.html", title="File too large", content=f"That upload exceeds the size limit (global request limit {max_mb} MB; a per-tool limit may be lower). Please reduce the file size.", kind="error"), 413
+        except Exception:
+            return "Request too large.", 413
 
     # =============== CLI COMMANDS ===============
     @app.cli.command("make-admin")

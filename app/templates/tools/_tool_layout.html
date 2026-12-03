@@ -69,7 +69,10 @@
           <h2 class="tool-rail-h">Supported formats</h2>
           <div class="small text-secondary tool-rail-body">
             {% block supported_formats %}
-            <p class="mb-0">See this page's upload controls for accepted types. Only formats the server validates are supported.</p>
+            {% if current_tool and current_tool.metadata %}
+            <p class="mb-0"><strong>Input:</strong> {{ current_tool.metadata.accepted_inputs }}<br>
+            <strong>Formats:</strong> {{ current_tool.metadata.formats }}</p>
+            {% else %}<p class="mb-0">See this page's upload controls for accepted types. Only formats the server validates are supported.</p>{% endif %}
             {% endblock %}
           </div>
         </div>
@@ -80,7 +83,8 @@
           <h2 class="tool-rail-h">File limits</h2>
           <div class="small text-secondary tool-rail-body">
             {% block file_limits %}
-            <p class="mb-0">Unsupported files are rejected. Requests over the server request limit are rejected (global `MAX_CONTENT_LENGTH`, default <strong>500&nbsp;MB</strong>, configurable via `MAX_CONTENT_LENGTH_MB`); a stricter per-tool limit applies only where noted on the page.</p>
+            <p class="mb-0"><strong>Per-tool limit:</strong> {% if current_tool and current_tool.metadata %}{{ current_tool.metadata.max_upload_size }}{% else %}unknown; global request cap applies{% endif %}<br>
+            Unsupported files are rejected. Separate from any per-tool limit, <strong>global request cap</strong> `MAX_CONTENT_LENGTH` default <strong>500&nbsp;MB</strong> (`MAX_CONTENT_LENGTH_MB`); <strong>not</strong> a per-tool 500&nbsp;MB guarantee. {{ current_tool.metadata.limitations if current_tool and current_tool.metadata and current_tool.metadata.limitations }}</p>
             {% endblock %}
           </div>
         </div>

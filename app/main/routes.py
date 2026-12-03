@@ -166,6 +166,40 @@ for _t in TOOLS:
     _t.setdefault("category", _TOOL_CATEGORY.get(_t["slug"], "Document"))
     _t.setdefault("job_tool", _TOOL_JOB_NAME.get(_t["slug"], _t["slug"]))
 
+# ---- Single source of truth: per-tool metadata (verified against actual backend) ----
+# NOTHING invented. `max_upload_size` = per-tool server enforcement where it exists;
+# otherwise "unknown" + GLOBAL request cap applies (`MAX_CONTENT_LENGTH`, default 500 MB,
+# `MAX_CONTENT_LENGTH_MB`). Per-tool `max_upload_size` is NOT a guess.
+TOOL_META = {
+    "video-downloader": {"accepted_inputs": "HTTP(S) URL (YouTube/Facebook/TikTok/…; yt-dlp supported sites)", "formats": "n/a (URL; not a file upload)", "max_upload_size": "n/a (no file upload; global request N/A; URL must be reachable)", "multiple": False, "output": "video MP4 or audio MP3", "processing": "Celery", "limitations": "Requires network; some sites need cookies; rate-limited 10/min; external yt-dlp."},
+    "speech-to-text": {"accepted_inputs": "audio file", "formats": "mp3,wav,m4a,ogg,flac,aac,wma,aiff,alac,opus,mp4 (ALLOWED_AUDIO_EXT; audio stream; `_ext_ok`-style check)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "transcript", "processing": "Celery (whisper queue)", "limitations": "Language selection; `MAX_ACTIVE_JOBS_PER_USER`; Whisper."},
+    "video-to-frames": {"accepted_inputs": "video file", "formats": "mp4,mov,mkv,avi,webm (ALLOWED_VIDEO_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "ZIP of frames", "processing": "Celery", "limitations": "`frame_rate`; ffmpeg."},
+    "pdf-to-word": {"accepted_inputs": "PDF", "formats": "pdf (ALLOWED_PDF_EXT + `%PDF-` check)", "max_upload_size": "500 MB per file + global request cap (`max_size_mb=500`)", "multiple": False, "output": ".docx Word", "processing": "Celery", "limitations": "Server re-validates; `MAX_ACTIVE_JOBS_PER_USER`."},
+    "images-to-video": {"accepted_inputs": "≥2 images + optional audio", "formats": "images png,jpg,jpeg,webp,bmp (ALLOWED_IMAGE_EXT); optional audio (saved; NOT server ext-checked); `_save` direct", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "slideshow video", "processing": "Celery", "limitations": "≥2 images; fps; Ken Burns; optional voice/script; external motion/voice/tts; `_save` (not `_validate_and_save_upload`)."},
+    "qr-code": {"accepted_inputs": "text or URL", "formats": "n/a (no file upload)", "max_upload_size": "n/a (no file; `MAX_TRANSLATE_CHARS` N/A); global request N/A", "multiple": False, "output": "QR PNG", "processing": "synchronous + job record", "limitations": "`_active_job_limit_ok`; `ERROR_CORRECT_H`."},
+    "text-to-speech": {"accepted_inputs": "text", "formats": "n/a (no file upload)", "max_upload_size": "no per-tool server cap; global request N/A; `MAX_TRANSLATE_CHARS` N/A here", "multiple": False, "output": "MP3", "processing": "synchronous + job record", "limitations": "language; gTTS external; `_active_job_limit_ok`."},
+    "background-remover": {"accepted_inputs": "image", "formats": "png,jpg,jpeg,webp,bmp (ALLOWED_IMAGE_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "transparent image", "processing": "Celery", "limitations": "on-device AI; `_ext_ok`."},
+    "background-replacer": {"accepted_inputs": "subject image + background image", "formats": "png,jpg,jpeg,webp,bmp (ALLOWED_IMAGE_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "composited image", "processing": "Celery", "limitations": "2 files; `light_direction`; rate-limited 10/min."},
+    "photo-repair": {"accepted_inputs": "image", "formats": "png,jpg,jpeg,webp,bmp (ALLOWED_IMAGE_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "restored image", "processing": "Celery", "limitations": "optional Real-ESRGAN; `_ext_ok`."},
+    "audio-remover": {"accepted_inputs": "video + optional replacement audio", "formats": "video mp4,mov,mkv,avi,webm; audio mp3,wav,m4a,ogg,flac,aac,wma,aiff,alac,opus,mp4 (ALLOWED_AUDIO_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "video (audio removed/replaced)", "processing": "Celery", "limitations": "rate-limited 10/min; replacement audio ext-checked."},
+    "video-enhancer": {"accepted_inputs": "video", "formats": "mp4,mov,mkv,avi,webm (ALLOWED_VIDEO_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "enhanced video ≤1080p", "processing": "Celery (heavy)", "limitations": "target/denoise/sharpen/fps; optional Real-ESRGAN/RIFE; rate-limited 6/min."},
+    "speech-translator": {"accepted_inputs": "audio", "formats": "mp3,wav,m4a,ogg,flac (ALLOWED_AUDIO_EXTENSIONS; `allowed_audio_file`)", "max_upload_size": "no explicit route cap; `MAX_UPLOAD_MB=50` in speech_helpers; global request cap applies; `MAX_TRANSLATE_CHARS=5000`", "multiple": False, "output": "translated speech", "processing": "Celery (whisper)", "limitations": "external translation + voice; target_lang; `MAX_TRANSLATE_CHARS`."},
+    "combine-pdf": {"accepted_inputs": "≥1 files ordered", "formats": "images png,jpg,jpeg,webp,bmp,gif; video mp4,mov,avi,mkv; text txt,md,csv,json; pdf (`_COMBINE_PDF_ALLOWED_EXT`)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "combined PDF", "processing": "Celery", "limitations": "order; page size/orientation/header/footer/page-numbers; rate-limited 10/min; NOTE video set differs from ALLOWED_VIDEO_EXT (+gif, −webm)."},
+    "video-speech-translator": {"accepted_inputs": "video", "formats": "mp4,mov,mkv,avi,webm (ALLOWED_VIDEO_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "dubbed video + optional subtitles", "processing": "Celery (whisper)", "limitations": "external translation/voice; generate_subtitles; rate-limited 6/min."},
+    "auto-edit-video": {"accepted_inputs": "≥1 video clips + optional music + optional template JSON", "formats": "video mp4,mov,mkv,avi,webm; music mp3,wav,m4a,ogg,flac,aac,wma,aiff,alac,opus,mp4; template .json", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "multi-format edited video", "processing": "Celery (heavy)", "limitations": "templates; trim; captions; auto-highlights; rate-limited 4/min; `MAX_ACTIVE...`."},
+}
+for _t in TOOLS:
+    _meta = TOOL_META.get(_t["slug"], {})
+    _t["metadata"] = {
+        "accepted_inputs": _meta.get("accepted_inputs", "unknown"),
+        "formats": _meta.get("formats", "unknown"),
+        "max_upload_size": _meta.get("max_upload_size", "unknown; global request cap applies"),
+        "multiple": _meta.get("multiple", False),
+        "output": _meta.get("output", "unknown"),
+        "processing": _meta.get("processing", "unknown"),
+        "limitations": _meta.get("limitations", ""),
+    }
+
  
 # ----- Search -----
 @main_bp.route('/search')
