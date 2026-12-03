@@ -69,7 +69,7 @@
           <h2 class="tool-rail-h">Supported formats</h2>
           <div class="small text-secondary tool-rail-body">
             {% block supported_formats %}
-            <p class="mb-0">See the upload controls on this page for accepted file types.</p>
+            <p class="mb-0">See this page's upload controls for accepted types. Only formats the server validates are supported.</p>
             {% endblock %}
           </div>
         </div>
@@ -80,7 +80,7 @@
           <h2 class="tool-rail-h">File limits</h2>
           <div class="small text-secondary tool-rail-body">
             {% block file_limits %}
-            <p class="mb-0">Size and count limits match the server's validation. Unsupported files are rejected.</p>
+            <p class="mb-0">Unsupported files are rejected. Requests over the server request limit are rejected (global `MAX_CONTENT_LENGTH`, default <strong>500&nbsp;MB</strong>, configurable via `MAX_CONTENT_LENGTH_MB`); a stricter per-tool limit applies only where noted on the page.</p>
             {% endblock %}
           </div>
         </div>

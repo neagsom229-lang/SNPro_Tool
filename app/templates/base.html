@@ -273,7 +273,11 @@
     AOS.init({
       duration: 700,
       once: true,
-      easing: 'ease-out-cubic'
+      easing: 'ease-out-cubic',
+      // Honor reduced-motion: disable animations entirely for users who request it.
+      disable: function () {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
     });
   });
 </script>

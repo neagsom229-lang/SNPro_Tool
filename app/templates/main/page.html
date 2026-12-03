@@ -1,10 +1,24 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
-{% block title %}{{ title }} | SNPro{% endblock %}
+{% block title %}{{ title }} · SNPro{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-    <h1 class="display-4 display-font">{{ title }}</h1>
-    <p class="lead">{{ content }}</p>
+<div class="account-workspace">
+  <div class="card-snpro p-4 p-md-5">
+    <div class="hero-index">SNPro</div>
+    <h1 class="h3 mb-3">{{ title }}</h1>
+    <p class="lead text-body-secondary">{{ content }}</p>
+
+    {% if kind == 'contact' %}
+      <p class="small text-body-secondary">For support, use your account's <a href="{{ url_for('main.settings') }}">Settings → Support</a>. (Contact details are not fabricated here.)</p>
+    {% elif kind == 'legal' %}
+      <div class="alert alert-warning small" role="note">
+        <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+        <strong>Placeholder.</strong> This page is a layout placeholder. The actual {{ title|lower }} wording must be provided and reviewed by the owner/legal before publication. No legal terms, privacy practices, or company details are invented here.
+      </div>
+    {% endif %}
+
+    <a href="{{ url_for('main.index') }}" class="small">← Home</a>
+  </div>
 </div>
 {% endblock %}

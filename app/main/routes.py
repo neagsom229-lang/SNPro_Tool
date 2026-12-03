@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, redirect, url_for, request, flash,
 from flask_login import login_required, current_user
 from sqlalchemy import func
 from app.auth.forms import MIN_PASSWORD_LENGTH
+from app.admin.routes import admin_required
 from sqlalchemy.exc import IntegrityError
 import os
 
@@ -183,15 +184,15 @@ def about():
 
 @main_bp.route("/contact")
 def contact():
-    return render_template("main/settings.html", title="Contact", content="Contact us...")
+    return render_template("main/page.html", title="Contact", content="Contact us...", kind="contact")
 
 @main_bp.route("/terms")
 def terms():
-    return render_template("main/settings.html", title="Terms", content="Terms of Service...")
+    return render_template("main/page.html", title="Terms", content="Terms of Service...", kind="legal")
 
 @main_bp.route("/privacy")
 def privacy():
-    return render_template("main/settings.html", title="Privacy", content="Privacy Policy...")
+    return render_template("main/page.html", title="Privacy", content="Privacy Policy...", kind="legal")
 
 # ----- User account pages -----
 @main_bp.route("/profile", methods=['GET', 'POST'])
@@ -331,6 +332,8 @@ def dashboard():
     )
 
 @main_bp.route("/_debug/redis-url")
+@login_required
+@admin_required
 def _debug_redis_url():
     import os
     import re
