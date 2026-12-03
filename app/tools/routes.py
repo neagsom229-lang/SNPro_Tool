@@ -642,13 +642,30 @@ def speech_translator_status(job_id):
 # ---------------------------------------------------------------------------
 # Shared job status / result views
 # ---------------------------------------------------------------------------
+def _start_again_url(job):
+    """Honest Start Again target: back to the relevant tool (no fake retry).
+
+    No new route; uses real `TOOLS` registry + job_tool->slug reverse map.
+    """
+    from app.main.routes import TOOLS, _TOOL_JOB_NAME
+    by_job = {v: k for k, v in _TOOL_JOB_NAME.items()}
+    slug = by_job.get(job.tool) or (job.tool or "").replace("_", "-")
+    if any(t["slug"] == slug for t in TOOLS):
+        return url_for("tools.tool_page", slug=slug)
+    return url_for("main.dashboard")
+
+
 @tools_bp.route("/job/<int:job_id>")
 @login_required
 def job_view(job_id):
     job = db.get_or_404(Job, job_id)
     if job.user_id != current_user.id:
         abort(403)
-    return render_template("tools/job_status.html", job=job)
+    return render_template(
+        "tools/job_status.html",
+        job=job,
+        start_again_url=_start_again_url(job),
+    )
 
 
 @tools_bp.route("/job/<int:job_id>/status.json")
@@ -780,11 +797,27 @@ def job_download(job_id):
 def history():
     page = request.args.get("page", 1, type=int)
     status_filter = request.args.get("status", "")
-    q = Job.query.filter_by(user_id=current_user.id)
+    tool_filter = request.args.get("tool", "").strip()
+    search_q = request.args.get("q", "").strip()
+    base = Job.query.filter_by(user_id=current_user.id)
+    q = base
     if status_filter in {"pending", "running", "success", "failure"}:
         q = q.filter_by(status=status_filter)
+    if tool_filter:
+        q = q.filter_by(tool=tool_filter)
+    if search_q:
+        like = f"%{search_q}%"
+        q = q.filter(Job.input_label.ilike(like))
     pagination = q.order_by(Job.created_at.desc()).paginate(page=page, per_page=15, error_out=False)
-    return render_template("tools/history.html", pagination=pagination, status_filter=status_filter)
+    tools_used = sorted({t[0] for t in base.with_entities(Job.tool).distinct().all() if t[0]})
+    return render_template(
+        "tools/history.html",
+        pagination=pagination,
+        status_filter=status_filter,
+        tool_filter=tool_filter,
+        search_q=search_q,
+        tools_used=tools_used,
+    )
 
 
 @tools_bp.route("/job/<int:job_id>/delete", methods=["POST"])

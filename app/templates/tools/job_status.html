@@ -1,50 +1,116 @@
 {% extends "base.html" %}
-{% block title %}Job #{{ job.id }} — SNPro{% endblock %}
+{% block title %}Job #{{ job.id }} � SNPro{% endblock %}
 {% block extra_head %}
   <link rel="stylesheet" href="{{ static_url('css/pages/job.css') }}">
-  <link rel="stylesheet" href="{{ static_url('css/components.css') }}">
 {% endblock %}
+
+{% set is_pending = job.status == 'pending' %}
+{% set is_running = job.status == 'running' %}
+{% set is_success = job.status == 'success' %}
+{% set is_failure = job.status == 'failure' %}
+{% set active = is_pending or is_running %}
+
 {% block content %}
+<div class="job-workspace">
+  <div id="jobStatusRoot" data-job-id="{{ job.id }}" class="card-snpro job-status-card p-4 p-md-5">
 
-<div class="container py-5">
-  <div id="jobStatusRoot" data-job-id="{{ job.id }}" class="card-snpro p-4 p-md-5 mx-auto job-status-card">
-    <div class="hero-index">{{ job.tool.replace('_', ' ')|upper }}</div>
-    <h1 class="h4 mb-1">{{ job.input_label or 'Job #' ~ job.id }}</h1>
-    <p class="text-body-secondary small mb-4">Started {{ job.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</p>
+    <!-- header -->
+    <header class="job-header">
+      <div class="job-identity">
+        <div class="job-icon" aria-hidden="true"><i class="bi bi-arrow-repeat"></i></div>
+        <div class="job-heading">
+          <div class="hero-index">{{ (job.tool or '').replace('_',' ').replace('-',' ')|upper }}</div>
+          <h1 class="job-title">{{ job.input_label or 'Job #' ~ job.id }}</h1>
+          <p class="job-sub small text-body-secondary">
+            <time datetime="{{ job.created_at.isoformat() }}">Started {{ job.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</time>
+            � Job #{{ job.id }}
+          </p>
+        </div>
+      </div>
+      <span id="jobStatusPill" class="status-pill job-pill {{ job.status }}" aria-live="polite">{{ job.status }}</span>
+    </header>
 
-    <!-- Stepper -->
-    <div id="jobStepper" class="d-flex justify-content-between mb-4 pb-2 border-bottom">
-      <div class="step-item {{ 'active' if job.stage == 'queued' or not job.stage else '' }}" data-stage="queued">1. Queued</div>
-      <div class="step-item {{ 'active' if job.stage in ('processing', 'transcribing', 'translating', 'synthesizing') else '' }}" data-stage="processing">2. Processing</div>
-      <div class="step-item {{ 'active' if job.stage == 'done' or job.status == 'success' else '' }}" data-stage="done">3. Complete</div>
+    <!-- stepper: QUEUED -> PROCESSING -> COMPLETE (+FAILED) -->
+    <ol id="jobStepper" class="job-stepper" aria-label="Job progress stages">
+      <li class="step-item {{ 'active' if is_pending or (not job.stage) }} {{ 'done' if is_success or is_running }}" data-stage="queued">
+        <span class="step-dot" aria-hidden="true"></span><span class="step-label">1. Queued</span>
+      </li>
+      <li class="step-item {{ 'active' if is_running or job.stage in ('processing','transcribing','translating','synthesizing') }} {{ 'done' if is_success }}" data-stage="processing">
+        <span class="step-dot" aria-hidden="true"></span><span class="step-label">2. Processing</span>
+      </li>
+      <li class="step-item {{ 'active' if is_success }} {{ 'failed' if is_failure }}" data-stage="done">
+        <span class="step-dot" aria-hidden="true"></span><span class="step-label">{{ '3. Failed' if is_failure else '3. Complete' }}</span>
+      </li>
+    </ol>
+
+    <!-- status + message -->
+    <div class="job-statusline">
+      <span id="jobMessage" class="small text-body-secondary" aria-live="polite">{{ job.message }}</span>
     </div>
 
-    <div class="d-flex justify-content-between align-items-center mb-2">
-      <span id="jobStatusPill" class="status-pill {{ job.status }}">{{ job.status }}</span>
-      <span id="jobMessage" class="text-body-secondary small">{{ job.message }}</span>
-    </div>
-
-    <div class="progress-snpro mb-4 {{ 'is-active' if job.status in ('pending', 'running') else '' }}">
-      <div id="jobProgressBar" role="progressbar" aria-live="polite" aria-valuenow="{{ job.progress or 0 }}" aria-valuemin="0" aria-valuemax="100"></div>
+    <!-- progress: REAL progress; honest indeterminate when not available -->
+    <div class="progress-snpro job-progress {{ 'is-active' if active }}">
+      <div id="jobProgressBar" role="progressbar" aria-live="polite"
+           aria-valuenow="{{ job.progress or 0 }}" aria-valuemin="0" aria-valuemax="100"
+           aria-label="Job progress"></div>
     </div>
     <script nonce="{{ csp_nonce }}">
       document.getElementById('jobProgressBar').style.width = '{{ job.progress or 0 }}%';
     </script>
 
-    <div class="d-flex gap-3 align-items-center">
-      <div id="jobDownloadWrap" class="{{ '' if job.status == 'success' and job.result_path else 'd-none' }}">
+    {% if job.stage %}
+    <p class="job-stage small text-body-secondary"><i class="bi bi-activity me-1" aria-hidden="true"></i>Stage: <span id="jobStage">{{ job.stage }}</span></p>
+    {% endif %}
+
+    <!-- stage-specific body -->
+    {% if is_pending %}
+    <div class="job-state queued" role="status">
+      <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+      <div>
+        <strong>Queued</strong>
+        <p class="small mb-0">Your job is waiting for a worker. It will start automatically � no action needed.</p>
+      </div>
+    </div>
+    {% elif is_running %}
+    <div class="job-state processing" role="status">
+      <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+      <div>
+        <strong>Processing</strong>
+        <p class="small mb-0">We're working on your file. {{ job.message or 'Showing real progress; honest indeterminate when no percentage is reported.' }}</p>
+      </div>
+    </div>
+    {% elif is_success %}
+    <div class="job-state completed" role="status">
+      <i class="bi bi-check2-circle" aria-hidden="true"></i>
+      <div><strong>Completed</strong><p class="small mb-0">Your result is ready.</p></div>
+    </div>
+    {% elif is_failure %}
+    <div class="job-state failed" role="alert">
+      <i class="bi bi-exclamation-octagon" aria-hidden="true"></i>
+      <div><strong>Failed</strong><p class="small mb-0">See the error below.</p></div>
+    </div>
+    {% endif %}
+
+    <!-- actions -->
+    <div class="job-actions">
+      <div id="jobDownloadWrap" class="{{ '' if is_success and job.result_path else 'd-none' }}">
         <a href="{{ url_for('tools.job_download', job_id=job.id) }}" class="btn btn-accent">
           <i class="bi bi-download" aria-hidden="true"></i> Download result
         </a>
+        {% if (job.result_path and job.result_path.endswith('.srt')) or (job.result_meta or {}).get('subtitles_path') %}
+          <a href="{{ url_for('tools.job_download_subtitles', job_id=job.id) }}" class="btn btn-outline-snpro">
+            <i class="bi bi-cc-square" aria-hidden="true"></i> Subtitles
+          </a>
+        {% endif %}
       </div>
 
-      <div id="jobRetryBtn" class="{{ '' if job.status == 'failure' else 'd-none' }}">
-        <a href="{{ request.path }}" class="btn btn-outline-snpro">
-          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Retry
+      <div id="jobRetryBtn" class="{{ '' if is_failure else 'd-none' }}">
+        <a href="{{ start_again_url or url_for('main.dashboard') }}" class="btn btn-outline-snpro">
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Start again
         </a>
       </div>
 
-      <div id="jobCancelWrap" class="{{ '' if job.status in ('pending', 'running') else 'd-none' }}">
+      <div id="jobCancelWrap" class="{{ '' if active else 'd-none' }}">
         <form method="post" action="{{ url_for('tools.job_cancel', job_id=job.id) }}" class="d-inline">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="btn btn-outline-danger btn-sm">
@@ -54,14 +120,16 @@
       </div>
     </div>
 
-    {% if job.status in ('pending', 'running') %}
-    <p class="text-body-secondary small mt-3 mb-0">
+    <!-- honest notes -->
+    {% if active %}
+    <p class="small text-body-secondary mt-3 mb-0">
       <i class="bi bi-info-circle" aria-hidden="true"></i>
-      Stuck on "pending"? Ensure Celery worker and Redis are running.
+      No percentage is shown if the worker doesn't report one. Stuck on "pending"? Ensure the Celery worker and Redis are running.
     </p>
-    {% elif job.status == 'failure' %}
-    <div class="alert alert-danger mt-3 mb-0 small" role="alert">
+    {% elif is_failure %}
+    <div class="alert alert-danger job-error mt-3 mb-0 small" role="alert">
       <strong>Error:</strong> {{ job.message or job.error_message or 'An unknown error occurred.' }}
+      <span class="d-block mt-1">Use <em>Start again</em>, or return to the tool and re-check your input. Nothing has been fabricated.</span>
     </div>
     {% endif %}
 
@@ -71,8 +139,8 @@
     </a>
   </div>
 </div>
-
 {% endblock %}
+
 {% block extra_scripts %}
 <script nonce="{{ csp_nonce }}" src="{{ static_url('js/job-sse.js') }}"></script>
 {% endblock %}
