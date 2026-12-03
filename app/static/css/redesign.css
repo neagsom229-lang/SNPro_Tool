@@ -279,3 +279,45 @@ img, video, svg, canvas { max-width: 100%; height: auto; }
 
 @media (max-width: 991.98px) { .dash-stats { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 575.98px) { .dash-stats { grid-template-columns: repeat(2, 1fr); } .tool-grid { grid-template-columns: 1fr; } }
+
+/*
+ * Phase 3 — Premium conversion tool workspace (shared `_tool_layout`).
+ * Reuses tokens; no inline styles; responsive; preserves every tool's own form.
+ */
+.tool-workspace { display: grid; gap: 1.25rem; }
+.tool-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.tool-identity { display: flex; align-items: flex-start; gap: .9rem; min-width: 0; }
+.tool-icon-badge { width: 52px; height: 52px; border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; background: var(--accent-subtle); color: var(--accent); font-size: 1.4rem; flex: 0 0 auto; }
+.tool-heading { min-width: 0; }
+.tool-heading-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.tool-title { font-size: clamp(1.3rem, 2.4vw, 1.7rem); font-weight: 750; letter-spacing: -.02em; margin: 0; }
+.tool-description { color: var(--text-dim); margin: .25rem 0 0; max-width: 60ch; }
+.tool-cat-badge { font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-dim); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-full); padding: .15rem .55rem; }
+.tool-header-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+.tool-grid-workspace { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.tool-main { min-width: 0; }
+.tool-aside { display: grid; gap: 1rem; min-width: 0; }
+.tool-card { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+.tool-form { display: block; }
+.tool-submit { width: 100%; margin-top: 1.1rem; min-height: 46px; font-weight: 650; }
+
+/* upload zone polish (works with existing `.upload-dropzone` + dropzone.js) */
+.upload-dropzone { border: 2px dashed var(--border); border-radius: var(--radius-lg); cursor: pointer; transition: border-color var(--dur-fast), background-color var(--dur-fast); padding: 1.75rem 1.25rem; text-align: center; background: var(--surface-2); }
+.upload-dropzone:hover, .upload-dropzone.drag-over { border-color: var(--accent); }
+.upload-dropzone input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.dz-preview-container { display: grid; gap: .5rem; }
+.dz-error-message { color: #d9534f; }
+
+.tool-rail { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.tool-rail-h { font-size: .82rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-dim); margin: 0 0 .5rem; }
+.tool-rail-body { color: var(--text-dim); }
+.tool-rail-body p:last-child { margin-bottom: 0; }
+
+/* per-tool forms inside shared shell: keep spacing consistent */
+.tool-form .form-label { font-weight: 600; }
+.tool-form .form-control, .tool-form .form-select { border-radius: var(--radius-md); }
+
+@media (max-width: 991.98px) { .tool-grid-workspace { grid-template-columns: 1fr; } }
+@media (max-width: 575.98px) { .tool-header { flex-direction: column; } .tool-header-actions { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .upload-dropzone { transition: none; } }
