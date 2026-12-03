@@ -1,8 +1,8 @@
 /*
- * redesign.css — premium, cohesive polish layer for SNPro.
+ * redesign.css â premium, cohesive polish layer for SNPro.
  * Loaded AFTER style.css. Uses ONLY existing tokens.css variables.
  * No layout-breaking resets; restrained motion; honors prefers-reduced-motion.
- * Does not introduce a competing design system — it tightens the existing one.
+ * Does not introduce a competing design system â it tightens the existing one.
  */
 
 /* ---------- Typography & rhythm ---------- */
@@ -118,7 +118,7 @@ img, video, svg, canvas { max-width: 100%; height: auto; }
 
 /*
  * ============================================================
- * Application shell � professional SaaS sidebar + header.
+ * Application shell  professional SaaS sidebar + header.
  * Reuses existing tokens; no inline styles; responsive; a11y.
  * ============================================================
  */
@@ -281,7 +281,7 @@ img, video, svg, canvas { max-width: 100%; height: auto; }
 @media (max-width: 575.98px) { .dash-stats { grid-template-columns: repeat(2, 1fr); } .tool-grid { grid-template-columns: 1fr; } }
 
 /*
- * Phase 3 � Premium conversion tool workspace (shared `_tool_layout`).
+ * Phase 3  Premium conversion tool workspace (shared `_tool_layout`).
  * Reuses tokens; no inline styles; responsive; preserves every tool's own form.
  */
 .tool-workspace { display: grid; gap: 1.25rem; }
@@ -323,7 +323,7 @@ img, video, svg, canvas { max-width: 100%; height: auto; }
 @media (prefers-reduced-motion: reduce) { .upload-dropzone { transition: none; } }
 
 /*
- * Phase 4 � Job processing + history.
+ * Phase 4  Job processing + history.
  */
 .job-workspace { max-width: 820px; margin: 0 auto; }
 .job-status-card { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
@@ -398,3 +398,22 @@ img, video, svg, canvas { max-width: 100%; height: auto; }
   .hist-row { display: block; border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: .75rem; padding: .5rem; }
   .hist-actions { justify-content: flex-start; padding-top: .5rem; }
 }
+
+/*
+ * Phase 5  Admin + account.
+ */
+.admin-workspace { display: grid; gap: 1.25rem; }
+.account-workspace { display: grid; gap: 1.25rem; max-width: 1100px; }
+.admin-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.admin-stats { margin: 0; }
+.admin-dl { margin: 0; display: grid; gap: .5rem; }
+.admin-dl > div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: .4rem; }
+.admin-dl > div:last-child { border-bottom: none; }
+.admin-dl dt { color: var(--text-dim); font-weight: 500; }
+.admin-dl dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.admin-search { max-width: 360px; }
+.admin-filters { margin-bottom: 1rem; align-items: center; }
+.admin-toggle { display: flex; align-items: center; gap: .5rem; justify-content: flex-end; flex-wrap: wrap; }
+.admin-users-table td { vertical-align: middle; }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+@media (max-width: 575.98px) { .admin-dl > div { flex-direction: column; } .admin-dl dd { text-align: left; } }

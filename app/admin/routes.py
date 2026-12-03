@@ -45,6 +45,7 @@ def dashboard():
     )
     recent_users = User.query.order_by(User.created_at.desc()).limit(10).all()
 
+    recent_jobs = Job.query.order_by(Job.created_at.desc()).limit(5).all()
     return render_template(
         "admin/dashboard.html",
         total_users=total_users,
@@ -52,6 +53,7 @@ def dashboard():
         jobs_by_status=jobs_by_status,
         jobs_by_tool=jobs_by_tool,
         recent_users=recent_users,
+        recent_jobs=recent_jobs,
     )
 
 
@@ -85,10 +87,15 @@ def jobs():
 @admin_required
 def users():
     page = request.args.get("page", 1, type=int)
-    pagination = User.query.order_by(User.created_at.desc()).paginate(
+    search_q = request.args.get("q", "").strip()
+    query = User.query
+    if search_q:
+        like = f"%{search_q}%"
+        query = query.filter((User.username.ilike(like)) | (User.email.ilike(like)))
+    pagination = query.order_by(User.created_at.desc()).paginate(
         page=page, per_page=25, error_out=False
     )
-    return render_template("admin/users.html", pagination=pagination)
+    return render_template("admin/users.html", pagination=pagination, search_q=search_q)
 
 
 @admin_bp.route("/users/<int:user_id>/toggle-admin", methods=["POST"])

@@ -1,68 +1,85 @@
 {% extends "base.html" %}
-{% block title %}Admin — SNPro{% endblock %}
-{% block extra_head %}
-  <link rel="stylesheet" href="{{ static_url('css/pages/dashboard.css') }}">
-{% endblock %}
+{% block title %}Admin · SNPro{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ static_url('css/pages/dashboard.css') }}">{% endblock %}
 {% block content %}
+<div class="admin-workspace">
+  <header class="admin-header">
+    <div>
+      <div class="hero-index">ADMIN</div>
+      <h1 class="h3 mb-1">Administration</h1>
+      <p class="small text-body-secondary mb-0">Platform overview &amp; monitoring. Admins only.</p>
+    </div>
+    <div class="dash-header-actions">
+      <a href="{{ url_for('admin.system_info') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-hdd-stack" aria-hidden="true"></i> System info</a>
+      <a href="{{ url_for('admin.users') }}" class="btn btn-outline-snpro btn-sm"><i class="bi bi-people" aria-hidden="true"></i> Users</a>
+      <a href="{{ url_for('admin.jobs') }}" class="btn btn-outline-snpro btn-sm"><i class="bi bi-briefcase" aria-hidden="true"></i> Jobs</a>
+    </div>
+  </header>
 
-<div class="hero-index">ADMIN</div>
-<h1 class="h3 mb-4">System overview</h1>
-<a href="{{ url_for('admin.system_info') }}" class="btn btn-outline-secondary btn-sm mb-4">
-  <i class="bi bi-hdd-stack"></i> Server system info
-</a>
+  <!-- analytics (real DB) -->
+  <div class="dash-stats admin-stats">
+    <div class="stat-card card-snpro"><div class="stat-ico" aria-hidden="true"><i class="bi bi-people"></i></div><span class="stat-number">{{ total_users }}</span><span class="stat-label">Total Users</span></div>
+    <div class="stat-card card-snpro"><div class="stat-ico" aria-hidden="true"><i class="bi bi-collection"></i></div><span class="stat-number">{{ total_jobs }}</span><span class="stat-label">Total Jobs</span></div>
+    <div class="stat-card card-snpro"><div class="stat-ico ok" aria-hidden="true"><i class="bi bi-check2-circle"></i></div><span class="stat-number">{{ jobs_by_status.success }}</span><span class="stat-label">Completed</span></div>
+    <div class="stat-card card-snpro"><div class="stat-ico bad" aria-hidden="true"><i class="bi bi-exclamation-octagon"></i></div><span class="stat-number">{{ jobs_by_status.failure }}</span><span class="stat-label">Failed</span></div>
+  </div>
 
-<div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3">
-    <div class="card-snpro p-3 text-center">
-      <div class="h4 mb-0">{{ total_users }}</div>
-      <div class="text-body-secondary small">Total users</div>
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="card-snpro p-4 h-100">
+        <h2 class="h5 mb-3">Job status</h2>
+        <dl class="admin-dl">
+          <div><dt>Pending</dt><dd>{{ jobs_by_status.pending }}</dd></div>
+          <div><dt>Running</dt><dd>{{ jobs_by_status.running }}</dd></div>
+          <div><dt>Completed</dt><dd>{{ jobs_by_status.success }}</dd></div>
+          <div><dt>Failed</dt><dd>{{ jobs_by_status.failure }}</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card-snpro p-4 h-100">
+        <div class="dash-section-head"><h2 class="h5 mb-3">Jobs by tool</h2></div>
+        {% if jobs_by_tool %}
+          <div class="hist-table-wrap">
+            <table class="hist-table"><thead><tr><th scope="col">Tool</th><th scope="col" class="text-end">Jobs</th></tr></thead>
+            <tbody>
+            {% for tool, count in jobs_by_tool %}
+              <tr><td>{{ tool.replace('_',' ').replace('-',' ')|title }}</td><td class="text-end"><span class="badge text-bg-secondary">{{ count }}</span></td></tr>
+            {% endfor %}
+            </tbody></table>
+          </div>
+        {% else %}<p class="text-body-secondary small mb-0">No jobs yet.</p>{% endif %}
+        <a href="{{ url_for('admin.jobs') }}" class="small d-inline-block mt-3">View all jobs ?</a>
+      </div>
     </div>
   </div>
-  <div class="col-6 col-lg-3">
-    <div class="card-snpro p-3 text-center">
-      <div class="h4 mb-0">{{ total_jobs }}</div>
-      <div class="text-body-secondary small">Total jobs</div>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card-snpro p-4">
+        <div class="dash-section-head"><h2 class="h5 mb-3">Recent jobs</h2></div>
+        {% if recent_jobs %}
+          <ul class="activity-list">
+          {% for job in recent_jobs %}
+            <li class="activity-row"><span><strong>{{ job.tool.replace('_',' ').replace('-',' ')|title }}</strong><span class="activity-sub">user #{{ job.user_id }} · {{ job.created_at.strftime('%Y-%m-%d %H:%M') }}</span></span><span class="status-pill {{ job.status }}">{{ job.status }}</span></li>
+          {% endfor %}
+          </ul>
+        {% else %}<p class="text-body-secondary small mb-0">No jobs yet.</p>{% endif %}
+      </div>
     </div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <div class="card-snpro p-3 text-center">
-      <div class="h4 mb-0 text-success">{{ jobs_by_status.success }}</div>
-      <div class="text-body-secondary small">Completed</div>
-    </div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <div class="card-snpro p-3 text-center">
-      <div class="h4 mb-0 text-danger">{{ jobs_by_status.failure }}</div>
-      <div class="text-body-secondary small">Failed</div>
+    <div class="col-lg-6">
+      <div class="card-snpro p-4">
+        <div class="dash-section-head"><h2 class="h5 mb-3">Newest users</h2><a href="{{ url_for('admin.users') }}" class="small">Manage users ?</a></div>
+        {% if recent_users %}
+          <ul class="activity-list">
+          {% for u in recent_users %}
+            <li class="activity-row"><span><strong>{{ u.username }}</strong>{% if u.is_admin %} <span class="badge text-bg-dark">admin</span>{% endif %}<span class="activity-sub">{{ u.email }}</span></span><span class="text-body-secondary small">{{ u.created_at.strftime('%Y-%m-%d') }}</span></li>
+          {% endfor %}
+          </ul>
+        {% else %}<p class="text-body-secondary small mb-0">No users yet.</p>{% endif %}
+      </div>
     </div>
   </div>
 </div>
-
-<div class="row g-3">
-  <div class="col-lg-6">
-    <div class="card-snpro p-4">
-      <h2 class="h5 mb-3">Jobs by tool</h2>
-      {% for tool, count in jobs_by_tool %}
-        <div class="job-row">
-          <span>{{ tool.replace('_', ' ')|title }}</span>
-          <span class="badge text-bg-secondary">{{ count }}</span>
-        </div>
-      {% endfor %}
-      <a href="{{ url_for('admin.jobs') }}" class="small d-inline-block mt-3">View all jobs →</a>
-    </div>
-  </div>
-  <div class="col-lg-6">
-    <div class="card-snpro p-4">
-      <h2 class="h5 mb-3">Newest users</h2>
-      {% for u in recent_users %}
-        <div class="job-row">
-          <span>{{ u.username }} {% if u.is_admin %}<span class="badge text-bg-dark">admin</span>{% endif %}</span>
-          <span class="text-body-secondary small">{{ u.created_at.strftime('%Y-%m-%d') }}</span>
-        </div>
-      {% endfor %}
-      <a href="{{ url_for('admin.users') }}" class="small d-inline-block mt-3">Manage users →</a>
-    </div>
-  </div>
-</div>
-
 {% endblock %}
