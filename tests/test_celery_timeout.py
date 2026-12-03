@@ -7,12 +7,7 @@ from models import User, Job
 from celery import shared_task
 from celery.exceptions import SoftTimeLimitExceeded
 from app.tools.tasks import (
-    task_download_video, task_speech_to_text, task_text_to_speech,
-    translate_speech_task, task_video_to_frames, task_pdf_to_word,
-    task_images_to_video, task_remove_background, task_remove_background_batch,
-    task_replace_background, task_repair_photo, task_remove_audio,
-    task_enhance_video, task_combine_to_pdf, task_translate_video_speech,
-    task_auto_edit_video, handle_task_failure
+    handle_task_failure
 )
 
 @pytest.fixture

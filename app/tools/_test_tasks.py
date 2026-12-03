@@ -1,6 +1,5 @@
 import os
 import time
-import shutil
 from flask import current_app
 from celery import shared_task
 from celery.exceptions import SoftTimeLimitExceeded
