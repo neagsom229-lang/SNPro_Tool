@@ -82,72 +82,129 @@
   {% endwith %}
 </div>
 
-<nav class="navbar navbar-expand-lg navbar-snpro" aria-label="Main navigation">
-  <div class="container">
-    <a class="navbar-brand brand-mark" href="{{ url_for('main.index') }}">
-      <span class="dot" aria-hidden="true"></span>
-      SNPro
-      <span class="ai-chip" title="AI-powered toolkit">
-        <i class="bi bi-stars"></i> AI
-      </span>
-    </a>
+<div class="app-shell">
 
-    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMain"
-            aria-controls="navMain" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
+  <!-- Mobile drawer backdrop -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
 
-    <div class="collapse navbar-collapse" id="navMain">
-      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+  <!-- LEFT SIDEBAR -->
+  <aside id="sidebar" class="app-sidebar" aria-label="Sidebar navigation">
+    <div class="sidebar-brand">
+      <a class="brand-mark" href="{{ url_for('main.index') }}">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="sidebar-brand-name">SNPro</span>
+      </a>
+      <button id="sidebarClose" class="icon-btn sidebar-close" type="button" aria-label="Close navigation">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
 
-        <li class="nav-item w-100 w-lg-auto">
-          <form class="d-flex nav-search" role="search" action="{{ url_for('main.search', _external=False) }}" method="get">
-            <i class="bi bi-search nav-search-icon" aria-hidden="true"></i>
-            <input class="form-control form-control-sm" type="search" name="q" placeholder="Search tools…" aria-label="Search tools">
-          </form>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <p class="sidebar-group-label">WORKSPACE</p>
+      <ul class="sidebar-list">
+        <li>
+          <a class="sidebar-link" href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.index') }}">
+            <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Overview</span>
+          </a>
         </li>
-
-        {% if current_user.is_authenticated %}
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('tools.history') }}">History</a></li>
-          {% if current_user.is_admin %}
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.dashboard') }}">Admin</a></li>
-          {% endif %}
-
-<li class="nav-item dropdown">
-  <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="userDropdown"
-     role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    <span class="avatar-placeholder rounded-circle bg-accent text-dark d-flex align-items-center justify-content-center user-avatar-sm">
-      {{ current_user.username[:1] | upper }}
-    </span>
-    <span class="d-none d-lg-inline">{{ current_user.username }}</span>
-  </a>
-  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-    <li><a class="dropdown-item" href="{{ url_for('main.profile') }}"><i class="bi bi-person me-2"></i>Profile</a></li>
-    <li><a class="dropdown-item" href="{{ url_for('tools.history') }}"><i class="bi bi-clock-history me-2"></i>History</a></li>
-    <li><a class="dropdown-item" href="{{ url_for('main.settings') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
-  </ul>
-</li>
-        {% else %}
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Sign in</a></li>
-          <li class="nav-item">
-            <a class="btn btn-accent btn-sm" href="{{ url_for('auth.register') }}">Create account</a>
-          </li>
-        {% endif %}
-
-        <li class="nav-item ms-lg-1">
-          <button id="themeToggle" class="theme-toggle" title="Toggle theme" type="button" aria-label="Toggle theme">
-            <i id="themeIcon" class="bi bi-moon-stars"></i>
-          </button>
+        <li>
+          <a class="sidebar-link" href="{{ (url_for('main.dashboard') ~ '#all-tools') if current_user.is_authenticated else url_for('main.index') }}">
+            <i class="bi bi-tools" aria-hidden="true"></i><span>All Tools</span>
+          </a>
         </li>
       </ul>
-    </div>
-  </div>
-</nav>
 
-<main class="container py-4" id="main-content" role="main">
+      <p class="sidebar-group-label">ACTIVITY</p>
+      <ul class="sidebar-list">
+        <li>
+          <a class="sidebar-link" href="{{ (url_for('main.dashboard') ~ '#recent-jobs') if current_user.is_authenticated else url_for('auth.login') }}">
+            <i class="bi bi-clock-history" aria-hidden="true"></i><span>Recent Jobs</span>
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-link" href="{{ url_for('tools.history') if current_user.is_authenticated else url_for('auth.login') }}">
+            <i class="bi bi-list-ul" aria-hidden="true"></i><span>History</span>
+          </a>
+        </li>
+      </ul>
+
+      <p class="sidebar-group-label">ACCOUNT</p>
+      <ul class="sidebar-list">
+        <li>
+          <a class="sidebar-link" href="{{ url_for('main.profile') if current_user.is_authenticated else url_for('auth.login') }}">
+            <i class="bi bi-person" aria-hidden="true"></i><span>Profile</span>
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-link" href="{{ url_for('main.settings') if current_user.is_authenticated else url_for('auth.login') }}">
+            <i class="bi bi-gear" aria-hidden="true"></i><span>Settings</span>
+          </a>
+        </li>
+      </ul>
+
+      {% if current_user.is_authenticated and current_user.is_admin %}
+      <p class="sidebar-group-label">ADMIN</p>
+      <ul class="sidebar-list">
+        <li><a class="sidebar-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2" aria-hidden="true"></i><span>Dashboard</span></a></li>
+        <li><a class="sidebar-link" href="{{ url_for('admin.users') }}"><i class="bi bi-people" aria-hidden="true"></i><span>Users</span></a></li>
+        <li><a class="sidebar-link" href="{{ url_for('admin.jobs') }}"><i class="bi bi-briefcase" aria-hidden="true"></i><span>Jobs</span></a></li>
+        <li><a class="sidebar-link" href="{{ url_for('admin.system_info') }}"><i class="bi bi-hdd-network" aria-hidden="true"></i><span>System Info</span></a></li>
+      </ul>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+      {% if current_user.is_authenticated %}
+        <a class="sidebar-link" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Sign out</span></a>
+      {% else %}
+        <a class="btn btn-accent btn-sm w-100" href="{{ url_for('auth.register') }}">Create account</a>
+        <a class="sidebar-link" href="{{ url_for('auth.login') }}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span>Sign in</span></a>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <!-- TOP HEADER -->
+    <header class="app-header">
+      <div class="app-header-left">
+        <button id="sidebarToggle" class="icon-btn" type="button"
+                aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+        <form class="header-search" role="search" action="{{ url_for('main.search', _external=False) }}" method="get">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input class="form-control" type="search" name="q" placeholder="Search tools…" aria-label="Search tools">
+        </form>
+      </div>
+
+      <div class="app-header-right">
+        <button id="themeToggle" class="theme-toggle" title="Toggle theme" type="button" aria-label="Toggle theme">
+          <i id="themeIcon" class="bi bi-moon-stars"></i>
+        </button>
+
+        {% if current_user.is_authenticated %}
+        <div class="dropdown user-menu">
+          <button class="user-chip" type="button" id="userDropdown"
+                  data-bs-toggle="dropdown" aria-expanded="false" aria-label="User menu">
+            <span class="avatar-placeholder" aria-hidden="true">{{ current_user.username[:1] | upper }}</span>
+            <span class="user-name">{{ current_user.username }}</span>
+            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+            <li><a class="dropdown-item" href="{{ url_for('main.profile') }}"><i class="bi bi-person me-2"></i>Profile</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('main.settings') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
+          </ul>
+        </div>
+        {% else %}
+          <a class="nav-link" href="{{ url_for('auth.login') }}">Sign in</a>
+          <a class="btn btn-accent btn-sm" href="{{ url_for('auth.register') }}">Create account</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="app-content" id="main-content" role="main">
   {% block breadcrumb %}
     <nav aria-label="Breadcrumb" class="mb-3 small">
       <ol class="breadcrumb">
@@ -163,6 +220,7 @@
     <div class="skeleton-card card-snpro p-4 skeleton-card-h200"></div>
   </div>
 </main>
+  </div><!-- /.app-main -->
 
 <!-- Back-to-top: only shown once the page has scrolled a bit (see script
      below) - a small, expected affordance on longer pages like History or
@@ -200,12 +258,14 @@
     </div>
   </div>
 </footer>
+</div><!-- /.app-shell -->
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ static_url('js/theme.js') }}"></script>
 <script src="{{ static_url('js/toasts.js') }}"></script>
 <script src="{{ static_url('js/dropzone.js') }}"></script>
 <script src="{{ static_url('js/auth.js') }}"></script>
+<script src="{{ static_url('js/sidebar.js') }}"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/aos@2.3.1/dist/aos.js"></script>
 <script nonce="{{ csp_nonce }}">

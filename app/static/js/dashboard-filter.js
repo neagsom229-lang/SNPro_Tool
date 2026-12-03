@@ -16,6 +16,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function animateCounter(el, target, suffix) {
     if (!target) { el.textContent = '0' + suffix; return; }
+    // Respect reduced-motion: show the final value immediately.
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = target + suffix;
+      return;
+    }
     let current = 0;
     const step = target / 30;
     const timer = setInterval(() => {
@@ -78,8 +83,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   categoryBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      categoryBtns.forEach(b => b.classList.remove('active'));
+      categoryBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
       btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
       currentCategory = btn.dataset.category || 'all';
       filterTools();
     });

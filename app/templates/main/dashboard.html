@@ -7,14 +7,16 @@
 {% endblock %}
 
 {% block content %}
-<div class="container py-4" id="dashboardRoot">
-  <!-- Welcome Section -->
-  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4" data-aos="fade-up">
+<div class="dashboard-workspace" id="dashboardRoot">
+
+  <!-- ============ HEADER ============ -->
+  <header class="dash-header" data-aos="fade-up">
     <div>
-      <div class="hero-index">DASHBOARD</div>
-      <h1 class="display-4 display-font">Hi, {{ current_user.username }}.</h1>
+      <p class="hero-index">DASHBOARD</p>
+      <h1 class="dash-title">Welcome back, {{ current_user.username }}</h1>
+      <p class="dash-subtitle">Everything you need to create, convert, and manage your files.</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="dash-header-actions">
       <a href="{{ url_for('tools.history') }}" class="btn btn-outline-snpro btn-sm">
         <i class="bi bi-clock-history me-1" aria-hidden="true"></i> History
       </a>
@@ -24,130 +26,136 @@
       </a>
       {% endif %}
     </div>
-  </div>
+  </header>
 
-  <!-- Stats with animated counters -->
-  <div class="row g-3 mb-4" data-aos="fade-up" data-aos-delay="100">
-    <div class="col-6 col-lg-3">
-      <div class="card-snpro p-3 text-center">
-        <span class="stat-number display-4 display-font" data-target="{{ stats.total_jobs }}">0</span>
-        <div class="text-body-secondary small">Total jobs</div>
-      </div>
+  <!-- ============ QUICK ACTION: SEARCH-FIRST ============ -->
+  <section class="dash-quick" data-aos="fade-up" data-aos-delay="50" aria-label="Quick actions">
+    <label class="visually-hidden" for="toolSearch">Search tools</label>
+    <div class="dash-search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input type="text" id="toolSearch" class="form-control" placeholder="Search {{ tools_count }} tools (e.g. video, pdf, ai)…" aria-label="Search tools" autocomplete="off">
     </div>
-    <div class="col-6 col-lg-3">
-      <div class="card-snpro p-3 text-center">
-        <span class="stat-number display-4 display-font text-success" data-target="{{ stats.completed_jobs }}">0</span>
-        <div class="text-body-secondary small">Completed</div>
-      </div>
-    </div>
-    <div class="col-6 col-lg-3">
-      <div class="card-snpro p-3 text-center">
-        <span class="stat-number display-4 display-font text-danger" data-target="{{ stats.failed_jobs }}">0</span>
-        <div class="text-body-secondary small">Failed</div>
-      </div>
-    </div>
-    <div class="col-6 col-lg-3">
-      <div class="card-snpro p-3 text-center">
-        <span class="stat-number display-4 display-font" data-target="{{ stats.storage_mb }}" data-suffix=" MB">0</span>
-        <div class="text-body-secondary small">Storage used</div>
-      </div>
-    </div>
-  </div>
+  </section>
 
-  <!-- Quick Actions -->
-  {% set quick_tools = quick_action_tools if quick_action_tools else tools[:4] %}
-  <div class="row g-3 mb-5" data-aos="fade-up" data-aos-delay="200">
-    <div class="col-12 d-flex align-items-center gap-2">
-      <h3 class="h5 display-font mb-0">Quick Actions</h3>
-      {% if quick_action_tools %}
-        <span class="status-pill success" title="Based on your most-used tools">
-          <i class="bi bi-stars" aria-hidden="true"></i> Personalized
-        </span>
-      {% endif %}
+  <!-- ============ ANALYTICS OVERVIEW ============ -->
+  <section class="dash-stats" data-aos="fade-up" data-aos-delay="100" aria-label="Usage statistics">
+    <div class="stat-card card-snpro">
+      <div class="stat-ico" aria-hidden="true"><i class="bi bi-collection"></i></div>
+      <span class="stat-number" data-target="{{ stats.total_jobs }}">0</span>
+      <span class="stat-label">Total Jobs</span>
     </div>
-    {% for tool in quick_tools %}
-    <div class="col-6 col-md-3">
-      <a href="{{ url_for('tools.tool_page', slug=tool.slug) }}" class="tool-tile text-center p-3">
-        {% if tool.ai %}<span class="ai-badge">AI</span>{% endif %}
-        <div class="tool-icon mx-auto"><i class="bi {{ tool.icon }}" aria-hidden="true"></i></div>
-        <h6 class="mt-2">{{ tool.name }}</h6>
+    <div class="stat-card card-snpro">
+      <div class="stat-ico ok" aria-hidden="true"><i class="bi bi-check2-circle"></i></div>
+      <span class="stat-number" data-target="{{ stats.completed_jobs }}">0</span>
+      <span class="stat-label">Completed</span>
+    </div>
+    <div class="stat-card card-snpro">
+      <div class="stat-ico bad" aria-hidden="true"><i class="bi bi-exclamation-octagon"></i></div>
+      <span class="stat-number" data-target="{{ stats.failed_jobs }}">0</span>
+      <span class="stat-label">Failed</span>
+    </div>
+    <div class="stat-card card-snpro">
+      <div class="stat-ico" aria-hidden="true"><i class="bi bi-hdd"></i></div>
+      <span class="stat-number" data-target="{{ stats.storage_mb }}" data-suffix=" MB">0</span>
+      <span class="stat-label">Storage Used</span>
+    </div>
+  </section>
+
+  <!-- ============ FREQUENTLY USED TOOLS ============ -->
+  <section class="dash-section" data-aos="fade-up" data-aos-delay="150" aria-label="Frequently used tools">
+    <div class="dash-section-head">
+      <h2 class="dash-h2">Frequently used</h2>
+    </div>
+    <div class="tool-grid quick-grid">
+      {% for tool in frequent_tools %}
+      <a href="{{ url_for('tools.tool_page', slug=tool.slug) }}" class="tool-tile quick-tile">
+        {% if tool.ai %}<span class="ai-badge" title="AI-powered">AI</span>{% endif %}
+        <div class="tool-icon" aria-hidden="true"><i class="bi {{ tool.icon }}"></i></div>
+        <span class="tool-name">{{ tool.name }}</span>
       </a>
+      {% endfor %}
     </div>
-    {% endfor %}
-  </div>
+  </section>
 
-  <!-- Search & Category Filtering for Tools -->
-  <div class="mb-4" data-aos="fade-up" data-aos-delay="250">
-    <div class="row align-items-center g-3">
-      <div class="col-md-6">
-        <label for="toolSearch" class="visually-hidden">Search tools</label>
-        <div class="input-group">
-          <span class="input-group-text bg-transparent"><i class="bi bi-search" aria-hidden="true"></i></span>
-          <input type="text" id="toolSearch" class="form-control" placeholder="Search tools (e.g. video, pdf, ai)..." aria-label="Search tools">
-        </div>
-      </div>
-      <div class="col-md-6">
-        <div class="d-flex flex-wrap gap-2 justify-content-md-end" role="group" aria-label="Tool Categories">
-          <button type="button" class="btn btn-sm btn-outline-snpro category-btn active" data-category="all">All</button>
-          <button type="button" class="btn btn-sm btn-outline-snpro category-btn" data-category="video">Video</button>
-          <button type="button" class="btn btn-sm btn-outline-snpro category-btn" data-category="audio">Audio</button>
-          <button type="button" class="btn btn-sm btn-outline-snpro category-btn" data-category="document">Document</button>
-          <button type="button" class="btn btn-sm btn-outline-snpro category-btn" data-category="image">Image</button>
-          <button type="button" class="btn btn-sm btn-outline-snpro category-btn" data-category="ai">AI</button>
-        </div>
-      </div>
+  <!-- ============ EXPLORE TOOLS ============ -->
+  <section class="dash-section" id="all-tools" data-aos="fade-up" data-aos-delay="200" aria-label="Explore tools">
+    <div class="dash-section-head">
+      <h2 class="dash-h2">Explore tools</h2>
     </div>
-  </div>
 
-  <!-- All Tools Grid Grouped / Filterable -->
-  <div data-aos="fade-up" data-aos-delay="300">
-    <h3 class="h5 display-font mb-3">All Tools</h3>
-    <div id="toolsGrid" class="row g-3">
+    <div class="tool-filters" role="group" aria-label="Tool categories">
+      <button type="button" class="btn btn-sm category-btn active" data-category="all" aria-pressed="true">All Tools</button>
+      <button type="button" class="btn btn-sm category-btn" data-category="video">Video</button>
+      <button type="button" class="btn btn-sm category-btn" data-category="audio">Audio</button>
+      <button type="button" class="btn btn-sm category-btn" data-category="image">Images</button>
+      <button type="button" class="btn btn-sm category-btn" data-category="document">Documents</button>
+      <button type="button" class="btn btn-sm category-btn" data-category="ai">AI</button>
+    </div>
+
+    <div id="toolsGrid" class="tool-grid">
       {% for tool in tools %}
-      {% set slug = tool.slug %}
-      {% set cat = 'video' if slug in ['video-downloader', 'video-to-frames', 'images-to-video', 'video-enhancer', 'video-speech-translator', 'auto-edit-video'] else ('audio' if slug in ['speech-to-text', 'text-to-speech', 'audio-remover', 'speech-translator'] else ('document' if slug in ['pdf-to-word', 'combine-pdf'] else 'image')) %}
-      <div class="col-sm-6 col-lg-4 tool-item" data-name="{{ tool.name | lower }}" data-desc="{{ tool.desc | lower }}" data-category="{{ cat }}" data-ai="{{ 'true' if tool.ai else 'false' }}">
+      <div class="tool-item"
+           data-name="{{ tool.name | lower }}"
+           data-desc="{{ tool.desc | lower }}"
+           data-category="{{ tool.category | lower }}"
+           data-ai="{{ 'true' if tool.ai else 'false' }}">
         <a href="{{ url_for('tools.tool_page', slug=tool.slug) }}" class="tool-tile h-100">
-          {% if tool.ai %}<span class="ai-badge">AI</span>{% endif %}
-          <div class="tool-icon"><i class="bi {{ tool.icon }}" aria-hidden="true"></i></div>
-          <h3>{{ tool.name }}</h3>
-          <p>{{ tool.desc }}</p>
+          {% if tool.ai %}<span class="ai-badge" title="AI-powered">AI</span>{% endif %}
+          <div class="tool-icon" aria-hidden="true"><i class="bi {{ tool.icon }}"></i></div>
+          <div class="tool-meta">
+            <span class="tool-name">{{ tool.name }}</span>
+            <span class="tool-cat">{{ tool.category }}</span>
+          </div>
+          <p class="tool-desc">{{ tool.desc }}</p>
+          <span class="tool-action">Open <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
         </a>
       </div>
       {% endfor %}
     </div>
-    <div id="noToolsFound" class="text-center py-5 d-none">
-      <p class="text-body-secondary">No tools match your search.</p>
+    <div id="noToolsFound" class="empty-state d-none">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <p>No tools match your search.</p>
     </div>
-  </div>
+  </section>
 
-  <!-- Recent Jobs -->
-  <div class="card-snpro p-4 mt-5" data-aos="fade-up" data-aos-delay="400">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h2 class="h5 mb-0">Recent jobs</h2>
+  <!-- ============ RECENT ACTIVITY ============ -->
+  <section class="dash-section card-snpro" id="recent-jobs" data-aos="fade-up" data-aos-delay="250" aria-label="Recent activity">
+    <div class="dash-section-head">
+      <h2 class="dash-h2">Recent activity</h2>
       <a href="{{ url_for('tools.history') }}" class="small">View all →</a>
     </div>
+
     {% if jobs %}
-      {% for job in jobs %}
-      <div class="job-row">
-        <div>
-          <a href="{{ url_for('tools.job_view', job_id=job.id) }}" class="text-decoration-none">
-            <strong>{{ job.tool.replace('_', ' ')|title }}</strong>
+      <ul class="activity-list">
+        {% for job in jobs %}
+        <li class="activity-row">
+          <a href="{{ url_for('tools.job_view', job_id=job.id) }}" class="activity-main">
+            <span class="activity-icon" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
+            <span>
+              <strong>{{ job.tool.replace('_', ' ').replace('-', ' ')|title }}</strong>
+              <span class="activity-sub">{{ job.input_label or '—' }} · {{ job.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</span>
+            </span>
           </a>
-          <div class="text-body-secondary small">{{ job.input_label or '—' }}</div>
-        </div>
-        <span class="status-pill {{ job.status }}">
-          {% if job.status == 'success' %}<i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Done
-          {% elif job.status == 'failure' %}<i class="bi bi-exclamation-octagon-fill me-1" aria-hidden="true"></i>Failed
-          {% else %}<i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Running
-          {% endif %}
-        </span>
-      </div>
-      {% endfor %}
+          <span class="status-pill {{ job.status }}">
+            {% if job.status == 'success' %}<i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Done
+            {% elif job.status == 'failure' %}<i class="bi bi-exclamation-octagon-fill me-1" aria-hidden="true"></i>Failed
+            {% elif job.status == 'running' %}<i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Running
+            {% else %}<i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Pending{% endif %}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
     {% else %}
-      <p class="text-body-secondary mb-0">No jobs yet — pick a tool above to get started.</p>
+      <!-- First-time user / empty state -->
+      <div class="empty-state onboarding">
+        <div class="empty-ico" aria-hidden="true"><i class="bi bi-stars"></i></div>
+        <h3>No activity yet</h3>
+        <p>You haven't run any conversions. Pick a tool above and upload your first file — your jobs will appear here.</p>
+        <a href="#all-tools" class="btn btn-accent btn-sm"><i class="bi bi-tools me-1" aria-hidden="true"></i> Browse tools</a>
+      </div>
     {% endif %}
-  </div>
+  </section>
+
 </div>
 {% endblock %}
 

@@ -121,7 +121,50 @@ TOOLS = [
         "ai": True,  # Whisper captions
     },
 ]
- 
+
+# ---- Single source of truth: category + actual Job.tool name ----
+# Avoid duplicating category definitions across Python and Jinja, and avoid
+# guessing which recorded jobs map to which tool.
+_TOOL_CATEGORY = {
+    "video-downloader": "Video",
+    "video-to-frames": "Video",
+    "images-to-video": "Video",
+    "video-enhancer": "Video",
+    "video-speech-translator": "Video",
+    "auto-edit-video": "Video",
+    "speech-to-text": "Audio",
+    "text-to-speech": "Audio",
+    "audio-remover": "Audio",
+    "speech-translator": "Audio",
+    "background-remover": "Image",
+    "background-replacer": "Image",
+    "photo-repair": "Image",
+    "pdf-to-word": "Document",
+    "qr-code": "Document",
+    "combine-pdf": "Document",
+}
+_TOOL_JOB_NAME = {
+    "video-downloader": "video_download",
+    "speech-to-text": "speech_to_text",
+    "video-to-frames": "video_to_frames",
+    "pdf-to-word": "pdf_to_word",
+    "images-to-video": "images_to_video",
+    "qr-code": "qr_code",
+    "text-to-speech": "text_to_speech",
+    "background-remover": "background_remover",
+    "background-replacer": "background_replacer",
+    "photo-repair": "photo_repair",
+    "audio-remover": "audio_remover",
+    "video-enhancer": "video_enhancer",
+    "speech-translator": "speech-translator",
+    "combine-pdf": "combine_pdf",
+    "video-speech-translator": "video_speech_translator",
+    "auto-edit-video": "auto_edit_video",
+}
+for _t in TOOLS:
+    _t.setdefault("category", _TOOL_CATEGORY.get(_t["slug"], "Document"))
+    _t.setdefault("job_tool", _TOOL_JOB_NAME.get(_t["slug"], _t["slug"]))
+
  
 # ----- Search -----
 @main_bp.route('/search')
@@ -265,8 +308,26 @@ def dashboard():
         "storage_mb": round(storage_bytes / (1024 * 1024), 1),
     }
 
+    # Frequently used tools: real usage counts mapped back to the tool registry.
+    # No invented personalization; fall back to the first tools when no history.
+    usage_rows = (
+        db.session.query(Job.tool, func.count(Job.id))
+        .filter_by(user_id=current_user.id)
+        .group_by(Job.tool)
+        .order_by(func.count(Job.id).desc())
+        .all()
+    )
+    _by_job_name = {t["job_tool"]: t for t in TOOLS}
+    frequent_tools = [_by_job_name[name] for name, _count in usage_rows if name in _by_job_name][:4]
+    if not frequent_tools:
+        frequent_tools = TOOLS[:4]
+
     return render_template(
-        "main/dashboard.html", tools=TOOLS, jobs=recent_jobs, stats=stats
+        "main/dashboard.html",
+        tools=TOOLS,
+        jobs=recent_jobs,
+        stats=stats,
+        frequent_tools=frequent_tools,
     )
 
 @main_bp.route("/_debug/redis-url")
