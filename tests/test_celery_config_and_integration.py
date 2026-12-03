@@ -47,9 +47,15 @@ def test_celery_prefork_timeout_integration(celery_app):
     import subprocess
     import time
     import os
-    from app.tools._test_tasks import task_test_prefork_timeout
     from extensions import db
     from models import User, Job
+
+    # task_test_prefork_timeout is only defined/registered when SNPRO_TEST_TASKS=1
+    # at import time of app.tools._test_tasks. Set it for this in-process import;
+    # the worker subprocess gets it separately via `env` below.
+    os.environ["SNPRO_TEST_TASKS"] = "1"
+    sys.modules.pop("app.tools._test_tasks", None)
+    from app.tools._test_tasks import task_test_prefork_timeout
 
     app = create_app()
     app.config["TESTING"] = True
