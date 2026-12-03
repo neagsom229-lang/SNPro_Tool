@@ -12,3 +12,8 @@ storage_exports/
 /test_*.mp3
 node_modules/
 .pytest_cache/
+qa-screenshots/
+test_*.db
+bench_inputs/
+bench_out/
+

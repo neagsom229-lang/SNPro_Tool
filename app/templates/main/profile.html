@@ -10,7 +10,7 @@
         <h1 class="display-font h3 mb-1">Your Profile</h1>
         <p class="text-dim mb-4">Update your account details.</p>
 
-        <form method="post">
+        <form method="post" novalidate>
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="mb-3">
             <label for="username" class="form-label">Username</label>
@@ -29,13 +29,23 @@
           <p class="text-dim small">Leave blank if you don't want to change it.</p>
           <div class="mb-3">
             <label for="password" class="form-label">New Password</label>
-            <input type="password" class="form-control" id="password" name="password" 
-                   placeholder="••••••••">
+            <div class="input-group">
+              <input type="password" class="form-control" id="password" name="password" 
+                     placeholder="••••••••">
+              <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#password" aria-label="Show password">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+            </div>
           </div>
           <div class="mb-3">
             <label for="confirm_password" class="form-label">Confirm Password</label>
-            <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
-                   placeholder="••••••••">
+            <div class="input-group">
+              <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                     placeholder="••••••••">
+              <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#confirm_password" aria-label="Show confirm password">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+            </div>
           </div>
 
           <button type="submit" class="btn btn-accent w-100">Save Changes</button>

@@ -86,3 +86,52 @@
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+.user-avatar-sm {
+  width: 28px;
+  height: 28px;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.skeleton-card-h200 {
+  height: 200px;
+}
+
+.dz-file-size {
+  font-size: 0.75rem;
+}
+
+.hero-3d-box {
+  min-height: 380px;
+  aspect-ratio: 4 / 3;
+  position: relative;
+}
+
+.hero-3d-fallback {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  min-height: 320px;
+}
+
+.hero-desc {
+  max-width: 60ch;
+}
+
+.about-hero-lead {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.opacity-80 {
+  opacity: 0.8;
+}
+
+.highlight-val-box {
+  min-width: 4.5rem;
+  justify-content: center;
+}
+
+.job-status-card {
+  max-width: 680px;
+}

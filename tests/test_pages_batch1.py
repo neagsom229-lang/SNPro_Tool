@@ -55,7 +55,27 @@ def test_pages_batch1_batch_assertions(client, auth_client, app):
         db.session.commit()
         job_id = job.id
 
-    pages = ["/dashboard", "/tools/history", f"/tools/job/{job_id}"]
+    pages = [
+        "/dashboard",
+        "/tools/history",
+        f"/tools/job/{job_id}",
+        "/tools/video-downloader",
+        "/tools/speech-to-text",
+        "/tools/video-to-frames",
+        "/tools/pdf-to-word",
+        "/tools/images-to-video",
+        "/tools/qr-code",
+        "/tools/text-to-speech",
+        "/tools/background-remover",
+        "/tools/background-replacer",
+        "/tools/photo-repair",
+        "/tools/audio-remover",
+        "/tools/video-enhancer",
+        "/tools/speech-translator",
+        "/tools/video-speech-translator",
+        "/tools/combine-pdf",
+        "/tools/auto-edit-video"
+    ]
     for page in pages:
         res = auth_client.get(page)
         assert res.status_code == 200, f"Page {page} failed with {res.status_code}"

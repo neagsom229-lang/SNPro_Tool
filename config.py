@@ -18,6 +18,9 @@ class Config:
     REMEMBER_COOKIE_SECURE = _force_https
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "false").lower() in ("1", "true", "yes")
+    FORCE_HTTPS = os.environ.get("FORCE_HTTPS", "false").lower() in ("1", "true", "yes")
 
     # ---- Database ----
     _default_db_path = os.path.join(BASE_DIR, "instance", "snpro.db").replace("\\", "/")
@@ -50,6 +53,8 @@ class Config:
     else:
         STORAGE_ROOT = os.path.join(BASE_DIR, _storage_env)
     MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH_MB", 500)) * 1024 * 1024
+    WHISPER_MODEL = os.environ.get("WHISPER_MODEL", "base")
+    REMBG_MODEL = os.environ.get("REMBG_MODEL", "u2netp")
 
     # ---- Rate limiting ----
     _redis_url = os.environ.get("REDIS_URL", os.environ.get("CELERY_BROKER_URL", ""))

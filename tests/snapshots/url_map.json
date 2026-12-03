@@ -1,0 +1,380 @@
+[
+  {
+    "rule": "/",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "main.index"
+  },
+  {
+    "rule": "/_debug/redis-url",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "main._debug_redis_url"
+  },
+  {
+    "rule": "/about",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "main.about"
+  },
+  {
+    "rule": "/admin/",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "admin.dashboard"
+  },
+  {
+    "rule": "/admin/jobs",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "admin.jobs"
+  },
+  {
+    "rule": "/admin/system",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "admin.system_info"
+  },
+  {
+    "rule": "/admin/users",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "admin.users"
+  },
+  {
+    "rule": "/admin/users/<int:user_id>/toggle-admin",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "admin.toggle_admin"
+  },
+  {
+    "rule": "/auth/forgot-password",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "auth.forgot_password"
+  },
+  {
+    "rule": "/auth/login",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "auth.login"
+  },
+  {
+    "rule": "/auth/logout",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "auth.logout"
+  },
+  {
+    "rule": "/auth/register",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "auth.register"
+  },
+  {
+    "rule": "/auth/reset-password/<token>",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "auth.reset_password"
+  },
+  {
+    "rule": "/auth/verify-email/<token>",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "auth.verify_email"
+  },
+  {
+    "rule": "/contact",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "main.contact"
+  },
+  {
+    "rule": "/dashboard",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "main.dashboard"
+  },
+  {
+    "rule": "/healthz",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "main.healthz"
+  },
+  {
+    "rule": "/orders",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "main.orders"
+  },
+  {
+    "rule": "/privacy",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "main.privacy"
+  },
+  {
+    "rule": "/profile",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "main.profile"
+  },
+  {
+    "rule": "/readyz",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "main.readyz"
+  },
+  {
+    "rule": "/search",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "main.search"
+  },
+  {
+    "rule": "/settings",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "main.settings"
+  },
+  {
+    "rule": "/static/<path:filename>",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "static"
+  },
+  {
+    "rule": "/terms",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "main.terms"
+  },
+  {
+    "rule": "/tools/<slug>",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "tools.tool_page"
+  },
+  {
+    "rule": "/tools/audio-remover",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.audio_remover"
+  },
+  {
+    "rule": "/tools/auto-edit-video",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.auto_edit_video"
+  },
+  {
+    "rule": "/tools/background-remover",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.background_remover"
+  },
+  {
+    "rule": "/tools/background-replacer",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.background_replacer"
+  },
+  {
+    "rule": "/tools/combine-pdf",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.combine_pdf"
+  },
+  {
+    "rule": "/tools/history",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "tools.history"
+  },
+  {
+    "rule": "/tools/images-to-video",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.images_to_video"
+  },
+  {
+    "rule": "/tools/job/<int:job_id>",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "tools.job_view"
+  },
+  {
+    "rule": "/tools/job/<int:job_id>/cancel",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "tools.job_cancel"
+  },
+  {
+    "rule": "/tools/job/<int:job_id>/delete",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "tools.job_delete"
+  },
+  {
+    "rule": "/tools/job/<int:job_id>/download",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "tools.job_download"
+  },
+  {
+    "rule": "/tools/job/<int:job_id>/events",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "tools.job_events"
+  },
+  {
+    "rule": "/tools/job/<int:job_id>/status.json",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "tools.job_status_json"
+  },
+  {
+    "rule": "/tools/job/<int:job_id>/subtitles",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "tools.job_download_subtitles"
+  },
+  {
+    "rule": "/tools/pdf-to-word",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.pdf_to_word"
+  },
+  {
+    "rule": "/tools/photo-repair",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.photo_repair"
+  },
+  {
+    "rule": "/tools/qr-code",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.qr_code"
+  },
+  {
+    "rule": "/tools/speech-to-text",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.speech_to_text"
+  },
+  {
+    "rule": "/tools/speech-translator",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.speech_translator"
+  },
+  {
+    "rule": "/tools/speech-translator/status/<int:job_id>",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "tools.speech_translator_status"
+  },
+  {
+    "rule": "/tools/text-to-speech",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.text_to_speech"
+  },
+  {
+    "rule": "/tools/video-downloader",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.video_downloader"
+  },
+  {
+    "rule": "/tools/video-enhancer",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.video_enhancer"
+  },
+  {
+    "rule": "/tools/video-speech-translator",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.video_speech_translator"
+  },
+  {
+    "rule": "/tools/video-to-frames",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "tools.video_to_frames"
+  }
+]

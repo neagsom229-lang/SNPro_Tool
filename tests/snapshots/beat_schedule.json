@@ -1,0 +1,10 @@
+{
+  "cleanup-old-jobs-daily": {
+    "task": "tools.cleanup_old_jobs",
+    "schedule": "<crontab: 0 3 * * * (m/h/dM/MY/d)>"
+  },
+  "watchdog-stuck-jobs-hourly": {
+    "task": "tools.watchdog_stuck_jobs",
+    "schedule": "<crontab: 0 * * * * (m/h/dM/MY/d)>"
+  }
+}
