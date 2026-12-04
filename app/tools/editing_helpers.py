@@ -23,10 +23,32 @@ Public functions:
         functions above (each writes a real file, not an in-memory clip).
     export_multiple_formats(video_path, formats, out_dir)      -> {format: path}
 """
+import contextvars
 import json
 import os
 import shutil
 import subprocess
+
+_current_job_id: contextvars.ContextVar = contextvars.ContextVar("editing_helpers_job_id", default=None)
+
+
+def set_current_job_id(job_id):
+    return _current_job_id.set(job_id)
+
+
+def reset_current_job_id(token):
+    try:
+        _current_job_id.reset(token)
+    except Exception:
+        pass
+
+
+def _run_cmd(cmd, **kwargs):
+    job_id = kwargs.pop("job_id", _current_job_id.get())
+    if job_id is not None:
+        from app.tools.tasks import run_job_command
+        return run_job_command(cmd, job_id=job_id, **kwargs)
+    return subprocess.run(cmd, **kwargs)
 
 # ---------------------------------------------------------------------------
 # Templates
@@ -82,7 +104,7 @@ def detect_silences(audio_or_video_path, silence_thresh_db=-35, min_silence_len=
         "-af", f"silencedetect=noise={silence_thresh_db}dB:d={min_silence_len}",
         "-f", "null", "-",
     ]
-    result = subprocess.run(cmd, capture_output=True, text=True)
+    result = _run_cmd(cmd, capture_output=True, text=True)
     stderr = result.stderr
 
     silences = []
@@ -108,7 +130,7 @@ def detect_silences(audio_or_video_path, silence_thresh_db=-35, min_silence_len=
 
 def _get_duration(path):
     cmd = ["ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", path]
-    result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    result = _run_cmd(cmd, capture_output=True, text=True, check=True)
     return float(json.loads(result.stdout).get("format", {}).get("duration") or 0)
 
 
@@ -157,7 +179,7 @@ def trim_silence(video_path, out_path, threshold=1.0, silence_thresh_db=-35, pad
             "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac",
             "-avoid_negative_ts", "make_zero", seg_path,
         ]
-        subprocess.run(cmd, check=True, capture_output=True, text=True)
+        _run_cmd(cmd, check=True, capture_output=True, text=True)
         segment_paths.append(seg_path)
 
     concatenate_clips(segment_paths, out_path, reencode=True)
@@ -195,7 +217,7 @@ def concatenate_clips(clip_paths, out_path, reencode=False):
     if not reencode:
         cmd = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path, "-c", "copy", out_path]
         try:
-            subprocess.run(cmd, check=True, capture_output=True, text=True)
+            _run_cmd(cmd, check=True, capture_output=True, text=True)
             os.remove(list_path)
             return out_path
         except subprocess.CalledProcessError:
@@ -204,7 +226,7 @@ def concatenate_clips(clip_paths, out_path, reencode=False):
     # Re-encoding concat (needed for mismatched clips, or as a fallback).
     cmd = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
            "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac", out_path]
-    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    _run_cmd(cmd, check=True, capture_output=True, text=True)
     os.remove(list_path)
     return out_path
 
@@ -255,7 +277,7 @@ def apply_transitions(clip_paths, out_path, transition_type="crossfade", duratio
         "-c:v", "libx264", "-preset", "medium", "-crf", "20",
         out_path,
     ]
-    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    _run_cmd(cmd, check=True, capture_output=True, text=True)
     return out_path
 
 
@@ -302,7 +324,7 @@ def overlay_text(video_path, out_path, text, style=None, start=0.0, duration=Non
         "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "copy",
         out_path,
     ]
-    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    _run_cmd(cmd, check=True, capture_output=True, text=True)
     return out_path
 
 
@@ -342,7 +364,7 @@ def burn_captions(video_path, srt_path, out_path, style=None):
         "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "copy",
         out_path,
     ]
-    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    _run_cmd(cmd, check=True, capture_output=True, text=True)
     return out_path
 
 
@@ -377,7 +399,7 @@ def duck_background_music(video_path, music_path, out_path, ducking_level=0.25):
         "-c:v", "copy", "-c:a", "aac",
         out_path,
     ]
-    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    _run_cmd(cmd, check=True, capture_output=True, text=True)
     return out_path
 
 
@@ -407,7 +429,7 @@ def apply_color_grade(video_path, out_path, color_grade):
         "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "copy",
         out_path,
     ]
-    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    _run_cmd(cmd, check=True, capture_output=True, text=True)
     return out_path
 
 
@@ -459,7 +481,7 @@ def export_multiple_formats(video_path, output_formats, out_dir, progress_cb=Non
             out_file,
         ]
         try:
-            subprocess.run(cmd, check=True, capture_output=True, text=True)
+            _run_cmd(cmd, check=True, capture_output=True, text=True)
         except subprocess.CalledProcessError:
             shutil.copyfile(video_path, out_file)
         results[fmt] = out_file
@@ -499,7 +521,7 @@ def _detect_scene_changes(video_path, threshold=0.3):
         "-filter:v", f"select='gt(scene,{threshold})',showinfo",
         "-f", "null", "-",
     ]
-    result = subprocess.run(cmd, capture_output=True, text=True)
+    result = _run_cmd(cmd, capture_output=True, text=True)
     timestamps = []
     for line in result.stderr.splitlines():
         if "pts_time:" in line:
@@ -612,7 +634,7 @@ def extract_highlight_reel(video_path, highlight_ranges, out_path, work_dir):
             "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac",
             "-avoid_negative_ts", "make_zero", seg_path,
         ]
-        subprocess.run(cmd, check=True, capture_output=True, text=True)
+        _run_cmd(cmd, check=True, capture_output=True, text=True)
         segment_paths.append(seg_path)
 
     if len(segment_paths) == 1:

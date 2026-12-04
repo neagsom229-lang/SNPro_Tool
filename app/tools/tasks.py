@@ -1,10 +1,13 @@
 import os
 import re
 import shutil
+import signal
+import subprocess
+import threading
+import time
 import zipfile
 import traceback
 import json
-import subprocess
 from celery import shared_task
 
 from extensions import db
@@ -56,6 +59,8 @@ def _job_cancelled(job_id) -> bool:
         with current_app.app_context():
             job = db.session.get(Job, job_id)
             return bool(job is not None and job.status == "cancelling")
+    except TaskCancelledError:
+        raise
     except Exception:
         # If the cancellation check itself fails, do not abort the task.
         return False
@@ -66,9 +71,195 @@ def _check_cancelled(job_id, phase: str = ""):
         detail = f" at {phase}" if phase else ""
         raise TaskCancelledError(f"Job {job_id} cancelled{detail}")
 
+# ---------------------------------------------------------------------------
+# Managed subprocess execution (cancellation-aware, cross-platform)
+# ---------------------------------------------------------------------------
+# Worker-local registry of active subprocesses per job. This is used by
+# run_job_command() to terminate only the subprocesses owned by a cancelled job.
+# It is process-local (not shared across web/worker processes); the web process
+# requests cancellation by setting job.status='cancelling' in DB, and the
+# worker-side runner polls and terminates its own child process.
+_JOB_PROCS_LOCK = threading.Lock()
+_JOB_PROCS: dict[int, set[subprocess.Popen]] = {}
+
+
+def _register_job_proc(job_id, proc: subprocess.Popen) -> None:
+    if job_id is None:
+        return
+    with _JOB_PROCS_LOCK:
+        _JOB_PROCS.setdefault(int(job_id), set()).add(proc)
+
+
+def _unregister_job_proc(job_id, proc: subprocess.Popen) -> None:
+    if job_id is None:
+        return
+    with _JOB_PROCS_LOCK:
+        procs = _JOB_PROCS.get(int(job_id))
+        if not procs:
+            return
+        procs.discard(proc)
+        if not procs:
+            _JOB_PROCS.pop(int(job_id), None)
+
+
+def terminate_job_processes(job_id) -> int:
+    """Best-effort terminate all registered subprocesses for a job.
+
+    Called from worker-side cancellation handling. Returns number of processes
+    signalled. Safe to call repeatedly.
+    """
+    if job_id is None:
+        return 0
+    with _JOB_PROCS_LOCK:
+        procs = list(_JOB_PROCS.get(int(job_id), set()))
+    count = 0
+    for proc in procs:
+        try:
+            if proc.poll() is not None:
+                continue
+            if os.name == "nt":
+                proc.terminate()
+            else:
+                os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+            count += 1
+        except TaskCancelledError:
+            raise
+        except Exception:
+            try:
+                proc.terminate()
+                count += 1
+            except TaskCancelledError:
+                raise
+            except Exception:
+                pass
+    # Second pass: escalate stubborn processes after short grace.
+    deadline = time.monotonic() + 2.0
+    for proc in procs:
+        try:
+            while proc.poll() is None and time.monotonic() < deadline:
+                time.sleep(0.05)
+            if proc.poll() is None:
+                if os.name == "nt":
+                    proc.kill()
+                else:
+                    try:
+                        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+                    except TaskCancelledError:
+                        raise
+                    except Exception:
+                        proc.kill()
+        except TaskCancelledError:
+            raise
+        except Exception:
+            pass
+    return count
+
+
+def _popen_kwargs_for_job():
+    kwargs = {}
+    if os.name == "nt":
+        # New process group allows CTRL_BREAK/terminate isolation; we still
+        # fall back to terminate()/kill() per-process.
+        kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+    else:
+        kwargs["start_new_session"] = True
+    return kwargs
+
+
+def run_job_command(cmd, job_id=None, check=True, capture_output=True, text=True,
+                    timeout=None, cancel_poll_interval=0.5, **kwargs):
+    """Run an external command with cooperative cancellation support.
+
+    - Registers the Popen in a worker-local registry keyed by job_id.
+    - Polls for completion; if job becomes 'cancelling', terminates the process
+      group/process, waits for exit, then raises TaskCancelledError.
+    - Ensures process is reaped and registry entry removed on all paths.
+
+    Returns subprocess.CompletedProcess. Raises TaskCancelledError on
+    user-requested cancellation, subprocess.TimeoutExpired on timeout, or
+    subprocess.CalledProcessError when check=True and exit != 0.
+    """
+    popen_kwargs = dict(kwargs)
+    popen_kwargs.update(_popen_kwargs_for_job())
+    if capture_output:
+        popen_kwargs.setdefault("stdout", subprocess.PIPE)
+        popen_kwargs.setdefault("stderr", subprocess.PIPE)
+    if text:
+        popen_kwargs.setdefault("text", True)
+
+    proc = subprocess.Popen(cmd, **popen_kwargs)
+    _register_job_proc(job_id, proc)
+    start = time.monotonic()
+    stdout_chunks: list[str] = []
+    stderr_chunks: list[str] = []
+
+    try:
+        # Use communicate with short timeout slices so we can poll cancellation.
+        while True:
+            try:
+                out, err = proc.communicate(timeout=cancel_poll_interval)
+                if out:
+                    stdout_chunks.append(out)
+                if err:
+                    stderr_chunks.append(err)
+                break
+            except subprocess.TimeoutExpired:
+                # Drain any available output is tricky with pipes in text mode;
+                # rely on final communicate() after process exits.
+                if job_id is not None and _job_cancelled(job_id):
+                    terminate_job_processes(job_id)
+                    try:
+                        out, err = proc.communicate(timeout=5)
+                        if out:
+                            stdout_chunks.append(out)
+                        if err:
+                            stderr_chunks.append(err)
+                    except TaskCancelledError:
+                        raise
+                    except Exception:
+                        try:
+                            proc.kill()
+                        except TaskCancelledError:
+                            raise
+                        except Exception:
+                            pass
+                        try:
+                            proc.communicate(timeout=2)
+                        except TaskCancelledError:
+                            raise
+                        except Exception:
+                            pass
+                    raise TaskCancelledError(f"Job {job_id} cancelled while running command: {cmd[0]}")
+                if timeout is not None and (time.monotonic() - start) >= timeout:
+                    terminate_job_processes(job_id)
+                    try:
+                        proc.kill()
+                    except TaskCancelledError:
+                        raise
+                    except Exception:
+                        pass
+                    try:
+                        proc.communicate(timeout=2)
+                    except TaskCancelledError:
+                        raise
+                    except Exception:
+                        pass
+                    raise subprocess.TimeoutExpired(cmd=cmd, timeout=timeout)
+
+        stdout = "".join(stdout_chunks) if capture_output else None
+        stderr = "".join(stderr_chunks) if capture_output else None
+        completed = subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
+        if check and proc.returncode != 0:
+            raise subprocess.CalledProcessError(proc.returncode, cmd, output=stdout, stderr=stderr)
+        return completed
+    finally:
+        _unregister_job_proc(job_id, proc)
+
+
 def handle_task_failure(job_id, prefix, exc, out_dir=None):
     if isinstance(exc, TaskCancelledError):
         # Cooperative cancellation requested by the user: clean up and mark cancelled.
+        terminate_job_processes(job_id)
         if out_dir and os.path.exists(out_dir):
             shutil.rmtree(out_dir, ignore_errors=True)
         _set(job_id, status="failure", message="Job cancelled by user.", error_message=str(exc))
@@ -110,12 +301,17 @@ def task_download_video(self, job_id, url, mode, out_dir, download_playlist=Fals
     last_update_time = [0.0]
     last_pct = [-1]
 
+    last_cancel_check = [0.0]
+
     def hook(d):
+        now = time.time()
+        if now - last_cancel_check[0] > 2.0:
+            last_cancel_check[0] = now
+            _check_cancelled(job_id, phase="download_video")
         if d.get("status") == "downloading":
             total = d.get("total_bytes") or d.get("total_bytes_estimate")
             downloaded = d.get("downloaded_bytes") or 0
             pct = int(downloaded / total * 100) if total else 0
-            now = time.time()
             if pct != last_pct[0] and (now - last_update_time[0] >= 1.0 or pct >= last_pct[0] + 2 or pct == 99):
                 last_update_time[0] = now
                 last_pct[0] = pct
@@ -175,6 +371,7 @@ def task_download_video(self, job_id, url, mode, out_dir, download_playlist=Fals
 
     last_error = None
     for i, extra_opts in enumerate(attempts, start=1):
+        _check_cancelled(job_id, phase="download_video:attempt")
         opts = {**base_opts, **extra_opts}
         try:
             if i > 1:
@@ -204,6 +401,8 @@ def task_download_video(self, job_id, url, mode, out_dir, download_playlist=Fals
         except DownloadError as e:
             last_error = e
             continue
+        except TaskCancelledError:
+            raise
         except Exception as e:
             last_error = e
             continue
@@ -234,6 +433,8 @@ def task_download_video(self, job_id, url, mode, out_dir, download_playlist=Fals
             "All download strategies failed and youtube-dl is not installed as a fallback. "
             "Try: pip install youtube-dl, or update yt-dlp."
         )
+    except TaskCancelledError:
+        raise
     except Exception as e_legacy:
         error_msg = f"All strategies failed. Last yt-dlp error: {last_error}. youtube-dl error: {e_legacy}"
 
@@ -290,6 +491,8 @@ def task_speech_to_text(self, job_id, input_path, language, out_dir):
             )
             return
 
+        except TaskCancelledError:
+            raise
         except Exception as whisper_error:
             _set(job_id, progress=35, message=f"Whisper unavailable ({whisper_error}). Falling back to Google...")
 
@@ -376,7 +579,7 @@ def task_speech_to_text(self, job_id, input_path, language, out_dir):
              message=f"Done (Google fallback, {len(full_transcript)} chunks)", result_path=_rel(out_file))
 
     except Exception as e:
-        _set(job_id, status="failure", message=_friendly_error("Transcription failed", e))
+        handle_task_failure(job_id, "Transcription failed", e)
 
 
 # ---------------------------------------------------------------------------
@@ -415,7 +618,7 @@ def task_text_to_speech(self, job_id, text, lang, out_dir, voice_id=None):
         _set(job_id, status="success", progress=100, message=f"Done ({engine_used})", result_path=_rel(out_file))
 
     except Exception as e:
-        _set(job_id, status="failure", message=_friendly_error("Speech generation failed", e))
+        handle_task_failure(job_id, "Speech generation failed", e)
 
 
 # ---------------------------------------------------------------------------
@@ -423,7 +626,7 @@ def task_text_to_speech(self, job_id, text, lang, out_dir, voice_id=None):
 #    fallback if ffmpeg is unavailable or errors
 # ---------------------------------------------------------------------------
 
-def _ffmpeg_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None):
+def _ffmpeg_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None, job_id=None):
     os.makedirs(frames_dir, exist_ok=True)
     if progress_cb:
         progress_cb("Extracting frames (FFmpeg)...")
@@ -433,14 +636,14 @@ def _ffmpeg_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None)
         "-qscale:v", "2",
         os.path.join(frames_dir, "frame_%05d.jpg"),
     ]
-    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    run_job_command(cmd, job_id=job_id, check=True, capture_output=True, text=True)
     saved = [f for f in os.listdir(frames_dir) if f.lower().endswith(".jpg")]
     if not saved:
         raise RuntimeError("FFmpeg produced no frames.")
     return len(saved)
 
 
-def _opencv_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None):
+def _opencv_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None, job_id=None):
     import cv2
     os.makedirs(frames_dir, exist_ok=True)
     cap = cv2.VideoCapture(video_path)
@@ -450,18 +653,24 @@ def _opencv_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None)
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 1
     step = max(1, int(fps / max(frame_rate, 0.1)))
     count, saved = 0, 0
-    while True:
-        ret, frame = cap.read()
-        if not ret:
-            break
-        if count % step == 0:
-            saved += 1
-            cv2.imwrite(os.path.join(frames_dir, f"frame_{saved:05d}.jpg"), frame)
-        count += 1
-        if count % 20 == 0 and progress_cb:
-            pct = min(95, int(count / total_frames * 100)) if total_frames else 50
-            progress_cb(f"Extracted {saved} frames...", pct)
-    cap.release()
+    last_cancel_check = time.monotonic()
+    try:
+        while True:
+            if job_id is not None and (count % 30 == 0 or (time.monotonic() - last_cancel_check) > 2.0):
+                _check_cancelled(job_id, phase="video_to_frames:extract")
+                last_cancel_check = time.monotonic()
+            ret, frame = cap.read()
+            if not ret:
+                break
+            if count % step == 0:
+                saved += 1
+                cv2.imwrite(os.path.join(frames_dir, f"frame_{saved:05d}.jpg"), frame)
+            count += 1
+            if count % 20 == 0 and progress_cb:
+                pct = min(95, int(count / total_frames * 100)) if total_frames else 50
+                progress_cb(f"Extracted {saved} frames...", pct)
+    finally:
+        cap.release()
     if saved == 0:
         raise RuntimeError("No frames were extracted.")
     return saved
@@ -478,13 +687,15 @@ def task_video_to_frames(self, job_id, video_path, frame_rate, out_dir):
         try:
             def _progress(msg):
                 _set(job_id, progress=50, message=msg)
-            saved = _ffmpeg_extract_frames(video_path, frames_dir, frame_rate, progress_cb=_progress)
+            saved = _ffmpeg_extract_frames(video_path, frames_dir, frame_rate, progress_cb=_progress, job_id=job_id)
             engine = "ffmpeg"
+        except TaskCancelledError:
+            raise
         except Exception as ffmpeg_error:
             _set(job_id, progress=10, message=f"FFmpeg extraction unavailable ({ffmpeg_error}). Using OpenCV fallback...")
             def _progress2(msg, pct):
                 _set(job_id, progress=pct, message=msg)
-            saved = _opencv_extract_frames(video_path, frames_dir, frame_rate, progress_cb=_progress2)
+            saved = _opencv_extract_frames(video_path, frames_dir, frame_rate, progress_cb=_progress2, job_id=job_id)
             engine = "opencv"
 
         _set(job_id, progress=95, message="Zipping frames...")
@@ -496,7 +707,7 @@ def task_video_to_frames(self, job_id, video_path, frame_rate, out_dir):
         _set(job_id, status="success", progress=100,
              message=f"Done ({engine}) - {saved} frames extracted.", result_path=_rel(zip_path))
     except Exception as e:
-        _set(job_id, status="failure", message=_friendly_error("Frame extraction failed", e))
+        handle_task_failure(job_id, "Frame extraction failed", e)
 
 
 # ---------------------------------------------------------------------------
@@ -520,7 +731,7 @@ def task_pdf_to_word(self, job_id, pdf_path, out_dir):
 
         _set(job_id, status="success", progress=100, message="Done", result_path=_rel(docx_path))
     except Exception as e:
-        _set(job_id, status="failure", message=_friendly_error("PDF conversion failed", e))
+        handle_task_failure(job_id, "PDF conversion failed", e)
 
 
 # ---------------------------------------------------------------------------
@@ -690,7 +901,7 @@ def task_images_to_video(self, job_id, images_dir, fps, audio_path, out_dir,
         _set(job_id, status="success", progress=100, message=message, result_path=_rel(out_file))
 
     except Exception as e:
-        _set(job_id, status="failure", message=_friendly_error("Video generation failed", e))
+        handle_task_failure(job_id, "Video generation failed", e)
 
 
 # ---------------------------------------------------------------------------
@@ -732,8 +943,7 @@ def task_remove_background(self, job_id, image_path, out_dir, use_replicate=Fals
         engine = _remove_background_one(image_path, out_file, use_replicate)
         _set(job_id, status="success", progress=100, message=f"Done ({engine})", result_path=_rel(out_file))
     except Exception as e:
-        _set(job_id, status="failure",
-             message=_friendly_error("Background removal failed (first run needs internet to fetch the AI model)", e))
+        handle_task_failure(job_id, "Background removal failed (first run needs internet to fetch the AI model)", e)
 
 
 @shared_task(bind=True)
@@ -749,6 +959,8 @@ def task_remove_background_batch(self, job_id, image_paths, out_dir, use_replica
             out_file = os.path.join(results_dir, f"{base}_no_bg.png")
             try:
                 _remove_background_one(image_path, out_file, use_replicate)
+            except TaskCancelledError:
+                raise
             except Exception as e:
                 print(f"Batch bg removal: {image_path} failed: {e}")
             pct = int((i + 1) / len(image_paths) * 90)
@@ -761,7 +973,7 @@ def task_remove_background_batch(self, job_id, image_paths, out_dir, use_replica
 
         _set(job_id, status="success", progress=100, message="Done", result_path=_rel(zip_path))
     except Exception as e:
-        _set(job_id, status="failure", message=_friendly_error("Batch background removal failed", e))
+        handle_task_failure(job_id, "Batch background removal failed", e)
 
 
 # ---------------------------------------------------------------------------
@@ -837,8 +1049,7 @@ def task_replace_background(self, job_id, subject_path, background_path, light_d
 
         _set(job_id, status="success", progress=100, message="Done", result_path=_rel(out_file))
     except Exception as e:
-        _set(job_id, status="failure",
-             message=_friendly_error("Background replacement failed (first run needs internet to fetch the AI model)", e))
+        handle_task_failure(job_id, "Background replacement failed (first run needs internet to fetch the AI model)", e)
 
 
 # ---------------------------------------------------------------------------
@@ -898,7 +1109,7 @@ def task_repair_photo(self, job_id, image_path, out_dir, use_ai=None, ai_scale=2
 
         _set(job_id, status="success", progress=100, message="Done (local pipeline)", result_path=_rel(out_file))
     except Exception as e:
-        _set(job_id, status="failure", message=_friendly_error("Photo repair failed", e))
+        handle_task_failure(job_id, "Photo repair failed", e)
 
 
 # ---------------------------------------------------------------------------
@@ -906,7 +1117,7 @@ def task_repair_photo(self, job_id, image_path, out_dir, use_ai=None, ai_scale=2
 #    re-encoding of video), moviepy fallback if ffmpeg call fails
 # ---------------------------------------------------------------------------
 
-def _ffmpeg_remove_or_replace_audio(video_path, replacement_audio_path, out_file):
+def _ffmpeg_remove_or_replace_audio(video_path, replacement_audio_path, out_file, job_id=None):
     if replacement_audio_path and os.path.exists(replacement_audio_path):
         cmd = [
             "ffmpeg", "-y", "-i", video_path, "-i", replacement_audio_path,
@@ -915,7 +1126,7 @@ def _ffmpeg_remove_or_replace_audio(video_path, replacement_audio_path, out_file
         ]
     else:
         cmd = ["ffmpeg", "-y", "-i", video_path, "-map", "0:v:0", "-an", "-c:v", "copy", out_file]
-    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    run_job_command(cmd, job_id=job_id, check=True, capture_output=True, text=True)
     return out_file
 
 
@@ -932,9 +1143,11 @@ def task_remove_audio(self, job_id, video_path, replacement_audio_path, out_dir)
         _check_cancelled(job_id, phase="audio_remover:ffmpeg")
         _set(job_id, progress=30,
              message="Attaching new audio track (FFmpeg)..." if replacement_audio_path else "Stripping audio track (FFmpeg)...")
-        _ffmpeg_remove_or_replace_audio(video_path, replacement_audio_path, out_file)
+        _ffmpeg_remove_or_replace_audio(video_path, replacement_audio_path, out_file, job_id=job_id)
         _set(job_id, status="success", progress=100, message="Done", result_path=_rel(out_file))
         return
+    except TaskCancelledError:
+        raise
     except Exception as ffmpeg_error:
         _set(job_id, progress=40, message=f"FFmpeg path unavailable ({ffmpeg_error}). Falling back to moviepy...")
 
@@ -962,7 +1175,7 @@ def task_remove_audio(self, job_id, video_path, replacement_audio_path, out_dir)
 
         _set(job_id, status="success", progress=100, message="Done (moviepy fallback)", result_path=_rel(out_file))
     except Exception as e:
-        _set(job_id, status="failure", message=_friendly_error("Audio operation failed", e))
+        handle_task_failure(job_id, "Audio operation failed", e)
 
 
 # ---------------------------------------------------------------------------
@@ -982,13 +1195,13 @@ _ALLOWED_FPS = {24, 25, 30, 48, 60, 120}
 _MAX_ENHANCE_SECONDS = 15 * 60  # refuse videos longer than 15 minutes on a shared server
 
 
-def _probe_video(path):
+def _probe_video(path, job_id=None):
     """Read basic stream info with ffprobe (already ships with ffmpeg)."""
     cmd = [
         "ffprobe", "-v", "quiet", "-print_format", "json",
         "-show_streams", "-show_format", path,
     ]
-    result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    result = run_job_command(cmd, job_id=job_id, capture_output=True, text=True, check=True)
     data = json.loads(result.stdout)
     vstream = next((s for s in data["streams"] if s["codec_type"] == "video"), None)
     if not vstream:
@@ -1043,24 +1256,24 @@ def _build_filter_chain(target_size, denoise, sharpen, color_enhance, src_size):
     return ",".join(filters) if filters else None
 
 
-def _ffmpeg_encode(in_path, out_path, vf_filter, out_fps, hwaccel_in, hwaccel_out, crf=18):
+def _ffmpeg_encode(in_path, out_path, vf_filter, out_fps, hwaccel_in, hwaccel_out, crf=18, job_id=None):
     cmd = ["ffmpeg", "-y", *hwaccel_in, "-i", in_path]
     if vf_filter:
         cmd += ["-vf", vf_filter]
     if out_fps:
         cmd += ["-r", str(out_fps)]
     cmd += [*hwaccel_out, "-preset", "medium", "-crf", str(crf), "-c:a", "copy", "-movflags", "+faststart", out_path]
-    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    run_job_command(cmd, job_id=job_id, check=True, capture_output=True, text=True)
     return out_path
 
 
-def _ffmpeg_interpolate(in_path, out_path, target_fps):
+def _ffmpeg_interpolate(in_path, out_path, target_fps, job_id=None):
     """Fast, always-available fallback for frame interpolation using
     ffmpeg's motion-compensated minterpolate filter. Slower per-frame than
     a simple duplicate/blend, but far better quality, and needs no model."""
     vf = f"minterpolate=fps={target_fps}:mi_mode=mci:mc_mode=aobmc:vsbmc=1"
     cmd = ["ffmpeg", "-y", "-i", in_path, "-vf", vf, "-c:a", "copy", out_path]
-    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    run_job_command(cmd, job_id=job_id, check=True, capture_output=True, text=True)
     return out_path
 
 
@@ -1084,7 +1297,7 @@ def task_enhance_video(self, job_id, video_path, out_dir,
     _check_cancelled(job_id, phase="video_enhance")
 
     try:
-        info = _probe_video(video_path)
+        info = _probe_video(video_path, job_id=job_id)
         if info["duration"] > _MAX_ENHANCE_SECONDS:
             raise RuntimeError(
                 f"Video is {info['duration']/60:.1f} min long - this tool is capped at "
@@ -1116,7 +1329,7 @@ def task_enhance_video(self, job_id, video_path, out_dir,
         vf = _build_filter_chain(vf_target_size, denoise, sharpen, color_enhance, src_size)
         stage1_path = os.path.join(out_dir, "_stage1.mp4")
         _check_cancelled(job_id, phase="video_enhance:encode")
-        _ffmpeg_encode(video_path, stage1_path, vf, None, hwaccel_in, hwaccel_out)
+        _ffmpeg_encode(video_path, stage1_path, vf, None, hwaccel_in, hwaccel_out, job_id=job_id)
         working_path = stage1_path
 
         # ---- Phase 2: AI upscale (Real-ESRGAN via Replicate), if needed ----
@@ -1135,7 +1348,7 @@ def task_enhance_video(self, job_id, video_path, out_dir,
                 _set(job_id, progress=50, message="AI upscale unavailable, using FFmpeg scale fallback...")
                 fallback_path = os.path.join(out_dir, "_ffmpeg_scaled.mp4")
                 fallback_vf = _build_filter_chain(target_size, None, None, False, src_size)
-                _ffmpeg_encode(working_path, fallback_path, fallback_vf, None, hwaccel_in, hwaccel_out)
+                _ffmpeg_encode(working_path, fallback_path, fallback_vf, None, hwaccel_in, hwaccel_out, job_id=job_id)
                 working_path = fallback_path
 
         # ---- Phase 3: frame interpolation to reach target_fps ----
@@ -1154,21 +1367,22 @@ def task_enhance_video(self, job_id, video_path, out_dir,
                     done = True
             if not done:
                 _set(job_id, progress=75, message=f"Interpolating motion to {int(desired_fps)}fps (FFmpeg minterpolate)...")
-                _ffmpeg_interpolate(working_path, interpolated_path, int(desired_fps))
+                _ffmpeg_interpolate(working_path, interpolated_path, int(desired_fps), job_id=job_id)
                 working_path = interpolated_path
 
         # ---- Phase 4: re-attach original audio ----
         _set(job_id, progress=92, message="Restoring audio track...")
         out_file = os.path.join(out_dir, "enhanced.mp4")
         if info["has_audio"]:
-            import subprocess
             cmd = [
                 "ffmpeg", "-y", "-i", working_path, "-i", video_path,
                 "-map", "0:v:0", "-map", "1:a:0",
                 "-c:v", "copy", "-c:a", "aac", "-shortest", out_file,
             ]
             try:
-                subprocess.run(cmd, check=True, capture_output=True, text=True)
+                run_job_command(cmd, job_id=job_id, check=True, capture_output=True, text=True)
+            except TaskCancelledError:
+                raise
             except Exception:
                 shutil.copy(working_path, out_file)
         else:
@@ -1188,7 +1402,7 @@ def task_enhance_video(self, job_id, video_path, out_dir,
              result_path=_rel(out_file))
 
     except Exception as e:
-        _set(job_id, status="failure", message=_friendly_error("Video enhancement failed", e))
+        handle_task_failure(job_id, "Video enhancement failed", e)
 
 
 # ---------------------------------------------------------------------------
@@ -1271,6 +1485,8 @@ def translate_speech_task(self, job_id: int, source_audio_path: str, target_lang
 
         return {"status": "success", "job_id": job_id, "output_path": output_path}
 
+    except TaskCancelledError:
+        raise
     except Exception as exc:
         db.session.rollback()
         job = db.session.get(Job, job_id)
@@ -1301,24 +1517,26 @@ def task_combine_to_pdf(self, job_id, file_paths, options, out_dir):
         _set(job_id, status="failure", message="No files were uploaded.")
         return
  
+    _ph_tok = None
     try:
+        from app.tools.pdf_helpers import set_current_job_id as _set_ph_job, reset_current_job_id as _reset_ph_job
+        _ph_tok = _set_ph_job(job_id)
         work_dir = os.path.join(out_dir, "_work")
         os.makedirs(work_dir, exist_ok=True)
         out_file = os.path.join(out_dir, "combined.pdf")
- 
+
         total = len(file_paths)
- 
+
         def _progress(done, total_count):
-            # Reserve the last ~10% for the merge + header/footer pass so
-            # the bar doesn't sit at 100% while that work still runs.
+            _check_cancelled(job_id, phase="combine_pdf:convert")
             pct = 5 + int(done / total_count * 85)
             _set(job_id, progress=pct, message=f"Converting file {done}/{total_count}...")
- 
+
         _set(job_id, progress=5, message=f"Converting {total} file(s)...")
         result_path, skipped = combine_files_to_pdf(
             file_paths, options, work_dir, out_file, progress_cb=_progress
         )
- 
+
         _set(job_id, progress=95, message="Finalizing PDF...")
  
         # Clean up per-file intermediates and thumbnails; keep only the
@@ -1332,7 +1550,16 @@ def task_combine_to_pdf(self, job_id, file_paths, options, out_dir):
         _set(job_id, status="success", progress=100, message=message, result_path=_rel(result_path))
  
     except Exception as e:
-        _set(job_id, status="failure", message=_friendly_error("Combine to PDF failed", e))
+        handle_task_failure(job_id, "Combine to PDF failed", e)
+    finally:
+        try:
+            if _ph_tok is not None:
+                from app.tools.pdf_helpers import reset_current_job_id as _reset_ph_job
+                _reset_ph_job(_ph_tok)
+        except TaskCancelledError:
+            raise
+        except Exception:
+            pass
 
  
 @shared_task(bind=True)
@@ -1355,7 +1582,7 @@ def task_translate_video_speech(self, job_id, video_path, target_lang, out_dir,
  
         # ---- 1. Extract audio ----
         original_audio_path = os.path.join(work_dir, "original_audio.wav")
-        extract_audio_from_video(video_path, original_audio_path)
+        extract_audio_from_video(video_path, original_audio_path, job_id=job_id)
  
         # ---- 2. Transcribe (Whisper) ----
         _set(job_id, progress=15, message="Transcribing speech...")
@@ -1396,7 +1623,7 @@ def task_translate_video_speech(self, job_id, video_path, target_lang, out_dir,
         # ---- 5. Replace the video's audio track ----
         _set(job_id, progress=80, message="Replacing audio track in video...")
         out_video = os.path.join(out_dir, "translated_video.mp4")
-        replace_audio_in_video(video_path, dubbed_audio_path, out_video)
+        replace_audio_in_video(video_path, dubbed_audio_path, out_video, job_id=job_id)
  
         # ---- 6. Optional subtitles, timed to the DUBBED audio (not the
         #         original) so captions match what's actually being heard ----
@@ -1432,7 +1659,7 @@ def task_translate_video_speech(self, job_id, video_path, target_lang, out_dir,
             db.session.commit()
  
     except Exception as e:
-        _set(job_id, status="failure", message=_friendly_error("Video speech translation failed", e))
+        handle_task_failure(job_id, "Video speech translation failed", e)
 
 
 # ---------------------------------------------------------------------------
@@ -1491,12 +1718,17 @@ def task_auto_edit_video(self, job_id, clip_paths, out_dir, template_name="cinem
     os.makedirs(work_dir, exist_ok=True)
  
     try:
+        from app.tools.editing_helpers import set_current_job_id as _set_eh_job, reset_current_job_id as _reset_eh_job
+        from app.tools.pdf_helpers import set_current_job_id as _set_ph_job, reset_current_job_id as _reset_ph_job
+        _eh_tok = _set_eh_job(job_id)
+        _ph_tok = _set_ph_job(job_id)
         template = load_template(custom_template_path if template_name == "custom" else template_name)
  
         # ---- Step 1: validate + per-clip silence trimming ----
         processed_clips = []
         _check_cancelled(job_id, phase="auto_edit_video:clips")
         for idx, clip_path in enumerate(clip_paths):
+            _check_cancelled(job_id, phase=f"auto_edit_video:clip_{idx+1}")
             duration = None
             try:
                 import subprocess as _sp
@@ -1506,6 +1738,8 @@ def task_auto_edit_video(self, job_id, clip_paths, out_dir, template_name="cinem
                     capture_output=True, text=True, check=True,
                 )
                 duration = float(_json.loads(probe.stdout).get("format", {}).get("duration") or 0)
+            except TaskCancelledError:
+                raise
             except Exception:
                 pass
             if duration is not None and duration < _MIN_CLIP_SECONDS:
@@ -1520,6 +1754,8 @@ def task_auto_edit_video(self, job_id, clip_paths, out_dir, template_name="cinem
                 trimmed_path = os.path.join(work_dir, f"_trimmed_{idx:03d}.mp4")
                 try:
                     current_path, _removed = trim_silence(current_path, trimmed_path, threshold=silence_threshold)
+                except TaskCancelledError:
+                    raise
                 except Exception as e:
                     _set(job_id, message=f"Silence trim skipped for clip {idx + 1} ({e}); using original.")
                     current_path = clip_path
@@ -1545,7 +1781,7 @@ def task_auto_edit_video(self, job_id, clip_paths, out_dir, template_name="cinem
             try:
                 highlight_audio_path = os.path.join(work_dir, "_highlight_audio.wav")
                 from app.tools.video_helpers import extract_audio_from_video
-                extract_audio_from_video(combined_path, highlight_audio_path)
+                extract_audio_from_video(combined_path, highlight_audio_path, job_id=job_id)
  
                 pre_transcribed = safe_call(
                     transcribe_with_whisper, highlight_audio_path, language=caption_language,
@@ -1564,6 +1800,8 @@ def task_auto_edit_video(self, job_id, clip_paths, out_dir, template_name="cinem
                     )
                     _set(job_id, message=f"Kept {len(highlight_ranges)} best moment(s), "
                                           f"~{sum(e - s for s, e in highlight_ranges):.0f}s total.")
+            except TaskCancelledError:
+                raise
             except Exception as e:
                 _set(job_id, message=f"Highlight detection skipped ({e}); using full edit.")
  
@@ -1598,7 +1836,7 @@ def task_auto_edit_video(self, job_id, clip_paths, out_dir, template_name="cinem
                 else:
                     audio_path = os.path.join(work_dir, "_captions_audio.wav")
                     from app.tools.video_helpers import extract_audio_from_video
-                    extract_audio_from_video(combined_path, audio_path)
+                    extract_audio_from_video(combined_path, audio_path, job_id=job_id)
  
                     def _progress(msg):
                         _set(job_id, progress=60, message=msg)
@@ -1623,6 +1861,8 @@ def task_auto_edit_video(self, job_id, clip_paths, out_dir, template_name="cinem
                     srt_rel_path = _rel(final_srt)
                 else:
                     _set(job_id, message="No speech detected - skipping captions.")
+            except TaskCancelledError:
+                raise
             except Exception as e:
                 _set(job_id, message=f"Caption generation skipped ({e}).")
  
@@ -1680,8 +1920,15 @@ def task_auto_edit_video(self, job_id, clip_paths, out_dir, template_name="cinem
             db.session.commit()
  
     except Exception as e:
-        _set(job_id, status="failure", message=_friendly_error("Automated video editing failed", e))
+        handle_task_failure(job_id, "Automated video editing failed", e)
     finally:
+        try:
+            _reset_eh_job(_eh_tok)
+            _reset_ph_job(_ph_tok)
+        except TaskCancelledError:
+            raise
+        except Exception:
+            pass
         shutil.rmtree(work_dir, ignore_errors=True)
 
 
@@ -1710,6 +1957,8 @@ def cleanup_old_jobs(days: int = 7):
                                 mtime = datetime.fromtimestamp(os.path.getmtime(fpath), tz=timezone.utc)
                                 if ensure_utc(mtime) < cutoff:
                                     os.remove(fpath)
+                            except TaskCancelledError:
+                                raise
                             except Exception as e:
                                 current_app.logger.warning(f"cleanup failed for {fpath}: {e}")
                         for d in dirs:
@@ -1717,6 +1966,8 @@ def cleanup_old_jobs(days: int = 7):
                             try:
                                 if not os.listdir(dpath):
                                     os.rmdir(dpath)
+                            except TaskCancelledError:
+                                raise
                             except Exception as e:
                                 current_app.logger.warning(f"cleanup failed for {dpath}: {e}")
 
@@ -1728,6 +1979,8 @@ def cleanup_old_jobs(days: int = 7):
         try:
             db.session.delete(job)
             deleted_count += 1
+        except TaskCancelledError:
+            raise
         except Exception as e:
             current_app.logger.error(f"Failed to cleanup job {job.id}: {e}")
     if old_jobs:
@@ -1773,11 +2026,29 @@ def watchdog_stuck_jobs():
         count += 1
 
     for job in stuck_cancelling:
-        job.status = "failure"
-        job.message = "Job cancelled by user."
-        job.error_message = "Job cancelled by user."
-        _cleanup_job_files_job(job)
-        count += 1
+        # Only finalize cleanup when task is confirmed stopped; otherwise keep
+        # waiting - cooperative cancellation may still be in progress.
+        task_state = None
+        if job.task_id:
+            try:
+                from extensions import celery as _celery
+                task_state = _celery.AsyncResult(job.task_id).state
+            except TaskCancelledError:
+                raise
+            except Exception:
+                task_state = None
+        task_stopped = (not job.task_id) or task_state in (None, "REVOKED", "FAILURE", "SUCCESS")
+        if task_stopped:
+            job.status = "failure"
+            job.message = "Job cancelled by user."
+            job.error_message = "Job cancelled by user."
+            _cleanup_job_files_job(job)
+            count += 1
+        else:
+            current_app.logger.warning(
+                "Watchdog: cancelling job %s still has task state %s; not cleaning up yet",
+                job.id, task_state,
+            )
 
     heavy_tools = {"auto_edit_video", "video_enhancer", "images_to_video", "video_speech_translator"}
     for job in running_jobs:

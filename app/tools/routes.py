@@ -1083,13 +1083,27 @@ def job_delete(job_id):
         abort(403)
 
     if job.status in ("pending", "running", "cancelling") and job.task_id:
-        # Best-effort revoke before cleanup so we never delete files while a
-        # worker may still be accessing them.
+        # Cooperative cancellation: ask Celery to revoke queued delivery, but do
+        # NOT terminate worker processes programmatically. The worker task checks
+        # cancellation checkpoints and stops its own managed subprocesses.
         try:
             from extensions import celery
-            celery.control.revoke(job.task_id, terminate=True)
+            celery.control.revoke(job.task_id, terminate=False)
         except Exception:
             pass
+
+    # Only clean up files when the task is confirmed stopped, or no task handle.
+    if job.task_id and not _task_is_stopped(job.task_id):
+        if job.status != "cancelling":
+            job.status = "cancelling"
+            job.message = "Cancelling before deletion..."
+            db.session.commit()
+        flash("Job cancellation requested. Delete it again once the worker has stopped.", "warning")
+        return redirect(url_for("tools.job_view", job_id=job.id))
+
+    if job.status == "cancelling":
+        _finalize_cancelled_job(job)
+        db.session.refresh(job)
 
     _cleanup_job_files(job)
 
@@ -1122,8 +1136,10 @@ def _task_is_stopped(task_id):
     """True if the Celery task is confirmed no longer running.
 
     Celery states: PENDING, RECEIVED, STARTED, RETRY, FAILURE, SUCCESS, REVOKED.
-    REVOKED means the worker acknowledged the revocation (terminate=True sends
-    SIGTERM; the state becomes REVOKED once the worker processes it).
+    REVOKED means the worker acknowledged revocation; SUCCESS/FAILURE are terminal.
+    With cooperative cancellation (no terminate=True), a running task may remain
+    STARTED until it reaches a checkpoint and exits; we therefore treat only
+    terminal/acknowledged-stopped states as safe for file cleanup.
     """
     state = _celery_task_state(task_id)
     return state in (None, "REVOKED", "FAILURE", "SUCCESS")
@@ -1143,20 +1159,27 @@ def _finalize_cancelled_job(job):
 
 
 def _maybe_finalize_cancel(job) -> bool:
-    """Try to finalize a cancelling job: revoke its task and clean up files.
+    """Try to finalize a cancelling job cooperatively.
 
-    Returns True if the job was finalized (status now 'failure'), False if the
-    task could not yet be confirmed stopped (caller should keep waiting).
+    - Revokes queued delivery (terminate=False) so pending tasks do not start.
+    - Never programmatically terminates worker processes. Running tasks must
+      cooperate by checking cancellation checkpoints and stopping their own
+      managed subprocesses.
+    - Cleans up files only after the task is confirmed stopped.
+
+    Returns True if finalized, False if worker has not yet acknowledged stop.
     """
-    task_stopped = _task_is_stopped(job.task_id)
-    if not task_stopped:
-        try:
-            from extensions import celery
-            celery.control.revoke(job.task_id, terminate=True)
-        except Exception:
-            return False
-        task_stopped = _task_is_stopped(job.task_id)
-    if task_stopped or not job.task_id:
+    if not job.task_id:
+        _finalize_cancelled_job(job)
+        return True
+
+    try:
+        from extensions import celery
+        celery.control.revoke(job.task_id, terminate=False)
+    except Exception:
+        pass
+
+    if _task_is_stopped(job.task_id):
         _finalize_cancelled_job(job)
         return True
     return False
