@@ -600,6 +600,7 @@ def task_images_to_video(self, job_id, images_dir, fps, audio_path, out_dir,
 
         duration_per_image = max(2.0, 10.0 / len(image_files))
 
+        _check_cancelled(job_id, phase="images_to_video:assembly")
         _set(job_id, progress=30, message="Creating clips...")
         clips = []
         for idx, img_path in enumerate(normalized_files):
@@ -928,6 +929,7 @@ def task_remove_audio(self, job_id, video_path, replacement_audio_path, out_dir)
     )
 
     try:
+        _check_cancelled(job_id, phase="audio_remover:ffmpeg")
         _set(job_id, progress=30,
              message="Attaching new audio track (FFmpeg)..." if replacement_audio_path else "Stripping audio track (FFmpeg)...")
         _ffmpeg_remove_or_replace_audio(video_path, replacement_audio_path, out_file)
@@ -1113,6 +1115,7 @@ def task_enhance_video(self, job_id, video_path, out_dir,
 
         vf = _build_filter_chain(vf_target_size, denoise, sharpen, color_enhance, src_size)
         stage1_path = os.path.join(out_dir, "_stage1.mp4")
+        _check_cancelled(job_id, phase="video_enhance:encode")
         _ffmpeg_encode(video_path, stage1_path, vf, None, hwaccel_in, hwaccel_out)
         working_path = stage1_path
 
@@ -1389,6 +1392,7 @@ def task_translate_video_speech(self, job_id, video_path, target_lang, out_dir,
             elevenlabs_voice_id=elevenlabs_voice_id,
         )
  
+        _check_cancelled(job_id, phase="translate_video_speech:mux")
         # ---- 5. Replace the video's audio track ----
         _set(job_id, progress=80, message="Replacing audio track in video...")
         out_video = os.path.join(out_dir, "translated_video.mp4")
@@ -1491,6 +1495,7 @@ def task_auto_edit_video(self, job_id, clip_paths, out_dir, template_name="cinem
  
         # ---- Step 1: validate + per-clip silence trimming ----
         processed_clips = []
+        _check_cancelled(job_id, phase="auto_edit_video:clips")
         for idx, clip_path in enumerate(clip_paths):
             duration = None
             try:

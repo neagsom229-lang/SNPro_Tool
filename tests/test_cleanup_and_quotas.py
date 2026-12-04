@@ -358,6 +358,21 @@ def test_cooperative_cancel_checkpoint(app):
         _check_cancelled(job_id)  # running job -> checkpoint passes
 
 
+def test_intermediate_cancel_checkpoint_images_to_video(app):
+    from app.tools.tasks import TaskCancelledError, _check_cancelled
+
+    flask_app = app["app"]
+    with flask_app.app_context():
+        job = Job(user_id=app["user1_id"], tool="images_to_video", status="cancelling")
+        db.session.add(job)
+        db.session.commit()
+        job_id = job.id
+
+        # Intermediate stage checkpoint (assembly phase) must also honour cancellation.
+        with pytest.raises(TaskCancelledError):
+            _check_cancelled(job_id, phase="images_to_video:assembly")
+
+
 def test_handle_task_failure_cancelled(app):
     from app.tools.tasks import TaskCancelledError, handle_task_failure
 
