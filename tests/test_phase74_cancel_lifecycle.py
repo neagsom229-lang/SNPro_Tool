@@ -1,7 +1,6 @@
 import os
 import sys
 import time
-import subprocess
 import pytest
 from app import create_app
 from extensions import db

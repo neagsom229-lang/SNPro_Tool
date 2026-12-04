@@ -57,8 +57,11 @@ def _job_cancelled(job_id) -> bool:
     """Return True if the job has been marked 'cancelling' (user requested cancel)."""
     try:
         with current_app.app_context():
-            job = db.session.get(Job, job_id)
-            return bool(job is not None and job.status == "cancelling")
+            # Read directly from DB to avoid stale SQLAlchemy identity-map state
+            # in long-running worker processes.
+            db.session.expire_all()
+            status = db.session.query(Job.status).filter_by(id=job_id).scalar()
+            return status == "cancelling"
     except TaskCancelledError:
         raise
     except Exception:
