@@ -42,7 +42,37 @@ def _friendly_error(prefix, exc):
         msg = msg[:300] + "..."
     return f"{prefix}: {msg}"
 
+class TaskCancelledError(Exception):
+    """Raised inside a task when the user has cancelled the job.
+
+    Used for cooperative cancellation: long-running tasks check the job status
+    at safe checkpoints and abort by raising this error instead of being
+    terminated abruptly by a signal.
+    """
+
+def _job_cancelled(job_id) -> bool:
+    """Return True if the job has been marked 'cancelling' (user requested cancel)."""
+    try:
+        with current_app.app_context():
+            job = db.session.get(Job, job_id)
+            return bool(job is not None and job.status == "cancelling")
+    except Exception:
+        # If the cancellation check itself fails, do not abort the task.
+        return False
+
+def _check_cancelled(job_id, phase: str = ""):
+    """Safe cancellation checkpoint: raise TaskCancelledError if job is cancelling."""
+    if _job_cancelled(job_id):
+        detail = f" at {phase}" if phase else ""
+        raise TaskCancelledError(f"Job {job_id} cancelled{detail}")
+
 def handle_task_failure(job_id, prefix, exc, out_dir=None):
+    if isinstance(exc, TaskCancelledError):
+        # Cooperative cancellation requested by the user: clean up and mark cancelled.
+        if out_dir and os.path.exists(out_dir):
+            shutil.rmtree(out_dir, ignore_errors=True)
+        _set(job_id, status="failure", message="Job cancelled by user.", error_message=str(exc))
+        return
     if out_dir and os.path.exists(out_dir):
         shutil.rmtree(out_dir, ignore_errors=True)
     msg = _friendly_error(prefix, exc)
@@ -225,6 +255,7 @@ def task_speech_to_text(self, job_id, input_path, language, out_dir):
     from pydub import AudioSegment
 
     _set(job_id, status="running", progress=10, message="Preparing audio...")
+    _check_cancelled(job_id, phase="speech_to_text")
 
     lang_code = None if not language or language.lower() in ("auto", "detect") else language
 
@@ -439,6 +470,7 @@ def _opencv_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None)
 @shared_task(bind=True)
 def task_video_to_frames(self, job_id, video_path, frame_rate, out_dir):
     _set(job_id, status="running", progress=1, message="Reading video...")
+    _check_cancelled(job_id, phase="video_to_frames")
 
     try:
         frames_dir = os.path.join(out_dir, "frames")
@@ -476,6 +508,7 @@ def task_pdf_to_word(self, job_id, pdf_path, out_dir):
     from pdf2docx import Converter
 
     _set(job_id, status="running", progress=10, message="Converting PDF...")
+    _check_cancelled(job_id, phase="pdf_to_word")
 
     try:
         base = os.path.splitext(os.path.basename(pdf_path))[0]
@@ -537,6 +570,7 @@ def task_images_to_video(self, job_id, images_dir, fps, audio_path, out_dir,
     from PIL import Image
 
     _set(job_id, status="running", progress=10, message="Assembling slideshow...")
+    _check_cancelled(job_id, phase="images_to_video")
 
     try:
         image_files = [
@@ -887,6 +921,7 @@ def _ffmpeg_remove_or_replace_audio(video_path, replacement_audio_path, out_file
 @shared_task(bind=True)
 def task_remove_audio(self, job_id, video_path, replacement_audio_path, out_dir):
     _set(job_id, status="running", progress=10, message="Loading video...")
+    _check_cancelled(job_id, phase="audio_remover")
 
     out_file = os.path.join(
         out_dir, "video_no_audio.mp4" if not replacement_audio_path else "video_new_audio.mp4"
@@ -1044,6 +1079,7 @@ def task_enhance_video(self, job_id, video_path, out_dir,
         REPLICATE_API_TOKEN / ENABLE_AI_VIDEO_ENHANCE env vars.
     """
     _set(job_id, status="running", progress=1, message="Reading video...")
+    _check_cancelled(job_id, phase="video_enhance")
 
     try:
         info = _probe_video(video_path)
@@ -1256,6 +1292,7 @@ def task_combine_to_pdf(self, job_id, file_paths, options, out_dir):
         page_numbers, date_text, custom_size).
     """
     _set(job_id, status="running", progress=1, message="Preparing files...")
+    _check_cancelled(job_id, phase="combine_pdf")
  
     if not file_paths:
         _set(job_id, status="failure", message="No files were uploaded.")
@@ -1307,6 +1344,7 @@ def task_translate_video_speech(self, job_id, video_path, target_lang, out_dir,
         let Whisper auto-detect.
     """
     _set(job_id, status="running", progress=2, message="Extracting audio...")
+    _check_cancelled(job_id, phase="translate_video_speech")
  
     try:
         work_dir = os.path.join(out_dir, "_work")
@@ -1438,6 +1476,7 @@ def task_auto_edit_video(self, job_id, clip_paths, out_dir, template_name="cinem
         only used when auto_highlights is True.
     """
     _set(job_id, status="running", progress=1, message="Analysing input...")
+    _check_cancelled(job_id, phase="auto_edit_video")
  
     if not clip_paths:
         _set(job_id, status="failure", message="No video files were uploaded.")

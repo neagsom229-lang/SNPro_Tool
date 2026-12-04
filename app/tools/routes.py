@@ -3,11 +3,13 @@ import shutil
 import uuid
 import qrcode
 import json
+import time
+import contextlib
 import threading
 from PIL import Image
 from flask import (
     Blueprint, render_template, request, redirect, url_for, flash,
-    jsonify, send_from_directory, current_app, abort, Response, stream_with_context
+    jsonify, send_from_directory, current_app, abort, Response, stream_with_context,
 )
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
@@ -53,6 +55,36 @@ def _user_storage_used_mb(user_id) -> float:
                     # File vanished mid-scan; do not fail the check.
                     pass
     return total_bytes / (1024 * 1024)
+
+
+@contextlib.contextmanager
+def _user_storage_lock(user_id, timeout: float = 15.0):
+    """Serialize per-user storage accounting with a best-effort lock file.
+
+    Prevents two concurrent upload requests from both passing the quota check
+    before either has persisted (check-then-act race). Advisory only; scoped
+    per user under the storage root.
+    """
+    lock_dir = os.path.join(current_app.config["STORAGE_ROOT"], "locks", str(user_id))
+    os.makedirs(lock_dir, exist_ok=True)
+    lock_path = os.path.join(lock_dir, "storage.lock")
+    start = time.monotonic()
+    while True:
+        try:
+            fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            os.close(fd)
+            break
+        except FileExistsError:
+            if time.monotonic() - start >= timeout:
+                raise TimeoutError("Timed out waiting for user storage lock")
+            time.sleep(0.05)
+    try:
+        yield
+    finally:
+        try:
+            os.remove(lock_path)
+        except OSError:
+            pass
 
 
 def _check_disk_space(upload_size_mb: int = 0, tool: str = "") -> bool:
@@ -217,40 +249,44 @@ def _validate_file_upload(file_storage, tool, allowed_exts, max_size_mb=None, ch
         return None
 
     # Per-user storage quota enforcement (server-side, real file sizes).
+    # The check + save are wrapped in a per-user storage lock to avoid the
+    # concurrent check-then-act race between multiple workers/processes.
     quota_mb = current_app.config.get("PER_USER_STORAGE_QUOTA_MB")
-    if quota_mb is not None:
-        used_mb = _user_storage_used_mb(current_user.id)
-        if used_mb + upload_mb > quota_mb + 1e-6:
-            flash(
-                f"Storage limit reached ({quota_mb:.0f} MB per user). "
-                f"Current usage is ~{used_mb:.0f} MB. Free up space or contact support.",
-                "danger",
-            )
-            return None
-
-    stream = file_storage.stream
-    header = stream.read(512)
-    stream.seek(0)
-
-    if check_type == "image" or ext in current_app.config.get("ALLOWED_IMAGE_EXT", {"png", "jpg", "jpeg", "webp", "bmp"}):
-        try:
-            img = Image.open(stream)
-            img.verify()
-            width, height = img.size
-            if width > 10000 or height > 10000:
-                flash("Image dimensions exceed maximum allowed (10000x10000px).", "danger")
+    quota_ctx = _user_storage_lock(current_user.id, timeout=15.0) if quota_mb is not None else contextlib.ExitStack()
+    with quota_ctx:
+        if quota_mb is not None:
+            used_mb = _user_storage_used_mb(current_user.id)
+            if used_mb + upload_mb > quota_mb + 1e-6:
+                flash(
+                    f"Storage limit reached ({quota_mb:.0f} MB per user). "
+                    f"Current usage is ~{used_mb:.0f} MB. Free up space or contact support.",
+                    "danger",
+                )
                 return None
-        except Exception:
-            flash("Corrupt or invalid image file.", "danger")
-            return None
-        finally:
-            stream.seek(0)
-    elif check_type == "pdf" or ext in current_app.config.get("ALLOWED_PDF_EXT", {"pdf"}):
-        if not header.startswith(b"%PDF-"):
-            flash("Invalid PDF file format.", "danger")
-            return None
 
-    return _save_upload(file_storage, tool, job_id=job_id)
+        stream = file_storage.stream
+        header = stream.read(512)
+        stream.seek(0)
+
+        if check_type == "image" or ext in current_app.config.get("ALLOWED_IMAGE_EXT", {"png", "jpg", "jpeg", "webp", "bmp"}):
+            try:
+                img = Image.open(stream)
+                img.verify()
+                width, height = img.size
+                if width > 10000 or height > 10000:
+                    flash("Image dimensions exceed maximum allowed (10000x10000px).", "danger")
+                    return None
+            except Exception:
+                flash("Corrupt or invalid image file.", "danger")
+                return None
+            finally:
+                stream.seek(0)
+        elif check_type == "pdf" or ext in current_app.config.get("ALLOWED_PDF_EXT", {"pdf"}):
+            if not header.startswith(b"%PDF-"):
+                flash("Invalid PDF file format.", "danger")
+                return None
+
+        return _save_upload(file_storage, tool, job_id=job_id)
 
 
 def _validate_file_upload_required(file_storage, tool, allowed_exts, max_size_mb=None, check_type=None, job_id=None, required=True):

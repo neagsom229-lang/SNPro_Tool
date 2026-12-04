@@ -252,3 +252,135 @@ def test_session_cookie_config_defaults(app):
     assert flask_app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
     assert flask_app.config["FORCE_HTTPS"] is False
     assert flask_app.config["PERMANENT_SESSION_LIFETIME"] is not None
+
+
+def test_running_job_cancel_finalizes(app, client):
+    flask_app = app["app"]
+    u1_id = app["user1_id"]
+    login_as(client, u1_id)
+
+    with flask_app.app_context():
+        job = Job(user_id=u1_id, tool="qr_code", status="running")
+        db.session.add(job)
+        db.session.commit()
+        job_id = job.id
+
+    res = client.post(f"/tools/job/{job_id}/cancel", follow_redirects=True)
+    assert res.status_code == 200
+    with flask_app.app_context():
+        db.session.expire_all()
+        job = db.session.get(Job, job_id)
+        assert job.status == "failure"
+        assert "cancelled" in job.message.lower()
+
+
+def test_cancel_repeated_requests_idempotent(app, client):
+    flask_app = app["app"]
+    u1_id = app["user1_id"]
+    login_as(client, u1_id)
+
+    with flask_app.app_context():
+        job = Job(user_id=u1_id, tool="qr_code", status="pending")
+        db.session.add(job)
+        db.session.commit()
+        job_id = job.id
+
+    res = client.post(f"/tools/job/{job_id}/cancel", follow_redirects=True)
+    assert res.status_code == 200
+    with flask_app.app_context():
+        db.session.expire_all()
+        job = db.session.get(Job, job_id)
+        assert job.status == "failure"
+
+    # Second cancel on a terminal job must not change the terminal state.
+    res = client.post(f"/tools/job/{job_id}/cancel", follow_redirects=True)
+    assert res.status_code == 200
+    with flask_app.app_context():
+        db.session.expire_all()
+        job = db.session.get(Job, job_id)
+        assert job.status == "failure"
+
+
+def test_task_stopped_state_mapping(app):
+    from unittest.mock import patch
+    from app.tools.routes import _task_is_stopped
+
+    flask_app = app["app"]
+    with flask_app.app_context():
+        with patch("app.tools.routes._celery_task_state", return_value="REVOKED"):
+            assert _task_is_stopped("task-1") is True
+        with patch("app.tools.routes._celery_task_state", return_value="STARTED"):
+            assert _task_is_stopped("task-1") is False
+        with patch("app.tools.routes._celery_task_state", return_value="SUCCESS"):
+            assert _task_is_stopped("task-1") is True
+        with patch("app.tools.routes._celery_task_state", return_value="FAILURE"):
+            assert _task_is_stopped("task-1") is True
+        with patch("app.tools.routes._celery_task_state", return_value=None):
+            assert _task_is_stopped(None) is True
+
+
+def test_cleanup_job_files_idempotent(app, client):
+    from app.tools.routes import _cleanup_job_files
+
+    flask_app = app["app"]
+    u1_id = app["user1_id"]
+    login_as(client, u1_id)
+
+    with flask_app.app_context():
+        storage_root = flask_app.config["STORAGE_ROOT"]
+        out_dir = os.path.join(storage_root, "users", str(u1_id), "outputs", "qr_code", "999")
+        os.makedirs(out_dir, exist_ok=True)
+        res_file = os.path.join(out_dir, "qrcode.png")
+        with open(res_file, "w") as f:
+            f.write("x")
+        job = Job(user_id=u1_id, tool="qr_code", status="success", result_path=os.path.relpath(res_file, storage_root))
+
+        _cleanup_job_files(job)
+        _cleanup_job_files(job)  # must be idempotent
+        assert not os.path.exists(res_file)
+
+
+def test_cooperative_cancel_checkpoint(app):
+    from app.tools.tasks import TaskCancelledError, _check_cancelled
+
+    flask_app = app["app"]
+    with flask_app.app_context():
+        job = Job(user_id=app["user1_id"], tool="qr_code", status="cancelling")
+        db.session.add(job)
+        db.session.commit()
+        job_id = job.id
+
+        with pytest.raises(TaskCancelledError):
+            _check_cancelled(job_id)
+
+        job.status = "running"
+        db.session.commit()
+        _check_cancelled(job_id)  # running job -> checkpoint passes
+
+
+def test_handle_task_failure_cancelled(app):
+    from app.tools.tasks import TaskCancelledError, handle_task_failure
+
+    flask_app = app["app"]
+    with flask_app.app_context():
+        job = Job(user_id=app["user1_id"], tool="qr_code", status="running")
+        db.session.add(job)
+        db.session.commit()
+        job_id = job.id
+
+        handle_task_failure(job_id, "Test Cancel", TaskCancelledError("Job cancelled"), out_dir=None)
+        db.session.expire_all()
+        job = db.session.get(Job, job_id)
+        assert job.status == "failure"
+        assert "cancelled" in job.message.lower()
+
+
+def test_user_storage_lock_context(app):
+    from app.tools.routes import _user_storage_lock
+
+    flask_app = app["app"]
+    with flask_app.app_context():
+        with _user_storage_lock(app["user1_id"], timeout=5.0):
+            lock_file = os.path.join(flask_app.config["STORAGE_ROOT"], "locks", str(app["user1_id"]), "storage.lock")
+            assert os.path.exists(lock_file)
+        assert not os.path.exists(lock_file)
