@@ -36,6 +36,21 @@ if os.environ.get("SNPRO_TEST_TASKS") == "1":
             "-vf", "format=yuv420p", "-c:v", "libx264", "-preset", "ultrafast", out_file,
         ]
         try:
+            import threading
+            import app.tools.tasks as _tasks
+            def _record_pid():
+                for _ in range(120):
+                    procs = list(_tasks._JOB_PROCS.get(int(job_id), set()))
+                    if procs:
+                        try:
+                            pid = next(iter(procs)).pid
+                            with open(os.path.join(out_dir, "ffmpeg.pid"), "w", encoding="utf-8") as f:
+                                f.write(str(pid))
+                            return
+                        except Exception:
+                            pass
+                    time.sleep(0.1)
+            threading.Thread(target=_record_pid, daemon=True).start()
             run_job_command(cmd, job_id=job_id, check=True, capture_output=True, text=True, cancel_poll_interval=0.2)
             job = db.session.get(Job, job_id)
             if job:

@@ -149,7 +149,7 @@ def test_job_cancel(app, client):
     with flask_app.app_context():
         db.session.expire_all()
         job = db.session.get(Job, job_id)
-        assert job.status == "failure"
+        assert job.status == "cancelled"
         assert "cancelled" in job.message.lower()
 
 def test_job_cancel_on_finished_job_is_noop(app, client):
@@ -270,7 +270,7 @@ def test_running_job_cancel_finalizes(app, client):
     with flask_app.app_context():
         db.session.expire_all()
         job = db.session.get(Job, job_id)
-        assert job.status == "failure"
+        assert job.status == "cancelled"
         assert "cancelled" in job.message.lower()
 
 
@@ -290,7 +290,7 @@ def test_cancel_repeated_requests_idempotent(app, client):
     with flask_app.app_context():
         db.session.expire_all()
         job = db.session.get(Job, job_id)
-        assert job.status == "failure"
+        assert job.status == "cancelled"
 
     # Second cancel on a terminal job must not change the terminal state.
     res = client.post(f"/tools/job/{job_id}/cancel", follow_redirects=True)
@@ -298,7 +298,7 @@ def test_cancel_repeated_requests_idempotent(app, client):
     with flask_app.app_context():
         db.session.expire_all()
         job = db.session.get(Job, job_id)
-        assert job.status == "failure"
+        assert job.status == "cancelled"
 
 
 def test_task_stopped_state_mapping(app):
@@ -386,7 +386,7 @@ def test_handle_task_failure_cancelled(app):
         handle_task_failure(job_id, "Test Cancel", TaskCancelledError("Job cancelled"), out_dir=None)
         db.session.expire_all()
         job = db.session.get(Job, job_id)
-        assert job.status == "failure"
+        assert job.status == "cancelled"
         assert "cancelled" in job.message.lower()
 
 

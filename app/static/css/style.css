@@ -557,6 +557,7 @@ a:hover { color: var(--accent-strong); }
 }
 .status-pill.success { color: var(--teal); border-color: var(--teal); }
 .status-pill.failure { color: var(--danger); border-color: var(--danger); }
+.status-pill.cancelled { color: var(--muted, #6c757d); border-color: var(--muted, #6c757d); }
 
 @keyframes status-pulse {
   0%, 100% { opacity: 1; }

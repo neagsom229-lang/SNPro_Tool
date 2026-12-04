@@ -35,7 +35,7 @@ def dashboard():
     )
     jobs_by_status = {
         status: status_counts.get(status, 0)
-        for status in ("pending", "running", "success", "failure")
+        for status in ("pending", "running", "success", "failure", "cancelled")
     }
 
     jobs_by_tool = (
@@ -68,7 +68,7 @@ def jobs():
     q = Job.query
     if user_id:
         q = q.filter_by(user_id=user_id)
-    if status in {"pending", "running", "success", "failure"}:
+    if status in {"pending", "running", "success", "failure", "cancelled"}:
         q = q.filter_by(status=status)
 
     pagination = q.order_by(Job.created_at.desc()).paginate(

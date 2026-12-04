@@ -265,7 +265,7 @@ def handle_task_failure(job_id, prefix, exc, out_dir=None):
         terminate_job_processes(job_id)
         if out_dir and os.path.exists(out_dir):
             shutil.rmtree(out_dir, ignore_errors=True)
-        _set(job_id, status="failure", message="Job cancelled by user.", error_message=str(exc))
+        _set(job_id, status="cancelled", message="Job cancelled by user.", error_message="")
         return
     if out_dir and os.path.exists(out_dir):
         shutil.rmtree(out_dir, ignore_errors=True)
@@ -2042,9 +2042,9 @@ def watchdog_stuck_jobs():
                 task_state = None
         task_stopped = (not job.task_id) or task_state in (None, "REVOKED", "FAILURE", "SUCCESS")
         if task_stopped:
-            job.status = "failure"
+            job.status = "cancelled"
             job.message = "Job cancelled by user."
-            job.error_message = "Job cancelled by user."
+            job.error_message = ""
             _cleanup_job_files_job(job)
             count += 1
         else:

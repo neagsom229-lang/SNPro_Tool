@@ -20,8 +20,8 @@
   var stepper = document.getElementById("jobStepper");
   var retryBtn = document.getElementById("jobRetryBtn");
 
-  var TERMINAL = { success: true, failure: true };
-  var LABEL = { pending: "Queued", running: "Processing", success: "Completed", failure: "Failed" };
+  var TERMINAL = { success: true, failure: true, cancelled: true };
+  var LABEL = { pending: "Queued", running: "Processing", success: "Completed", failure: "Failed", cancelled: "Cancelled" };
 
   var terminal = false;
   var polling = false;
@@ -55,14 +55,14 @@
     var active = !TERMINAL[status];
     if (downloadWrap) downloadWrap.classList.toggle("d-none", !(status === "success" && data.has_result));
     if (cancelWrap) cancelWrap.classList.toggle("d-none", !active);
-    if (retryBtn) retryBtn.classList.toggle("d-none", status !== "failure");
+    if (retryBtn) retryBtn.classList.toggle("d-none", !(status === "failure" || status === "cancelled"));
 
     if (stepper) {
       var steps = stepper.querySelectorAll(".step-item");
       steps.forEach(function (step) {
         var name = step.dataset.stage;
         step.classList.remove("active", "done", "failed");
-        if (status === "failure") {
+        if (status === "failure" || status === "cancelled") {
           if (name === "done") step.classList.add("failed");
           else if (name === "queued") step.classList.add("done");
           else step.classList.add("done");
@@ -147,7 +147,7 @@
 
   // Don't open a live connection if already terminal on load.
   var initial = pill ? (pill.textContent || "").trim().toLowerCase() : "";
-  var initialStatus = initial === "queued" ? "pending" : initial === "processing" ? "running" : initial === "completed" ? "success" : initial === "failed" ? "failure" : initial;
+  var initialStatus = initial === "queued" ? "pending" : initial === "processing" ? "running" : initial === "completed" ? "success" : initial === "failed" ? "failure" : initial === "cancelled" ? "cancelled" : initial;
   if (TERMINAL[initialStatus]) { terminal = true; return; }
 
   startStream();

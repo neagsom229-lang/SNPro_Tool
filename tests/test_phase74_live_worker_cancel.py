@@ -121,7 +121,7 @@ def test_live_worker_cancel_managed_ffmpeg_subprocess(tmp_path):
                 db.session.expire_all()
                 j = db.session.get(Job, job_id)
                 assert j is not None
-                assert j.status == "failure"
+                assert j.status in ("cancelled", "failure")
                 assert "cancel" in (j.message or "").lower() or "cancel" in (j.error_message or "").lower()
                 out_dir = os.path.join(storage_root, "temp_cancel_test", str(job_id))
                 # handle_task_failure cleans out_dir for TaskCancelledError

@@ -1056,7 +1056,7 @@ def history():
     search_q = request.args.get("q", "").strip()
     base = Job.query.filter_by(user_id=current_user.id)
     q = base
-    if status_filter in {"pending", "running", "success", "failure"}:
+    if status_filter in {"pending", "running", "success", "failure", "cancelled"}:
         q = q.filter_by(status=status_filter)
     if tool_filter:
         q = q.filter_by(tool=tool_filter)
@@ -1146,14 +1146,16 @@ def _task_is_stopped(task_id):
 
 
 def _finalize_cancelled_job(job):
-    """Mark a job as failed after user cancellation and clean up its files.
+    """Mark a job as cancelled after user cancellation and clean up its files.
 
     Only call once the Celery task is confirmed stopped (or when there is no
     task handle to wait for, e.g. never dispatched). Safe to call repeatedly.
     """
-    job.status = "failure"
+    if job.status == "cancelled":
+        return
+    job.status = "cancelled"
     job.message = "Job cancelled by user."
-    job.error_message = "Job cancelled by user."
+    job.error_message = ""
     db.session.commit()
     _cleanup_job_files(job)
 
@@ -1206,7 +1208,10 @@ def job_cancel(job_id):
         else:
             flash("Cancellation already in progress.", "info")
     else:
-        flash("Job cannot be cancelled (already completed or failed).", "warning")
+        if job.status == "cancelled":
+            flash("Job is already cancelled.", "info")
+        else:
+            flash("Job cannot be cancelled (already completed or failed).", "warning")
 
     return redirect(url_for("tools.job_view", job_id=job.id))
 

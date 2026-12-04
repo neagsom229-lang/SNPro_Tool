@@ -22,6 +22,7 @@
     <div class="stat-card card-snpro"><div class="stat-ico" aria-hidden="true"><i class="bi bi-collection"></i></div><span class="stat-number">{{ total_jobs }}</span><span class="stat-label">Total Jobs</span></div>
     <div class="stat-card card-snpro"><div class="stat-ico ok" aria-hidden="true"><i class="bi bi-check2-circle"></i></div><span class="stat-number">{{ jobs_by_status.success }}</span><span class="stat-label">Completed</span></div>
     <div class="stat-card card-snpro"><div class="stat-ico bad" aria-hidden="true"><i class="bi bi-exclamation-octagon"></i></div><span class="stat-number">{{ jobs_by_status.failure }}</span><span class="stat-label">Failed</span></div>
+    <div class="stat-card card-snpro"><div class="stat-ico" aria-hidden="true"><i class="bi bi-slash-circle"></i></div><span class="stat-number">{{ jobs_by_status.get('cancelled', 0) }}</span><span class="stat-label">Cancelled</span></div>
   </div>
 
   <div class="row g-3">
@@ -33,6 +34,7 @@
           <div><dt>Running</dt><dd>{{ jobs_by_status.running }}</dd></div>
           <div><dt>Completed</dt><dd>{{ jobs_by_status.success }}</dd></div>
           <div><dt>Failed</dt><dd>{{ jobs_by_status.failure }}</dd></div>
+          <div><dt>Cancelled</dt><dd>{{ jobs_by_status.get('cancelled', 0) }}</dd></div>
         </dl>
       </div>
     </div>

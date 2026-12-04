@@ -27,6 +27,7 @@
       <a href="{{ url_for('tools.history', tool=tool_filter or none, q=search_q or none) }}" class="btn btn-outline-snpro {{ 'active' if not status_filter }}" aria-current="{{ 'page' if not status_filter }}">All</a>
       <a href="{{ url_for('tools.history', status='success', tool=tool_filter or none, q=search_q or none) }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'success' }}" aria-current="{{ 'page' if status_filter == 'success' }}">Success</a>
       <a href="{{ url_for('tools.history', status='failure', tool=tool_filter or none, q=search_q or none) }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'failure' }}" aria-current="{{ 'page' if status_filter == 'failure' }}">Failed</a>
+      <a href="{{ url_for('tools.history', status='cancelled', tool=tool_filter or none, q=search_q or none) }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'cancelled' }}" aria-current="{{ 'page' if status_filter == 'cancelled' }}">Cancelled</a>
       <a href="{{ url_for('tools.history', status='pending', tool=tool_filter or none, q=search_q or none) }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'pending' }}" aria-current="{{ 'page' if status_filter == 'pending' }}">Pending</a>
       <a href="{{ url_for('tools.history', status='running', tool=tool_filter or none, q=search_q or none) }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'running' }}" aria-current="{{ 'page' if status_filter == 'running' }}">Running</a>
     </div>

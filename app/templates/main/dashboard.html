@@ -138,6 +138,7 @@
           </a>
           <span class="status-pill {{ job.status }}">
             {% if job.status == 'success' %}<i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Done
+            {% elif job.status == 'cancelled' %}<i class="bi bi-slash-circle me-1" aria-hidden="true"></i>Cancelled
             {% elif job.status == 'failure' %}<i class="bi bi-exclamation-octagon-fill me-1" aria-hidden="true"></i>Failed
             {% elif job.status == 'running' %}<i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Running
             {% else %}<i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Pending{% endif %}

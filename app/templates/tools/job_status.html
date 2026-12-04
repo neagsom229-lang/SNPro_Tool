@@ -8,7 +8,9 @@
 {% set is_running = job.status == 'running' %}
 {% set is_success = job.status == 'success' %}
 {% set is_failure = job.status == 'failure' %}
-{% set active = is_pending or is_running %}
+{% set is_cancelled = job.status == 'cancelled' %}
+{% set is_terminal_problem = is_failure or is_cancelled %}
+{% set active = is_pending or is_running or job.status == 'cancelling' %}
 
 {% block content %}
 <div class="job-workspace">
@@ -38,8 +40,8 @@
       <li class="step-item {{ 'active' if is_running or job.stage in ('processing','transcribing','translating','synthesizing') }} {{ 'done' if is_success }}" data-stage="processing">
         <span class="step-dot" aria-hidden="true"></span><span class="step-label">2. Processing</span>
       </li>
-      <li class="step-item {{ 'active' if is_success }} {{ 'failed' if is_failure }}" data-stage="done">
-        <span class="step-dot" aria-hidden="true"></span><span class="step-label">{{ '3. Failed' if is_failure else '3. Complete' }}</span>
+      <li class="step-item {{ 'active' if is_success }} {{ 'failed' if is_terminal_problem }}" data-stage="done">
+        <span class="step-dot" aria-hidden="true"></span><span class="step-label">{{ '3. Cancelled' if is_cancelled else ('3. Failed' if is_failure else '3. Complete') }}</span>
       </li>
     </ol>
 
@@ -84,6 +86,11 @@
       <i class="bi bi-check2-circle" aria-hidden="true"></i>
       <div><strong>Completed</strong><p class="small mb-0">Your result is ready.</p></div>
     </div>
+    {% elif is_cancelled %}
+    <div class="job-state failed" role="status">
+      <i class="bi bi-slash-circle" aria-hidden="true"></i>
+      <div><strong>Cancelled</strong><p class="small mb-0">This job was cancelled. No further processing will run.</p></div>
+    </div>
     {% elif is_failure %}
     <div class="job-state failed" role="alert">
       <i class="bi bi-exclamation-octagon" aria-hidden="true"></i>
@@ -104,7 +111,7 @@
         {% endif %}
       </div>
 
-      <div id="jobRetryBtn" class="{{ '' if is_failure else 'd-none' }}">
+      <div id="jobRetryBtn" class="{{ '' if is_terminal_problem else 'd-none' }}">
         <a href="{{ start_again_url or url_for('main.dashboard') }}" class="btn btn-outline-snpro">
           <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Start again
         </a>
@@ -126,6 +133,11 @@
       <i class="bi bi-info-circle" aria-hidden="true"></i>
       No percentage is shown if the worker doesn't report one. Stuck on "pending"? Ensure the Celery worker and Redis are running.
     </p>
+    {% elif is_cancelled %}
+    <div class="alert alert-secondary job-error mt-3 mb-0 small" role="status">
+      <strong>Cancelled:</strong> {{ job.message or 'Job cancelled by user.' }}
+      <span class="d-block mt-1">Use <em>Start again</em> to run this tool with new input.</span>
+    </div>
     {% elif is_failure %}
     <div class="alert alert-danger job-error mt-3 mb-0 small" role="alert">
       <strong>Error:</strong> {{ job.message or job.error_message or 'An unknown error occurred.' }}
