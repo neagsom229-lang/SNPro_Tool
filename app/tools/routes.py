@@ -30,18 +30,73 @@ tools_bp = Blueprint("tools", __name__, url_prefix="/tools")
 # Resource management helpers
 # ---------------------------------------------------------------------------
 
-def _check_disk_space(required_mb: int = 100) -> bool:
-    """Return False if there isn't enough free disk space for an upload.
+def _user_storage_used_mb(user_id) -> float:
+    """Sum file sizes under users/<uid>/{uploads,outputs} for a user.
 
-    Prevents resource exhaustion from large or multiple media uploads.
-    Uses a conservative 100 MB default threshold.
+    Computes real on-disk usage so quota accounting reflects actual files
+    (uploads + outputs) and handles missing files gracefully.
+    """
+    root = current_app.config["STORAGE_ROOT"]
+    base = os.path.join(root, "users", str(user_id))
+    total_bytes = 0
+    for sub in ("uploads", "outputs"):
+        sub_dir = os.path.join(base, sub)
+        if not os.path.isdir(sub_dir):
+            continue
+        for dirpath, _dirnames, filenames in os.walk(sub_dir):
+            for fn in filenames:
+                try:
+                    fp = os.path.join(dirpath, fn)
+                    if os.path.isfile(fp):
+                        total_bytes += os.path.getsize(fp)
+                except OSError:
+                    # File vanished mid-scan; do not fail the check.
+                    pass
+    return total_bytes / (1024 * 1024)
+
+
+def _check_disk_space(upload_size_mb: int = 0, tool: str = "") -> bool:
+    """Return False if there isn't enough free disk space for an upload + processing.
+
+    Calculates required space as:
+      upload_size_mb + processing_buffer_mb + minimum_reserve_mb
+
+    The processing buffer accounts for temporary working files, transcoded
+    intermediates, and the final output.  For video tools it can be 2x the
+    upload size; for image tools it's smaller.  We never invent output-size
+    estimates where they cannot be predicted — we use a conservative buffer
+    and a hard minimum reserve instead.
+
+    Does NOT replace the global Flask MAX_CONTENT_LENGTH request cap; it is
+    an additional pre-flight check so we fail fast with a friendly message
+    rather than filling the disk mid-processing.
     """
     try:
         storage_root = current_app.config["STORAGE_ROOT"]
         _total, _used, free = shutil.disk_usage(storage_root)
         free_mb = free / (1024 * 1024)
+
+        # Minimum reserve we always want to keep free (OS, logs, temp overhead).
+        MINIMUM_RESERVE_MB = 1024  # 1 GB
+
+        # Processing buffer: how much extra space the tool may need beyond the
+        # upload itself.  Video tools can produce intermediates; image tools
+        # need less.  We use conservative, tool-aware values.
+        if tool in ("video_enhancer", "video_speech_translator", "auto_edit_video", "video_to_frames", "audio_remover"):
+            processing_buffer_mb = max(upload_size_mb * 2, 500)  # up to 2x upload, min 500MB
+        elif tool in ("images_to_video", "combine_pdf", "background_replacer"):
+            processing_buffer_mb = max(upload_size_mb * 1.5, 200)  # up to 1.5x upload, min 200MB
+        else:
+            processing_buffer_mb = max(upload_size_mb * 0.5, 100)  # up to 0.5x upload, min 100MB
+
+        required_mb = upload_size_mb + processing_buffer_mb + MINIMUM_RESERVE_MB
+
         if free_mb < required_mb:
-            flash(f"Not enough disk space ({free_mb:.0f} MB free). Please try again later.", "danger")
+            flash(
+                f"Not enough disk space ({free_mb:.0f} MB free, need ~{required_mb:.0f} MB "
+                f"including processing buffer). Please free up space or try a smaller file.",
+                "danger",
+            )
             return False
     except Exception:
         # If we can't check, allow the upload but log a warning
@@ -105,12 +160,16 @@ TOOL_UPLOAD_LIMITS_MB = {
 }
 
 
-def _validate_file_upload(file_storage, tool, allowed_exts, max_size_mb=None, check_type=None, required=True):
+def _validate_file_upload(file_storage, tool, allowed_exts, max_size_mb=None, check_type=None, required=True, job_id=None):
     """Single upload-validation entry point used by EVERY tool route.
 
     Returns saved_path on success, or None on failure (error already flashed).
     Enforces: presence, path safety, extension, double-extension, emptiness,
     per-tool + global size, and content sanity (image verify / PDF magic bytes).
+
+    When ``job_id`` is provided, the file is saved into the job-scoped uploads
+    directory (users/<uid>/uploads/<tool>/<job_id>/) so that task reads and
+    cleanup logic agree on a single location.
     """
     if required and (not file_storage or not file_storage.filename):
         flash("No file selected.", "danger")
@@ -152,9 +211,22 @@ def _validate_file_upload(file_storage, tool, allowed_exts, max_size_mb=None, ch
         flash(f"File is too large ({size / (1024*1024):.1f}MB). Max allowed is {limit}MB.", "danger")
         return None
 
-    # Prevent resource exhaustion: ensure enough free disk space for this upload.
-    if not _check_disk_space(size // (1024 * 1024) + 100):
+    # Prevent resource exhaustion: ensure enough free disk space for upload + processing.
+    upload_mb = size // (1024 * 1024)
+    if not _check_disk_space(upload_mb, tool):
         return None
+
+    # Per-user storage quota enforcement (server-side, real file sizes).
+    quota_mb = current_app.config.get("PER_USER_STORAGE_QUOTA_MB")
+    if quota_mb is not None:
+        used_mb = _user_storage_used_mb(current_user.id)
+        if used_mb + upload_mb > quota_mb + 1e-6:
+            flash(
+                f"Storage limit reached ({quota_mb:.0f} MB per user). "
+                f"Current usage is ~{used_mb:.0f} MB. Free up space or contact support.",
+                "danger",
+            )
+            return None
 
     stream = file_storage.stream
     header = stream.read(512)
@@ -178,17 +250,23 @@ def _validate_file_upload(file_storage, tool, allowed_exts, max_size_mb=None, ch
             flash("Invalid PDF file format.", "danger")
             return None
 
-    return _save_upload(file_storage, tool)
+    return _save_upload(file_storage, tool, job_id=job_id)
 
 
-def _validate_file_upload_required(file_storage, tool, allowed_exts, max_size_mb=None, check_type=None):
+def _validate_file_upload_required(file_storage, tool, allowed_exts, max_size_mb=None, check_type=None, job_id=None, required=True):
     """Wrapper that treats a missing file as an error (not optional)."""
-    return _validate_file_upload(file_storage, tool, allowed_exts, max_size_mb=max_size_mb, check_type=check_type, required=True)
+    return _validate_file_upload(
+        file_storage, tool, allowed_exts,
+        max_size_mb=max_size_mb, check_type=check_type, job_id=job_id, required=required,
+    )
 
 
-def _save_upload(file_storage, tool, subfolder="uploads"):
+def _save_upload(file_storage, tool, subfolder="uploads", job_id=None):
     root = current_app.config["STORAGE_ROOT"]
-    dest_dir = user_dir(root, current_user.id, subfolder, tool)
+    if job_id is not None:
+        dest_dir = user_dir(root, current_user.id, subfolder, tool, str(job_id))
+    else:
+        dest_dir = user_dir(root, current_user.id, subfolder, tool)
     fname = f"{uuid.uuid4().hex}_{secure_filename(file_storage.filename)}"
     path = os.path.join(dest_dir, fname)
     file_storage.save(path)
@@ -255,6 +333,7 @@ def video_downloader():
 # ---------------------------------------------------------------------------
 @tools_bp.route("/speech-to-text", methods=["GET", "POST"])
 @login_required
+@limiter.limit("10 per minute", methods=["POST"])
 def speech_to_text():
     if request.method == "POST":
         if not _active_job_limit_ok():
@@ -267,10 +346,12 @@ def speech_to_text():
             return redirect(url_for("tools.speech_to_text"))
 
         allowed_exts = current_app.config.get("ALLOWED_AUDIO_EXT", {"mp3", "wav", "m4a", "ogg", "flac"})
-        path = _validate_file_upload_required(file, "speech_to_text", allowed_exts, max_size_mb=100)
-        if not path:
-            return redirect(url_for("tools.speech_to_text"))
         job = _new_job("speech_to_text", label=file.filename)
+        path = _validate_file_upload_required(file, "speech_to_text", allowed_exts, max_size_mb=100, job_id=str(job.id))
+        if not path:
+            db.session.delete(job)
+            db.session.commit()
+            return redirect(url_for("tools.speech_to_text"))
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "speech_to_text", str(job.id))
         result = tasks.task_speech_to_text.delay(job.id, path, language, out_dir)
         job.task_id = result.id
@@ -286,6 +367,7 @@ def speech_to_text():
 # ---------------------------------------------------------------------------
 @tools_bp.route("/video-to-frames", methods=["GET", "POST"])
 @login_required
+@limiter.limit("10 per minute", methods=["POST"])
 def video_to_frames():
     if request.method == "POST":
         if not _active_job_limit_ok():
@@ -296,10 +378,12 @@ def video_to_frames():
             flash("Please choose a video file.", "warning")
             return redirect(url_for("tools.video_to_frames"))
 
-        path = _validate_file_upload_required(file, "video_to_frames", current_app.config["ALLOWED_VIDEO_EXT"], max_size_mb=500)
-        if not path:
-            return redirect(url_for("tools.video_to_frames"))
         job = _new_job("video_to_frames", label=file.filename)
+        path = _validate_file_upload_required(file, "video_to_frames", current_app.config["ALLOWED_VIDEO_EXT"], max_size_mb=500, job_id=str(job.id))
+        if not path:
+            db.session.delete(job)
+            db.session.commit()
+            return redirect(url_for("tools.video_to_frames"))
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "video_to_frames", str(job.id))
         result = tasks.task_video_to_frames.delay(job.id, path, frame_rate, out_dir)
         job.task_id = result.id
@@ -314,6 +398,7 @@ def video_to_frames():
 # ---------------------------------------------------------------------------
 @tools_bp.route("/pdf-to-word", methods=["GET", "POST"])
 @login_required
+@limiter.limit("10 per minute", methods=["POST"])
 def pdf_to_word():
     if request.method == "POST":
         if not _active_job_limit_ok():
@@ -324,11 +409,13 @@ def pdf_to_word():
             return redirect(url_for("tools.pdf_to_word"))
 
         allowed_exts = current_app.config.get("ALLOWED_PDF_EXT", {"pdf"})
-        path = _validate_file_upload_required(file, "pdf_to_word", allowed_exts, max_size_mb=500, check_type="pdf")
+        job = _new_job("pdf_to_word", label=file.filename)
+        path = _validate_file_upload_required(file, "pdf_to_word", allowed_exts, max_size_mb=500, check_type="pdf", job_id=str(job.id))
         if not path:
+            db.session.delete(job)
+            db.session.commit()
             return redirect(url_for("tools.pdf_to_word"))
 
-        job = _new_job("pdf_to_word", label=file.filename)
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "pdf_to_word", str(job.id))
         result = tasks.task_pdf_to_word.delay(job.id, path, out_dir)
         job.task_id = result.id
@@ -367,12 +454,16 @@ def images_to_video():
         )
         saved_image_names = []
         for f in files:
-            path = _validate_file_upload(f, "images_to_video", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=200, required=False)
+            path = _validate_file_upload(f, "images_to_video", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=200, required=False, job_id=str(job.id))
             if path is None:
                 # _validate_file_upload flashes its own error; bail out
+                db.session.delete(job)
+                db.session.commit()
                 return redirect(url_for("tools.images_to_video"))
             saved_image_names.append(os.path.basename(path))
         if not saved_image_names:
+            db.session.delete(job)
+            db.session.commit()
             flash("No valid images uploaded.", "danger")
             return redirect(url_for("tools.images_to_video"))
 
@@ -381,7 +472,7 @@ def images_to_video():
             audio_path_result = _validate_file_upload(
                 audio_file, "images_to_video",
                 current_app.config.get("ALLOWED_AUDIO_EXT", {"mp3", "wav", "m4a", "ogg", "flac"}),
-                max_size_mb=100, required=False,
+                max_size_mb=100, required=False, job_id=str(job.id),
             )
             if audio_path_result is None:
                 return redirect(url_for("tools.images_to_video"))
@@ -410,6 +501,7 @@ def images_to_video():
 # ---------------------------------------------------------------------------
 @tools_bp.route("/qr-code", methods=["GET", "POST"])
 @login_required
+@limiter.limit("30 per minute", methods=["POST"])
 def qr_code():
     if request.method == "POST":
         if not _active_job_limit_ok():
@@ -449,6 +541,7 @@ def qr_code():
 # ---------------------------------------------------------------------------
 @tools_bp.route("/text-to-speech", methods=["GET", "POST"])
 @login_required
+@limiter.limit("30 per minute", methods=["POST"])
 def text_to_speech():
     if request.method == "POST":
         if not _active_job_limit_ok():
@@ -488,6 +581,7 @@ def text_to_speech():
 # ---------------------------------------------------------------------------
 @tools_bp.route("/background-remover", methods=["GET", "POST"])
 @login_required
+@limiter.limit("10 per minute", methods=["POST"])
 def background_remover():
     if request.method == "POST":
         if not _active_job_limit_ok():
@@ -497,10 +591,12 @@ def background_remover():
             flash("Please choose an image.", "warning")
             return redirect(url_for("tools.background_remover"))
 
-        path = _validate_file_upload_required(file, "background_remover", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=25, check_type="image")
-        if not path:
-            return redirect(url_for("tools.background_remover"))
         job = _new_job("background_remover", label=file.filename)
+        path = _validate_file_upload_required(file, "background_remover", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=25, check_type="image", job_id=str(job.id))
+        if not path:
+            db.session.delete(job)
+            db.session.commit()
+            return redirect(url_for("tools.background_remover"))
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "background_remover", str(job.id))
         result = tasks.task_remove_background.delay(job.id, path, out_dir)
         job.task_id = result.id
@@ -528,13 +624,17 @@ def background_replacer():
             flash("Please choose both a subject photo and a new background photo.", "warning")
             return redirect(url_for("tools.background_replacer"))
 
-        subject_path = _validate_file_upload_required(subject_file, "background_replacer", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=25, check_type="image")
-        if not subject_path:
-            return redirect(url_for("tools.background_replacer"))
-        bg_path = _validate_file_upload_required(bg_file, "background_replacer", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=25, check_type="image")
-        if not bg_path:
-            return redirect(url_for("tools.background_replacer"))
         job = _new_job("background_replacer", label=subject_file.filename)
+        subject_path = _validate_file_upload_required(subject_file, "background_replacer", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=25, check_type="image", job_id=str(job.id))
+        if not subject_path:
+            db.session.delete(job)
+            db.session.commit()
+            return redirect(url_for("tools.background_replacer"))
+        bg_path = _validate_file_upload_required(bg_file, "background_replacer", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=25, check_type="image", job_id=str(job.id))
+        if not bg_path:
+            db.session.delete(job)
+            db.session.commit()
+            return redirect(url_for("tools.background_replacer"))
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "background_replacer", str(job.id))
         result = tasks.task_replace_background.delay(job.id, subject_path, bg_path, light_direction, out_dir)
         job.task_id = result.id
@@ -549,6 +649,7 @@ def background_replacer():
 # ---------------------------------------------------------------------------
 @tools_bp.route("/photo-repair", methods=["GET", "POST"])
 @login_required
+@limiter.limit("10 per minute", methods=["POST"])
 def photo_repair():
     if request.method == "POST":
         if not _active_job_limit_ok():
@@ -558,10 +659,12 @@ def photo_repair():
             flash("Please choose an image.", "warning")
             return redirect(url_for("tools.photo_repair"))
 
-        path = _validate_file_upload_required(file, "photo_repair", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=50, check_type="image")
-        if not path:
-            return redirect(url_for("tools.photo_repair"))
         job = _new_job("photo_repair", label=file.filename)
+        path = _validate_file_upload_required(file, "photo_repair", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=50, check_type="image", job_id=str(job.id))
+        if not path:
+            db.session.delete(job)
+            db.session.commit()
+            return redirect(url_for("tools.photo_repair"))
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "photo_repair", str(job.id))
         result = tasks.task_repair_photo.delay(job.id, path, out_dir)
         job.task_id = result.id
@@ -588,8 +691,11 @@ def audio_remover():
             flash("Please choose a video file.", "warning")
             return redirect(url_for("tools.audio_remover"))
 
-        video_path = _validate_file_upload_required(video_file, "audio_remover", current_app.config["ALLOWED_VIDEO_EXT"], max_size_mb=500)
+        job = _new_job("audio_remover", label=video_file.filename)
+        video_path = _validate_file_upload_required(video_file, "audio_remover", current_app.config["ALLOWED_VIDEO_EXT"], max_size_mb=500, job_id=str(job.id))
         if not video_path:
+            db.session.delete(job)
+            db.session.commit()
             return redirect(url_for("tools.audio_remover"))
 
         audio_path = None
@@ -597,12 +703,13 @@ def audio_remover():
             audio_path = _validate_file_upload(
                 audio_file, "audio_remover",
                 current_app.config.get("ALLOWED_AUDIO_EXT", {"mp3", "wav", "m4a", "ogg", "flac"}),
-                max_size_mb=100, required=False,
+                max_size_mb=100, required=False, job_id=str(job.id),
             )
             if audio_path is None:
+                db.session.delete(job)
+                db.session.commit()
                 return redirect(url_for("tools.audio_remover"))
 
-        job = _new_job("audio_remover", label=video_file.filename)
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "audio_remover", str(job.id))
         result = tasks.task_remove_audio.delay(job.id, video_path, audio_path, out_dir)
         job.task_id = result.id
@@ -634,10 +741,12 @@ def video_enhancer():
         if target not in ("original", "720p", "1080p"):
             target = "original"
 
-        path = _validate_file_upload_required(file, "video_enhancer", current_app.config["ALLOWED_VIDEO_EXT"], max_size_mb=500)
-        if not path:
-            return redirect(url_for("tools.video_enhancer"))
         job = _new_job("video_enhancer", label=file.filename)
+        path = _validate_file_upload_required(file, "video_enhancer", current_app.config["ALLOWED_VIDEO_EXT"], max_size_mb=500, job_id=str(job.id))
+        if not path:
+            db.session.delete(job)
+            db.session.commit()
+            return redirect(url_for("tools.video_enhancer"))
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "video_enhancer", str(job.id))
 
         # ---------------------- FIXED ----------------------
@@ -663,6 +772,7 @@ def video_enhancer():
 # ---------------------------------------------------------------------------
 @tools_bp.route("/speech-translator", methods=["GET", "POST"])
 @login_required
+@limiter.limit("6 per minute", methods=["POST"])
 def speech_translator():
     if request.method == "GET":
         return render_template(
@@ -686,15 +796,16 @@ def speech_translator():
         flash("Please select a valid target language.", "danger")
         return redirect(url_for("tools.speech_translator"))
 
+    job = _new_job("speech-translator", label=audio_file.filename)
     path = _validate_file_upload_required(
         audio_file, "speech_translator",
         current_app.config.get("ALLOWED_AUDIO_EXT", {"mp3", "wav", "m4a", "ogg", "flac"}),
-        max_size_mb=50,
+        max_size_mb=50, job_id=str(job.id),
     )
     if not path:
+        db.session.delete(job)
+        db.session.commit()
         return redirect(url_for("tools.speech_translator"))
-
-    job = _new_job("speech-translator", label=audio_file.filename)
     job.input_meta = {
         "original_filename": audio_file.filename,
         "target_lang": target_lang,
@@ -759,6 +870,16 @@ def job_view(job_id):
     job = db.get_or_404(Job, job_id)
     if job.user_id != current_user.id:
         abort(403)
+
+    # If the job is in "cancelling" state, check whether the Celery worker has
+    # actually stopped.  Revoking a task only sends a signal; we must not delete
+    # files until the worker is confirmed stopped to avoid racing with file I/O.
+    if job.status == "cancelling" and _task_is_stopped(job.task_id):
+        _cleanup_job_files(job)
+        job.status = "failure"
+        job.message = "Job cancelled by user."
+        db.session.commit()
+
     return render_template(
         "tools/job_status.html",
         job=job,
@@ -925,6 +1046,15 @@ def job_delete(job_id):
     if job.user_id != current_user.id:
         abort(403)
 
+    if job.status in ("pending", "running", "cancelling") and job.task_id:
+        # Best-effort revoke before cleanup so we never delete files while a
+        # worker may still be accessing them.
+        try:
+            from extensions import celery
+            celery.control.revoke(job.task_id, terminate=True)
+        except Exception:
+            pass
+
     _cleanup_job_files(job)
 
     db.session.delete(job)
@@ -936,6 +1066,66 @@ def job_delete(job_id):
     return redirect(safe_url)
 
 
+def _celery_task_state(task_id):
+    """Return the Celery task state string for a given task id, or None if unknown.
+
+    Used to confirm a revoked/terminated task has actually stopped before we
+    delete its files. Safe to call when Celery is not configured.
+    """
+    if not task_id:
+        return None
+    try:
+        from extensions import celery
+        result = celery.AsyncResult(task_id)
+        return result.state
+    except Exception:
+        return None
+
+
+def _task_is_stopped(task_id):
+    """True if the Celery task is confirmed no longer running.
+
+    Celery states: PENDING, RECEIVED, STARTED, RETRY, FAILURE, SUCCESS, REVOKED.
+    REVOKED means the worker acknowledged the revocation (terminate=True sends
+    SIGTERM; the state becomes REVOKED once the worker processes it).
+    """
+    state = _celery_task_state(task_id)
+    return state in (None, "REVOKED", "FAILURE", "SUCCESS")
+
+
+def _finalize_cancelled_job(job):
+    """Mark a job as failed after user cancellation and clean up its files.
+
+    Only call once the Celery task is confirmed stopped (or when there is no
+    task handle to wait for, e.g. never dispatched). Safe to call repeatedly.
+    """
+    job.status = "failure"
+    job.message = "Job cancelled by user."
+    job.error_message = "Job cancelled by user."
+    db.session.commit()
+    _cleanup_job_files(job)
+
+
+def _maybe_finalize_cancel(job) -> bool:
+    """Try to finalize a cancelling job: revoke its task and clean up files.
+
+    Returns True if the job was finalized (status now 'failure'), False if the
+    task could not yet be confirmed stopped (caller should keep waiting).
+    """
+    task_stopped = _task_is_stopped(job.task_id)
+    if not task_stopped:
+        try:
+            from extensions import celery
+            celery.control.revoke(job.task_id, terminate=True)
+        except Exception:
+            return False
+        task_stopped = _task_is_stopped(job.task_id)
+    if task_stopped or not job.task_id:
+        _finalize_cancelled_job(job)
+        return True
+    return False
+
+
 @tools_bp.route("/job/<int:job_id>/cancel", methods=["POST"])
 @login_required
 def job_cancel(job_id):
@@ -944,17 +1134,18 @@ def job_cancel(job_id):
         abort(403)
 
     if job.status in ("pending", "running"):
-        job.status = "failure"
-        job.message = "Job cancelled by user."
+        job.status = "cancelling"
+        job.message = "Cancelling..."
         db.session.commit()
-        if job.task_id:
-            try:
-                from extensions import celery
-                celery.control.revoke(job.task_id, terminate=True)
-            except Exception:
-                pass
-        _cleanup_job_files(job)
-        flash("Job has been cancelled.", "info")
+        if _maybe_finalize_cancel(job):
+            flash("Job has been cancelled.", "success")
+        else:
+            flash("Job cancellation requested. Files will be cleaned up once the worker stops.", "info")
+    elif job.status == "cancelling":
+        if _maybe_finalize_cancel(job):
+            flash("Job has been cancelled.", "success")
+        else:
+            flash("Cancellation already in progress.", "info")
     else:
         flash("Job cannot be cancelled (already completed or failed).", "warning")
 
@@ -1025,8 +1216,10 @@ def combine_pdf():
         job = _new_job("combine_pdf", label=f"{len(ordered_files)} files")
         saved_paths = []
         for f in ordered_files:
-            path = _validate_file_upload(f, "combine_pdf", _COMBINE_PDF_ALLOWED_EXT, max_size_mb=200, required=False)
+            path = _validate_file_upload(f, "combine_pdf", _COMBINE_PDF_ALLOWED_EXT, max_size_mb=200, required=False, job_id=str(job.id))
             if path is None:
+                db.session.delete(job)
+                db.session.commit()
                 return redirect(url_for("tools.combine_pdf"))
             saved_paths.append(path)
 
@@ -1062,10 +1255,12 @@ def video_speech_translator():
             flash("Please select a valid target language.", "danger")
             return redirect(url_for("tools.video_speech_translator"))
 
-        path = _validate_file_upload_required(file, "video_speech_translator", current_app.config["ALLOWED_VIDEO_EXT"], max_size_mb=500)
-        if not path:
-            return redirect(url_for("tools.video_speech_translator"))
         job = _new_job("video_speech_translator", label=file.filename)
+        path = _validate_file_upload_required(file, "video_speech_translator", current_app.config["ALLOWED_VIDEO_EXT"], max_size_mb=500, job_id=str(job.id))
+        if not path:
+            db.session.delete(job)
+            db.session.commit()
+            return redirect(url_for("tools.video_speech_translator"))
         job.input_meta = {
             "original_filename": file.filename,
             "target_lang": target_lang,
@@ -1197,35 +1392,45 @@ def auto_edit_video():
                 flash("Invalid custom template JSON. Please check the file format.", "danger")
                 return redirect(url_for("tools.auto_edit_video"))
 
+        # Create job before saving uploads so files land in the job-scoped dir;
+        # the job is removed again if validation fails.
+        job = _new_job("auto_edit_video", label=f"{len(files)} clip(s), {template_name}")
+
         # Save uploads with validation
         clip_paths = []
         for f in files:
-            path = _validate_file_upload(f, "auto_edit_video", allowed_video, max_size_mb=500, required=False)
+            path = _validate_file_upload(f, "auto_edit_video", allowed_video, max_size_mb=500, required=False, job_id=str(job.id))
             if path is None:
+                db.session.delete(job)
+                db.session.commit()
                 return redirect(url_for("tools.auto_edit_video"))
             clip_paths.append(path)
         if not clip_paths:
+            db.session.delete(job)
+            db.session.commit()
             flash("Please upload at least one video clip.", "warning")
             return redirect(url_for("tools.auto_edit_video"))
 
         music_path = None
         if music_file and music_file.filename:
             music_path = _validate_file_upload(
-                music_file, "auto_edit_video", allowed_audio, max_size_mb=100, required=False,
+                music_file, "auto_edit_video", allowed_audio, max_size_mb=100, required=False, job_id=str(job.id),
             )
             if music_path is None:
+                db.session.delete(job)
+                db.session.commit()
                 return redirect(url_for("tools.auto_edit_video"))
 
         custom_template_path = None
         if template_name == "custom":
             custom_template_path = _validate_file_upload(
-                custom_template_file, "auto_edit_video", {".json"}, max_size_mb=10, required=False,
+                custom_template_file, "auto_edit_video", {".json"}, max_size_mb=10, required=False, job_id=str(job.id),
             )
             if custom_template_path is None:
+                db.session.delete(job)
+                db.session.commit()
                 return redirect(url_for("tools.auto_edit_video"))
 
-        # Create job
-        job = _new_job("auto_edit_video", label=f"{len(clip_paths)} clip(s), {template_name}")
         job.input_meta = {
             "template": template_name,
             "trim_silence": trim_silence,

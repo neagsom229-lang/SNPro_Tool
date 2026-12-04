@@ -1,11 +1,14 @@
 import os
 import time
+import itertools
 import pytest
 from datetime import datetime, timedelta, timezone
 from app import create_app
 from extensions import db
 from models import Job
 from app.tools.tasks import cleanup_old_jobs
+
+_rl_bp_counter = itertools.count()
 
 @pytest.fixture
 def app(tmp_path):
@@ -14,7 +17,7 @@ def app(tmp_path):
         "TESTING": True,
         "WTF_CSRF_ENABLED": False,
         "STORAGE_ROOT": str(tmp_path / "storage"),
-        "MAX_USER_STORAGE_MB": 1,
+        "PER_USER_STORAGE_QUOTA_MB": 1,
     })
     os.makedirs(app.config["STORAGE_ROOT"], exist_ok=True)
     with app.app_context():
@@ -148,3 +151,104 @@ def test_job_cancel(app, client):
         job = db.session.get(Job, job_id)
         assert job.status == "failure"
         assert "cancelled" in job.message.lower()
+
+def test_job_cancel_on_finished_job_is_noop(app, client):
+    flask_app = app["app"]
+    u1_id = app["user1_id"]
+    login_as(client, u1_id)
+
+    with flask_app.app_context():
+        job = Job(user_id=u1_id, tool="qr_code", status="success")
+        db.session.add(job)
+        db.session.commit()
+        job_id = job.id
+
+    res = client.post(f"/tools/job/{job_id}/cancel", follow_redirects=True)
+    assert res.status_code == 200
+    with flask_app.app_context():
+        db.session.expire_all()
+        job = db.session.get(Job, job_id)
+        assert job.status == "success"
+
+
+def test_check_disk_space_blocks_when_full(app, monkeypatch):
+    import app.tools.routes as tools_routes
+
+    # Simulate a nearly-full disk (5 MB free).
+    monkeypatch.setattr(tools_routes.shutil, "disk_usage", lambda p: (1000, 500, 5 * 1024 * 1024))
+    with app["app"].test_request_context():
+        assert tools_routes._check_disk_space(10, "video_enhancer") is False
+
+    # Simulate a healthy disk.
+    monkeypatch.setattr(tools_routes.shutil, "disk_usage", lambda p: (1000, 500, 10 * 1024 * 1024 * 1024))
+    with app["app"].test_request_context():
+        assert tools_routes._check_disk_space(10, "video_enhancer") is True
+
+
+def test_upload_blocked_over_user_storage_quota(app, client):
+    flask_app = app["app"]
+    u1_id = app["user1_id"]
+    login_as(client, u1_id)
+
+    storage_root = flask_app.config["STORAGE_ROOT"]
+    upload_dir = os.path.join(storage_root, "users", str(u1_id), "uploads", "background_remover")
+    os.makedirs(upload_dir, exist_ok=True)
+    existing = os.path.join(upload_dir, "existing.png")
+    with open(existing, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + b"\x00" * (2 * 1024 * 1024))  # ~2MB on disk
+
+    with flask_app.app_context():
+        from models import Job
+        jobs_before = Job.query.filter_by(user_id=u1_id).count()
+        assert flask_app.config["PER_USER_STORAGE_QUOTA_MB"] == 1
+
+        with open(existing, "rb") as f:
+            res = client.post(
+                "/tools/background-remover",
+                data={"image": (f, "existing.png")},
+                content_type="multipart/form-data",
+                follow_redirects=False,
+            )
+        # Over quota -> request must be rejected before saving/a job creation.
+        assert res.status_code == 302
+        jobs_after = Job.query.filter_by(user_id=u1_id).count()
+        assert jobs_after == jobs_before
+        # No new upload file should have been persisted.
+        assert os.listdir(upload_dir) == ["existing.png"]
+
+
+def test_rate_limit_returns_429(app, client):
+    from flask import Blueprint
+    from extensions import limiter
+
+    flask_app = app["app"]
+    limiter.enabled = True
+    flask_app.config["RATELIMIT_ENABLED"] = True
+    # Start from a clean rate-limit storage for this test.
+    limiter.reset()
+
+    # Unique blueprint name per run to avoid limiter storage key collisions
+    # with other tests that may have used the shared limiter instance.
+    bp_name = f"test_rl_{next(_rl_bp_counter)}"
+    bp = Blueprint(bp_name, __name__, url_prefix=f"/{bp_name}")
+
+    @bp.route("/ping", methods=["POST"])
+    @limiter.limit("2 per minute")
+    def ping():
+        return "ok"
+
+    flask_app.register_blueprint(bp)
+    codes = [client.post(f"/{bp_name}/ping").status_code for _ in range(3)]
+    limiter.enabled = False
+    flask_app.config["RATELIMIT_ENABLED"] = False
+
+    assert codes == [200, 200, 429]
+
+
+def test_session_cookie_config_defaults(app):
+    flask_app = app["app"]
+    assert flask_app.config["SESSION_COOKIE_SECURE"] is False
+    assert flask_app.config["SESSION_COOKIE_HTTPONLY"] is True
+    assert flask_app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
+    assert flask_app.config["FORCE_HTTPS"] is False
+    assert flask_app.config["PERMANENT_SESSION_LIFETIME"] is not None

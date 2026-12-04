@@ -1710,6 +1710,15 @@ def watchdog_stuck_jobs():
         Job.created_at < pending_cutoff
     ).all()
 
+    # Also mark stuck "cancelling" jobs: worker may have died mid-revoke.
+    # Cancellation should resolve quickly once the worker processes the revoke;
+    # use a short window based on last update so we don't leave jobs stuck
+    # in "cancelling" forever if the worker vanished.
+    stuck_cancelling = Job.query.filter(
+        Job.status == "cancelling",
+        Job.updated_at < now - timedelta(minutes=10),
+    ).all()
+
     running_jobs = Job.query.filter(Job.status == "running").all()
 
     count = 0
@@ -1717,6 +1726,13 @@ def watchdog_stuck_jobs():
         job.status = "failure"
         job.message = "Job timed out or worker crashed"
         job.error_message = "Job timed out or worker crashed"
+        count += 1
+
+    for job in stuck_cancelling:
+        job.status = "failure"
+        job.message = "Job cancelled by user."
+        job.error_message = "Job cancelled by user."
+        _cleanup_job_files_job(job)
         count += 1
 
     heavy_tools = {"auto_edit_video", "video_enhancer", "images_to_video", "video_speech_translator"}
@@ -1732,5 +1748,22 @@ def watchdog_stuck_jobs():
     if count > 0:
         db.session.commit()
         current_app.logger.warning(f"Watchdog marked {count} stuck job(s) as failed.")
+
+
+def _cleanup_job_files_job(job):
+    """Remove output files and temp directories for a job (Celery task context).
+
+    Same as _cleanup_job_files in routes.py but uses current_app context safely
+    inside a Celery worker process.
+    """
+    root = current_app.config["STORAGE_ROOT"]
+    if job.result_path:
+        full_path = os.path.join(root, job.result_path)
+        job_out_dir = os.path.dirname(full_path)
+        if os.path.isdir(job_out_dir):
+            shutil.rmtree(job_out_dir, ignore_errors=True)
+    uploads_dir = os.path.join(root, "users", str(job.user_id), "uploads", job.tool, str(job.id))
+    if os.path.isdir(uploads_dir):
+        shutil.rmtree(uploads_dir, ignore_errors=True)
 
  

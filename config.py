@@ -1,4 +1,6 @@
 import os
+from datetime import timedelta
+
 from dotenv import load_dotenv
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -13,14 +15,22 @@ class Config:
     WTF_CSRF_ENABLED = os.environ.get("WTF_CSRF_ENABLED", "true").lower() in ("1", "true", "yes")
 
     # ---- HTTPS and secure cookies ----
+    # Secure cookies are enabled when FORCE_HTTPS is set (recommended for
+    # HTTPS deployments) or when SESSION_COOKIE_SECURE is explicitly enabled.
+    # Never break local plain-HTTP development: secure cookies require HTTPS,
+    # so both flags must be enabled deliberately.
     _force_https = os.environ.get("FORCE_HTTPS", "").strip().lower() in ("1", "true", "yes")
-    SESSION_COOKIE_SECURE = _force_https
-    REMEMBER_COOKIE_SECURE = _force_https
-    SESSION_COOKIE_SAMESITE = "Lax"
+    _session_secure = os.environ.get("SESSION_COOKIE_SECURE", "false").strip().lower() in ("1", "true", "yes")
+    SESSION_COOKIE_SECURE = _force_https or _session_secure
+    REMEMBER_COOKIE_SECURE = _force_https or _session_secure
+    SESSION_COOKIE_SAMESITE = os.environ.get("SESSION_COOKIE_SAMESITE", "Lax") or "Lax"
     SESSION_COOKIE_HTTPONLY = True
-    SESSION_COOKIE_SAMESITE = "Lax"
-    SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "false").lower() in ("1", "true", "yes")
-    FORCE_HTTPS = os.environ.get("FORCE_HTTPS", "false").lower() in ("1", "true", "yes")
+    SESSION_COOKIE_PROTECTION = "auto"
+    FORCE_HTTPS = _force_https
+    # Sessions marked permanent expire after this many days (default 30).
+    # NOTE: only sessions explicitly marked permanent use this lifetime; the
+    # default Flask session lifetime is browser-session (expires on close).
+    PERMANENT_SESSION_LIFETIME = timedelta(days=int(os.environ.get("PERMANENT_SESSION_LIFETIME_DAYS", "30")))
 
     # ---- Database ----
     _default_db_path = os.path.join(BASE_DIR, "instance", "snpro.db").replace("\\", "/")
@@ -55,6 +65,13 @@ class Config:
     MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH_MB", 500)) * 1024 * 1024
     WHISPER_MODEL = os.environ.get("WHISPER_MODEL", "base")
     REMBG_MODEL = os.environ.get("REMBG_MODEL", "u2netp")
+
+    # Per-user storage quota in MB.  None = unlimited (no quota enforced).
+    # Set to a positive integer to limit total uploads+outputs per user.
+    # (MAX_USER_STORAGE_MB is accepted as a legacy alias for the same setting.)
+    PER_USER_STORAGE_QUOTA_MB = int(
+        os.environ.get("PER_USER_STORAGE_QUOTA_MB", os.environ.get("MAX_USER_STORAGE_MB", "0"))
+    ) or None
 
     # ---- Rate limiting ----
     _redis_url = os.environ.get("REDIS_URL", os.environ.get("CELERY_BROKER_URL", ""))
