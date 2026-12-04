@@ -20,11 +20,51 @@ from models import Job
 from config import user_dir
 from app.tools import tasks
 from app.main.routes import TOOLS
-from app.tools.speech_helpers import (
-    SUPPORTED_LANGUAGES,
-    allowed_audio_file,
-)
+from app.tools.speech_helpers import SUPPORTED_LANGUAGES
 from app.tools.tasks import translate_speech_task
+
+tools_bp = Blueprint("tools", __name__, url_prefix="/tools")
+
+
+# ---------------------------------------------------------------------------
+# Resource management helpers
+# ---------------------------------------------------------------------------
+
+def _check_disk_space(required_mb: int = 100) -> bool:
+    """Return False if there isn't enough free disk space for an upload.
+
+    Prevents resource exhaustion from large or multiple media uploads.
+    Uses a conservative 100 MB default threshold.
+    """
+    try:
+        storage_root = current_app.config["STORAGE_ROOT"]
+        _total, _used, free = shutil.disk_usage(storage_root)
+        free_mb = free / (1024 * 1024)
+        if free_mb < required_mb:
+            flash(f"Not enough disk space ({free_mb:.0f} MB free). Please try again later.", "danger")
+            return False
+    except Exception:
+        # If we can't check, allow the upload but log a warning
+        current_app.logger.warning("Could not check disk space; proceeding with upload")
+    return True
+
+
+def _cleanup_job_files(job):
+    """Remove output files and temp directories for a failed/cancelled job.
+
+    Called from job_delete and job_cancel to avoid leaving orphaned files.
+    """
+    root = current_app.config["STORAGE_ROOT"]
+    if job.result_path:
+        full_path = os.path.join(root, job.result_path)
+        job_out_dir = os.path.dirname(full_path)
+        if os.path.isdir(job_out_dir):
+            shutil.rmtree(job_out_dir, ignore_errors=True)
+    # Also clean the uploads directory for this job if it exists
+    uploads_dir = os.path.join(root, "users", str(job.user_id), "uploads", job.tool, str(job.id))
+    if os.path.isdir(uploads_dir):
+        shutil.rmtree(uploads_dir, ignore_errors=True)
+
 
 tools_bp = Blueprint("tools", __name__, url_prefix="/tools")
 
@@ -37,10 +77,47 @@ def _ext_ok(filename, allowed):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in allowed
 
 
-def _validate_and_save_upload(file_storage, tool, allowed_exts, max_size_mb=500, check_type=None):
-    if not file_storage or not file_storage.filename:
+# ---------------------------------------------------------------------------
+# Per-tool upload limits (MB).  The global Flask request cap
+# (MAX_CONTENT_LENGTH, default 500 MB via MAX_CONTENT_LENGTH_MB) is a hard
+# ceiling for the entire request — these per-tool limits are stricter where
+# the backend can't sanely process very large files.  Nothing here is a guess:
+# every value maps to a real processing constraint (AI model input, memory,
+# ffmpeg duration cap, external API payload limits, etc.).
+# ---------------------------------------------------------------------------
+TOOL_UPLOAD_LIMITS_MB = {
+    "speech_to_text": 100,        # Whisper works best < 25MB; allow larger
+    "background_remover": 25,      # rembg works best on smaller images
+    "background_replacer": 25,     # two images composited
+    "photo_repair": 50,            # Real-ESRGAN / OpenCV pipeline
+    "video_to_frames": 500,        # video; global cap
+    "audio_remover": 500,          # video + optional audio
+    "video_enhancer": 500,         # video; 15-min cap enforced in task
+    "combine_pdf": 200,            # multiple files stitched together
+    "images_to_video": 200,        # multiple images + optional audio
+    "auto_edit_video": 500,        # multiple clips + music
+    "pdf_to_word": 500,            # PDF; validated by _validate_file_upload_required + magic-bytes check
+    "video_speech_translator": 500,# video
+    "speech_translator": 50,       # audio; speech_helpers.MAX_UPLOAD_MB=50
+    "qr_code": 1,                  # no file upload (text only)
+    "text_to_speech": 1,           # no file upload (text only)
+    "video_download": 1,           # no file upload (URL only)
+}
+
+
+def _validate_file_upload(file_storage, tool, allowed_exts, max_size_mb=None, check_type=None, required=True):
+    """Single upload-validation entry point used by EVERY tool route.
+
+    Returns saved_path on success, or None on failure (error already flashed).
+    Enforces: presence, path safety, extension, double-extension, emptiness,
+    per-tool + global size, and content sanity (image verify / PDF magic bytes).
+    """
+    if required and (not file_storage or not file_storage.filename):
         flash("No file selected.", "danger")
         return None
+
+    if not file_storage or not file_storage.filename:
+        return None  # optional file not provided
 
     orig_filename = file_storage.filename
     if ".." in orig_filename or "/" in orig_filename or "\\" in orig_filename:
@@ -54,8 +131,10 @@ def _validate_and_save_upload(file_storage, tool, allowed_exts, max_size_mb=500,
 
     parts = filename.lower().split(".")
     ext = parts[-1]
-    if ext not in allowed_exts:
-        flash(f"Invalid file extension '.{ext}'. Allowed: {', '.join(sorted(allowed_exts))}", "danger")
+    # Normalize both sides so config sets (no dots) and pdf_helpers sets (with dots) both work.
+    allowed_exts_norm = {e.lstrip(".") for e in allowed_exts}
+    if ext not in allowed_exts_norm:
+        flash(f"Invalid file extension '.{ext}'. Allowed: {', '.join(sorted(allowed_exts_norm))}", "danger")
         return None
     if len(parts) > 2 and parts[-2] in {"php", "exe", "sh", "bat", "js", "html", "py", "sql"}:
         flash("Suspicious double extension detected.", "danger")
@@ -68,8 +147,13 @@ def _validate_and_save_upload(file_storage, tool, allowed_exts, max_size_mb=500,
         flash("Uploaded file is empty (0 bytes).", "danger")
         return None
 
-    if size > max_size_mb * 1024 * 1024:
-        flash(f"File is too large ({size / (1024*1024):.1f}MB). Max allowed is {max_size_mb}MB.", "danger")
+    limit = max_size_mb if max_size_mb is not None else TOOL_UPLOAD_LIMITS_MB.get(tool, 500)
+    if size > limit * 1024 * 1024:
+        flash(f"File is too large ({size / (1024*1024):.1f}MB). Max allowed is {limit}MB.", "danger")
+        return None
+
+    # Prevent resource exhaustion: ensure enough free disk space for this upload.
+    if not _check_disk_space(size // (1024 * 1024) + 100):
         return None
 
     stream = file_storage.stream
@@ -95,6 +179,11 @@ def _validate_and_save_upload(file_storage, tool, allowed_exts, max_size_mb=500,
             return None
 
     return _save_upload(file_storage, tool)
+
+
+def _validate_file_upload_required(file_storage, tool, allowed_exts, max_size_mb=None, check_type=None):
+    """Wrapper that treats a missing file as an error (not optional)."""
+    return _validate_file_upload(file_storage, tool, allowed_exts, max_size_mb=max_size_mb, check_type=check_type, required=True)
 
 
 def _save_upload(file_storage, tool, subfolder="uploads"):
@@ -178,12 +267,9 @@ def speech_to_text():
             return redirect(url_for("tools.speech_to_text"))
 
         allowed_exts = current_app.config.get("ALLOWED_AUDIO_EXT", {"mp3", "wav", "m4a", "ogg", "flac"})
-        ext = file.filename.rsplit(".", 1)[1].lower() if "." in file.filename else ""
-        if ext not in allowed_exts:
-            flash(f"Unsupported audio format: '{ext}'. Allowed: {', '.join(sorted(allowed_exts))}", "danger")
+        path = _validate_file_upload_required(file, "speech_to_text", allowed_exts, max_size_mb=100)
+        if not path:
             return redirect(url_for("tools.speech_to_text"))
-
-        path = _save_upload(file, "speech_to_text")
         job = _new_job("speech_to_text", label=file.filename)
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "speech_to_text", str(job.id))
         result = tasks.task_speech_to_text.delay(job.id, path, language, out_dir)
@@ -209,11 +295,10 @@ def video_to_frames():
         if not file or file.filename == "":
             flash("Please choose a video file.", "warning")
             return redirect(url_for("tools.video_to_frames"))
-        if not _ext_ok(file.filename, current_app.config["ALLOWED_VIDEO_EXT"]):
-            flash("Unsupported video format.", "danger")
-            return redirect(url_for("tools.video_to_frames"))
 
-        path = _save_upload(file, "video_to_frames")
+        path = _validate_file_upload_required(file, "video_to_frames", current_app.config["ALLOWED_VIDEO_EXT"], max_size_mb=500)
+        if not path:
+            return redirect(url_for("tools.video_to_frames"))
         job = _new_job("video_to_frames", label=file.filename)
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "video_to_frames", str(job.id))
         result = tasks.task_video_to_frames.delay(job.id, path, frame_rate, out_dir)
@@ -239,7 +324,7 @@ def pdf_to_word():
             return redirect(url_for("tools.pdf_to_word"))
 
         allowed_exts = current_app.config.get("ALLOWED_PDF_EXT", {"pdf"})
-        path = _validate_and_save_upload(file, "pdf_to_word", allowed_exts, check_type="pdf")
+        path = _validate_file_upload_required(file, "pdf_to_word", allowed_exts, max_size_mb=500, check_type="pdf")
         if not path:
             return redirect(url_for("tools.pdf_to_word"))
 
@@ -280,14 +365,27 @@ def images_to_video():
         images_dir = user_dir(
             current_app.config["STORAGE_ROOT"], current_user.id, "uploads", "images_to_video", str(job.id)
         )
+        saved_image_names = []
         for f in files:
-            if _ext_ok(f.filename, current_app.config["ALLOWED_IMAGE_EXT"]):
-                f.save(os.path.join(images_dir, secure_filename(f.filename)))
+            path = _validate_file_upload(f, "images_to_video", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=200, required=False)
+            if path is None:
+                # _validate_file_upload flashes its own error; bail out
+                return redirect(url_for("tools.images_to_video"))
+            saved_image_names.append(os.path.basename(path))
+        if not saved_image_names:
+            flash("No valid images uploaded.", "danger")
+            return redirect(url_for("tools.images_to_video"))
 
         audio_path = None
         if audio_file and audio_file.filename:
-            audio_path = os.path.join(images_dir, "_audio_" + secure_filename(audio_file.filename))
-            audio_file.save(audio_path)
+            audio_path_result = _validate_file_upload(
+                audio_file, "images_to_video",
+                current_app.config.get("ALLOWED_AUDIO_EXT", {"mp3", "wav", "m4a", "ogg", "flac"}),
+                max_size_mb=100, required=False,
+            )
+            if audio_path_result is None:
+                return redirect(url_for("tools.images_to_video"))
+            audio_path = audio_path_result
 
         out_dir = user_dir(
             current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "images_to_video", str(job.id)
@@ -398,11 +496,10 @@ def background_remover():
         if not file or file.filename == "":
             flash("Please choose an image.", "warning")
             return redirect(url_for("tools.background_remover"))
-        if not _ext_ok(file.filename, current_app.config["ALLOWED_IMAGE_EXT"]):
-            flash("Unsupported image format.", "danger")
-            return redirect(url_for("tools.background_remover"))
 
-        path = _save_upload(file, "background_remover")
+        path = _validate_file_upload_required(file, "background_remover", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=25, check_type="image")
+        if not path:
+            return redirect(url_for("tools.background_remover"))
         job = _new_job("background_remover", label=file.filename)
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "background_remover", str(job.id))
         result = tasks.task_remove_background.delay(job.id, path, out_dir)
@@ -430,13 +527,13 @@ def background_replacer():
         if not subject_file or subject_file.filename == "" or not bg_file or bg_file.filename == "":
             flash("Please choose both a subject photo and a new background photo.", "warning")
             return redirect(url_for("tools.background_replacer"))
-        for f in (subject_file, bg_file):
-            if not _ext_ok(f.filename, current_app.config["ALLOWED_IMAGE_EXT"]):
-                flash("Unsupported image format.", "danger")
-                return redirect(url_for("tools.background_replacer"))
 
-        subject_path = _save_upload(subject_file, "background_replacer")
-        bg_path = _save_upload(bg_file, "background_replacer")
+        subject_path = _validate_file_upload_required(subject_file, "background_replacer", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=25, check_type="image")
+        if not subject_path:
+            return redirect(url_for("tools.background_replacer"))
+        bg_path = _validate_file_upload_required(bg_file, "background_replacer", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=25, check_type="image")
+        if not bg_path:
+            return redirect(url_for("tools.background_replacer"))
         job = _new_job("background_replacer", label=subject_file.filename)
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "background_replacer", str(job.id))
         result = tasks.task_replace_background.delay(job.id, subject_path, bg_path, light_direction, out_dir)
@@ -460,11 +557,10 @@ def photo_repair():
         if not file or file.filename == "":
             flash("Please choose an image.", "warning")
             return redirect(url_for("tools.photo_repair"))
-        if not _ext_ok(file.filename, current_app.config["ALLOWED_IMAGE_EXT"]):
-            flash("Unsupported image format.", "danger")
-            return redirect(url_for("tools.photo_repair"))
 
-        path = _save_upload(file, "photo_repair")
+        path = _validate_file_upload_required(file, "photo_repair", current_app.config["ALLOWED_IMAGE_EXT"], max_size_mb=50, check_type="image")
+        if not path:
+            return redirect(url_for("tools.photo_repair"))
         job = _new_job("photo_repair", label=file.filename)
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "photo_repair", str(job.id))
         result = tasks.task_repair_photo.delay(job.id, path, out_dir)
@@ -491,17 +587,20 @@ def audio_remover():
         if not video_file or video_file.filename == "":
             flash("Please choose a video file.", "warning")
             return redirect(url_for("tools.audio_remover"))
-        if not _ext_ok(video_file.filename, current_app.config["ALLOWED_VIDEO_EXT"]):
-            flash("Unsupported video format.", "danger")
+
+        video_path = _validate_file_upload_required(video_file, "audio_remover", current_app.config["ALLOWED_VIDEO_EXT"], max_size_mb=500)
+        if not video_path:
             return redirect(url_for("tools.audio_remover"))
 
-        video_path = _save_upload(video_file, "audio_remover")
         audio_path = None
         if audio_file and audio_file.filename:
-            if not _ext_ok(audio_file.filename, current_app.config["ALLOWED_AUDIO_EXT"]):
-                flash("Unsupported replacement-audio format.", "danger")
+            audio_path = _validate_file_upload(
+                audio_file, "audio_remover",
+                current_app.config.get("ALLOWED_AUDIO_EXT", {"mp3", "wav", "m4a", "ogg", "flac"}),
+                max_size_mb=100, required=False,
+            )
+            if audio_path is None:
                 return redirect(url_for("tools.audio_remover"))
-            audio_path = _save_upload(audio_file, "audio_remover")
 
         job = _new_job("audio_remover", label=video_file.filename)
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "audio_remover", str(job.id))
@@ -532,13 +631,12 @@ def video_enhancer():
         if not file or file.filename == "":
             flash("Please choose a video file.", "warning")
             return redirect(url_for("tools.video_enhancer"))
-        if not _ext_ok(file.filename, current_app.config["ALLOWED_VIDEO_EXT"]):
-            flash("Unsupported video format.", "danger")
-            return redirect(url_for("tools.video_enhancer"))
         if target not in ("original", "720p", "1080p"):
             target = "original"
 
-        path = _save_upload(file, "video_enhancer")
+        path = _validate_file_upload_required(file, "video_enhancer", current_app.config["ALLOWED_VIDEO_EXT"], max_size_mb=500)
+        if not path:
+            return redirect(url_for("tools.video_enhancer"))
         job = _new_job("video_enhancer", label=file.filename)
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "video_enhancer", str(job.id))
 
@@ -584,17 +682,17 @@ def speech_translator():
         flash("Please choose an audio file to translate.", "danger")
         return redirect(url_for("tools.speech_translator"))
 
-    if not allowed_audio_file(audio_file.filename):
-        flash("Unsupported file type. Please upload MP3, WAV, M4A, OGG, or FLAC.", "danger")
-        return redirect(url_for("tools.speech_translator"))
-
     if target_lang not in SUPPORTED_LANGUAGES:
         flash("Please select a valid target language.", "danger")
         return redirect(url_for("tools.speech_translator"))
 
-    # ---------------------- FIXED ----------------------
-    # Use the standard _save_upload with user_dir, not a public static folder.
-    path = _save_upload(audio_file, "speech_translator")
+    path = _validate_file_upload_required(
+        audio_file, "speech_translator",
+        current_app.config.get("ALLOWED_AUDIO_EXT", {"mp3", "wav", "m4a", "ogg", "flac"}),
+        max_size_mb=50,
+    )
+    if not path:
+        return redirect(url_for("tools.speech_translator"))
 
     job = _new_job("speech-translator", label=audio_file.filename)
     job.input_meta = {
@@ -827,10 +925,7 @@ def job_delete(job_id):
     if job.user_id != current_user.id:
         abort(403)
 
-    if job.result_path:
-        full_path = os.path.join(current_app.config["STORAGE_ROOT"], job.result_path)
-        job_out_dir = os.path.dirname(full_path)
-        shutil.rmtree(job_out_dir, ignore_errors=True)
+    _cleanup_job_files(job)
 
     db.session.delete(job)
     db.session.commit()
@@ -858,6 +953,7 @@ def job_cancel(job_id):
                 celery.control.revoke(job.task_id, terminate=True)
             except Exception:
                 pass
+        _cleanup_job_files(job)
         flash("Job has been cancelled.", "info")
     else:
         flash("Job cannot be cancelled (already completed or failed).", "warning")
@@ -927,7 +1023,12 @@ def combine_pdf():
             options["date_text"] = date.today().strftime("%Y-%m-%d")
 
         job = _new_job("combine_pdf", label=f"{len(ordered_files)} files")
-        saved_paths = [_save_upload(f, "combine_pdf") for f in ordered_files]
+        saved_paths = []
+        for f in ordered_files:
+            path = _validate_file_upload(f, "combine_pdf", _COMBINE_PDF_ALLOWED_EXT, max_size_mb=200, required=False)
+            if path is None:
+                return redirect(url_for("tools.combine_pdf"))
+            saved_paths.append(path)
 
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "combine_pdf", str(job.id))
         result = tasks.task_combine_to_pdf.delay(job.id, saved_paths, options, out_dir)
@@ -957,14 +1058,13 @@ def video_speech_translator():
         if not file or file.filename == "":
             flash("Please choose a video file.", "warning")
             return redirect(url_for("tools.video_speech_translator"))
-        if not _ext_ok(file.filename, current_app.config["ALLOWED_VIDEO_EXT"]):
-            flash("Unsupported video format.", "danger")
-            return redirect(url_for("tools.video_speech_translator"))
         if target_lang not in SUPPORTED_LANGUAGES:
             flash("Please select a valid target language.", "danger")
             return redirect(url_for("tools.video_speech_translator"))
 
-        path = _save_upload(file, "video_speech_translator")
+        path = _validate_file_upload_required(file, "video_speech_translator", current_app.config["ALLOWED_VIDEO_EXT"], max_size_mb=500)
+        if not path:
+            return redirect(url_for("tools.video_speech_translator"))
         job = _new_job("video_speech_translator", label=file.filename)
         job.input_meta = {
             "original_filename": file.filename,
@@ -1077,15 +1177,6 @@ def auto_edit_video():
         allowed_video = current_app.config.get("ALLOWED_VIDEO_EXT", {"mp4", "mov", "mkv", "avi", "webm"})
         allowed_audio = current_app.config.get("ALLOWED_AUDIO_EXT", {"mp3", "wav", "m4a", "ogg", "flac"})
 
-        for f in files:
-            ext = f.filename.rsplit(".", 1)[-1].lower() if "." in f.filename else ""
-            if ext not in allowed_video:
-                if ext in allowed_audio:
-                    flash(f"Audio files (like '{f.filename}') are not accepted as clips. Please upload a video file.", "danger")
-                else:
-                    flash(f"Unsupported file format: '{f.filename}'. Allowed: {', '.join(sorted(allowed_video))}", "danger")
-                return redirect(url_for("tools.auto_edit_video"))
-
         if template_name not in _AUTO_EDIT_BUILTIN_TEMPLATES + ["custom"]:
             template_name = "cinematic"
 
@@ -1106,19 +1197,32 @@ def auto_edit_video():
                 flash("Invalid custom template JSON. Please check the file format.", "danger")
                 return redirect(url_for("tools.auto_edit_video"))
 
-        # Save uploads
-        clip_paths = [_save_upload(f, "auto_edit_video") for f in files]
+        # Save uploads with validation
+        clip_paths = []
+        for f in files:
+            path = _validate_file_upload(f, "auto_edit_video", allowed_video, max_size_mb=500, required=False)
+            if path is None:
+                return redirect(url_for("tools.auto_edit_video"))
+            clip_paths.append(path)
+        if not clip_paths:
+            flash("Please upload at least one video clip.", "warning")
+            return redirect(url_for("tools.auto_edit_video"))
 
         music_path = None
         if music_file and music_file.filename:
-            if not _ext_ok(music_file.filename, allowed_audio):
-                flash("Unsupported background music format.", "danger")
+            music_path = _validate_file_upload(
+                music_file, "auto_edit_video", allowed_audio, max_size_mb=100, required=False,
+            )
+            if music_path is None:
                 return redirect(url_for("tools.auto_edit_video"))
-            music_path = _save_upload(music_file, "auto_edit_video")
 
         custom_template_path = None
         if template_name == "custom":
-            custom_template_path = _save_upload(custom_template_file, "auto_edit_video")
+            custom_template_path = _validate_file_upload(
+                custom_template_file, "auto_edit_video", {".json"}, max_size_mb=10, required=False,
+            )
+            if custom_template_path is None:
+                return redirect(url_for("tools.auto_edit_video"))
 
         # Create job
         job = _new_job("auto_edit_video", label=f"{len(clip_paths)} clip(s), {template_name}")
