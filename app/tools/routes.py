@@ -136,13 +136,52 @@ def _check_disk_space(upload_size_mb: int = 0, tool: str = "") -> bool:
     return True
 
 
-def _rmtree_retry(path, attempts=60, delay=0.25):
-    for _ in range(attempts):
-        shutil.rmtree(path, ignore_errors=True)
+def _rmtree_retry(path, attempts=120, delay=0.25):
+    """Best-effort bounded cleanup retry (Windows can linger file handles briefly)."""
+    last_err = None
+    for i in range(attempts):
+        try:
+            if os.path.isdir(path):
+                shutil.rmtree(path)
+            elif os.path.exists(path):
+                os.remove(path)
+        except Exception as e:
+            last_err = e
+            # Try file-by-file cleanup on next pass.
+            try:
+                if os.path.isdir(path):
+                    for root, dirs, files in os.walk(path, topdown=False):
+                        for name in files:
+                            fp = os.path.join(root, name)
+                            try:
+                                os.chmod(fp, 0o666)
+                            except Exception:
+                                pass
+                            try:
+                                os.remove(fp)
+                            except Exception:
+                                pass
+                        for name in dirs:
+                            try:
+                                os.rmdir(os.path.join(root, name))
+                            except Exception:
+                                pass
+                    try:
+                        os.rmdir(path)
+                    except Exception:
+                        pass
+            except Exception:
+                pass
         if not os.path.exists(path):
             return True
-        time.sleep(delay)
-    return not os.path.exists(path)
+        time.sleep(delay if i < 20 else min(delay * 2, 1.0))
+    if os.path.exists(path):
+        try:
+            current_app.logger.warning("Cleanup pending after retries for %s: %s", path, last_err)
+        except Exception:
+            pass
+        return False
+    return True
 
 
 def _cleanup_job_files(job):

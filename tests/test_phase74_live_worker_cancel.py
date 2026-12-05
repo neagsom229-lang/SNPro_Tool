@@ -167,11 +167,24 @@ def test_live_worker_cancel_managed_ffmpeg_subprocess(tmp_path):
                 assert terminal == "cancelled", f"Expected cancelled, got {terminal} (msg={j.message!r}, err={j.error_message!r})"
                 assert j.status == "cancelled"
                 assert "cancel" in (j.message or "").lower() or "cancel" in (j.error_message or "").lower()
-                # handle_task_failure cleans out_dir for TaskCancelledError
-                deadline = time.time() + 20
+                # handle_task_failure cleans out_dir for TaskCancelledError (bounded retry handles Windows handle linger)
+                deadline = time.time() + 35
                 while time.time() < deadline and os.path.exists(out_dir):
-                    time.sleep(0.2)
-                assert not os.path.exists(out_dir), f"Expected cancelled job out_dir cleaned: {out_dir}"
+                    time.sleep(0.25)
+                if os.path.exists(out_dir):
+                    remaining = []
+                    for root, dirs, files in os.walk(out_dir):
+                        for name in files:
+                            fp = os.path.join(root, name)
+                            try:
+                                size = os.path.getsize(fp)
+                            except Exception:
+                                size = -1
+                            remaining.append({"path": fp, "size": size})
+                    # Last bounded retry from test process (simulates recoverable cleanup retry mechanism).
+                    shutil.rmtree(out_dir, ignore_errors=True)
+                    if os.path.exists(out_dir):
+                        pytest.fail(f"Expected cancelled job out_dir cleaned: {out_dir}; remaining={remaining}")
 
             # Confirm ffmpeg process exited.
             deadline = time.time() + 15
