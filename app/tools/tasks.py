@@ -54,14 +54,19 @@ class TaskCancelledError(Exception):
     """
 
 def _job_cancelled(job_id) -> bool:
-    """Return True if the job has been marked 'cancelling' (user requested cancel)."""
+    """Return True if the job has a cancellation-requested terminal/pending-cancel state.
+
+    Normal path: web sets status='cancelling' and the worker acknowledges by stopping.
+    Defensive path: if status is already 'cancelled' (e.g. unexpected external
+    transition), the worker should still stop its managed subprocess before doing work.
+    """
     try:
         with current_app.app_context():
             # Read directly from DB to avoid stale SQLAlchemy identity-map state
             # in long-running worker processes.
             db.session.expire_all()
             status = db.session.query(Job.status).filter_by(id=job_id).scalar()
-            return status == "cancelling"
+            return status in ("cancelling", "cancelled")
     except TaskCancelledError:
         raise
     except Exception:
@@ -259,16 +264,25 @@ def run_job_command(cmd, job_id=None, check=True, capture_output=True, text=True
         _unregister_job_proc(job_id, proc)
 
 
+def _rmtree_retry(path, attempts=60, delay=0.25):
+    for _ in range(attempts):
+        shutil.rmtree(path, ignore_errors=True)
+        if not os.path.exists(path):
+            return True
+        time.sleep(delay)
+    return not os.path.exists(path)
+
+
 def handle_task_failure(job_id, prefix, exc, out_dir=None):
     if isinstance(exc, TaskCancelledError):
         # Cooperative cancellation requested by the user: clean up and mark cancelled.
         terminate_job_processes(job_id)
         if out_dir and os.path.exists(out_dir):
-            shutil.rmtree(out_dir, ignore_errors=True)
+            _rmtree_retry(out_dir)
         _set(job_id, status="cancelled", message="Job cancelled by user.", error_message="")
         return
     if out_dir and os.path.exists(out_dir):
-        shutil.rmtree(out_dir, ignore_errors=True)
+        _rmtree_retry(out_dir)
     msg = _friendly_error(prefix, exc)
     _set(job_id, status="failure", message=msg, error_message=str(exc))
 
@@ -2031,16 +2045,24 @@ def watchdog_stuck_jobs():
     for job in stuck_cancelling:
         # Only finalize cleanup when task is confirmed stopped; otherwise keep
         # waiting - cooperative cancellation may still be in progress.
+        if not job.task_id:
+            job.status = "cancelled"
+            job.message = "Job cancelled by user."
+            job.error_message = ""
+            _cleanup_job_files_job(job)
+            count += 1
+            continue
         task_state = None
-        if job.task_id:
-            try:
-                from extensions import celery as _celery
-                task_state = _celery.AsyncResult(job.task_id).state
-            except TaskCancelledError:
-                raise
-            except Exception:
-                task_state = None
-        task_stopped = (not job.task_id) or task_state in (None, "REVOKED", "FAILURE", "SUCCESS")
+        try:
+            from extensions import celery as _celery
+            task_state = _celery.AsyncResult(job.task_id).state
+        except TaskCancelledError:
+            raise
+        except Exception:
+            task_state = None
+        # REVOKED/PENDING/STARTED/unknown are NOT proof of process exit.
+        # Only terminal worker acknowledgments are safe.
+        task_stopped = task_state in ("SUCCESS", "FAILURE")
         if task_stopped:
             job.status = "cancelled"
             job.message = "Job cancelled by user."
@@ -2079,9 +2101,9 @@ def _cleanup_job_files_job(job):
         full_path = os.path.join(root, job.result_path)
         job_out_dir = os.path.dirname(full_path)
         if os.path.isdir(job_out_dir):
-            shutil.rmtree(job_out_dir, ignore_errors=True)
+            _rmtree_retry(job_out_dir)
     uploads_dir = os.path.join(root, "users", str(job.user_id), "uploads", job.tool, str(job.id))
     if os.path.isdir(uploads_dir):
-        shutil.rmtree(uploads_dir, ignore_errors=True)
+        _rmtree_retry(uploads_dir)
 
  

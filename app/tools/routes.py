@@ -136,6 +136,15 @@ def _check_disk_space(upload_size_mb: int = 0, tool: str = "") -> bool:
     return True
 
 
+def _rmtree_retry(path, attempts=60, delay=0.25):
+    for _ in range(attempts):
+        shutil.rmtree(path, ignore_errors=True)
+        if not os.path.exists(path):
+            return True
+        time.sleep(delay)
+    return not os.path.exists(path)
+
+
 def _cleanup_job_files(job):
     """Remove output files and temp directories for a failed/cancelled job.
 
@@ -146,11 +155,11 @@ def _cleanup_job_files(job):
         full_path = os.path.join(root, job.result_path)
         job_out_dir = os.path.dirname(full_path)
         if os.path.isdir(job_out_dir):
-            shutil.rmtree(job_out_dir, ignore_errors=True)
+            _rmtree_retry(job_out_dir)
     # Also clean the uploads directory for this job if it exists
     uploads_dir = os.path.join(root, "users", str(job.user_id), "uploads", job.tool, str(job.id))
     if os.path.isdir(uploads_dir):
-        shutil.rmtree(uploads_dir, ignore_errors=True)
+        _rmtree_retry(uploads_dir)
 
 
 tools_bp = Blueprint("tools", __name__, url_prefix="/tools")
@@ -910,11 +919,12 @@ def job_view(job_id):
     # If the job is in "cancelling" state, check whether the Celery worker has
     # actually stopped.  Revoking a task only sends a signal; we must not delete
     # files until the worker is confirmed stopped to avoid racing with file I/O.
-    if job.status == "cancelling" and _task_is_stopped(job.task_id):
-        _cleanup_job_files(job)
-        job.status = "failure"
-        job.message = "Job cancelled by user."
-        db.session.commit()
+    # If the job is in cancelling state and the worker has terminally acknowledged
+    # (SUCCESS/FAILURE), finalize as cancelled and clean up. Do NOT finalize on
+    # REVOKED/PENDING/STARTED/unknown - a running task may still be using files.
+    if job.status == "cancelling" and (not job.task_id or _task_is_stopped(job.task_id)):
+        _finalize_cancelled_job(job)
+        db.session.refresh(job)
 
     return render_template(
         "tools/job_status.html",
@@ -996,7 +1006,7 @@ def job_events(job_id):
                             last_heartbeat = time.time()
                             yield ": heartbeat\n\n"
 
-                        if current_job.status in ("success", "failure"):
+                        if current_job.status in ("success", "failure", "cancelled"):
                             db.session.remove()
                             break
 
@@ -1082,17 +1092,13 @@ def job_delete(job_id):
     if job.user_id != current_user.id:
         abort(403)
 
-    if job.status in ("pending", "running", "cancelling") and job.task_id:
-        # Cooperative cancellation: ask Celery to revoke queued delivery, but do
-        # NOT terminate worker processes programmatically. The worker task checks
-        # cancellation checkpoints and stops its own managed subprocesses.
-        try:
-            from extensions import celery
-            celery.control.revoke(job.task_id, terminate=False)
-        except Exception:
-            pass
+    if job.status in ("pending", "running"):
+        # Request cooperative cancellation; do not terminate worker processes.
+        job.status = "cancelling"
+        job.message = "Cancelling before deletion..."
+        db.session.commit()
 
-    # Only clean up files when the task is confirmed stopped, or no task handle.
+    # Only clean up/delete when the task is confirmed stopped, or there is no task handle.
     if job.task_id and not _task_is_stopped(job.task_id):
         if job.status != "cancelling":
             job.status = "cancelling"
@@ -1110,7 +1116,7 @@ def job_delete(job_id):
     db.session.delete(job)
     db.session.commit()
     flash("Job deleted.", "success")
-    # Safe redirect: use referrer only if it's a same‑site URL
+    # Safe redirect: use referrer only if it's a same-origin URL
     referrer = request.referrer
     safe_url = _safe_redirect_url(referrer, url_for("tools.history"))
     return redirect(safe_url)
@@ -1136,13 +1142,13 @@ def _task_is_stopped(task_id):
     """True if the Celery task is confirmed no longer running.
 
     Celery states: PENDING, RECEIVED, STARTED, RETRY, FAILURE, SUCCESS, REVOKED.
-    REVOKED means the worker acknowledged revocation; SUCCESS/FAILURE are terminal.
-    With cooperative cancellation (no terminate=True), a running task may remain
-    STARTED until it reaches a checkpoint and exits; we therefore treat only
-    terminal/acknowledged-stopped states as safe for file cleanup.
+    REVOKED is NOT proof that an already-running prefork task/process exited
+    (cooperative revoke does not terminate running tasks). Only SUCCESS/FAILURE
+    are terminal worker acknowledgments that the task function returned/raised.
+    Unknown/None is also not proof of stop.
     """
     state = _celery_task_state(task_id)
-    return state in (None, "REVOKED", "FAILURE", "SUCCESS")
+    return state in ("SUCCESS", "FAILURE")
 
 
 def _finalize_cancelled_job(job):
@@ -1161,13 +1167,16 @@ def _finalize_cancelled_job(job):
 
 
 def _maybe_finalize_cancel(job) -> bool:
-    """Try to finalize a cancelling job cooperatively.
+    """Request cancellation; finalize only when stop is actually confirmed.
 
-    - Revokes queued delivery (terminate=False) so pending tasks do not start.
-    - Never programmatically terminates worker processes. Running tasks must
-      cooperate by checking cancellation checkpoints and stopping their own
-      managed subprocesses.
-    - Cleans up files only after the task is confirmed stopped.
+    - Sets/keeps DB status as 'cancelling' (caller does this) so workers see it.
+    - Does NOT revoke/terminate worker processes. Running tasks must cooperate by
+      checking cancellation checkpoints and stopping their own managed subprocesses.
+    - Does NOT finalize/clean based on Celery REVOKED/PENDING/STARTED/unknown state.
+      A running prefork task can still be executing even after a revoke() call.
+    - Finalizes only when there is no task handle (never dispatched) or when the
+      worker has terminally acknowledged completion (SUCCESS/FAILURE) and the
+      process is no longer running.
 
     Returns True if finalized, False if worker has not yet acknowledged stop.
     """
@@ -1175,15 +1184,12 @@ def _maybe_finalize_cancel(job) -> bool:
         _finalize_cancelled_job(job)
         return True
 
-    try:
-        from extensions import celery
-        celery.control.revoke(job.task_id, terminate=False)
-    except Exception:
-        pass
-
-    if _task_is_stopped(job.task_id):
+    state = _celery_task_state(job.task_id)
+    if state in ("SUCCESS", "FAILURE"):
+        # Worker has terminally acknowledged; task function exited, process stopped.
         _finalize_cancelled_job(job)
         return True
+    # PENDING/RECEIVED/STARTED/REVOKED/unknown: not safe proof of process stop.
     return False
 
 

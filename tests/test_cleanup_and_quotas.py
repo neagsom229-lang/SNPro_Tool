@@ -307,16 +307,19 @@ def test_task_stopped_state_mapping(app):
 
     flask_app = app["app"]
     with flask_app.app_context():
+        # REVOKED is NOT proof an active prefork process exited (Phase 7.6.1).
         with patch("app.tools.routes._celery_task_state", return_value="REVOKED"):
-            assert _task_is_stopped("task-1") is True
+            assert _task_is_stopped("task-1") is False
         with patch("app.tools.routes._celery_task_state", return_value="STARTED"):
+            assert _task_is_stopped("task-1") is False
+        with patch("app.tools.routes._celery_task_state", return_value="PENDING"):
+            assert _task_is_stopped("task-1") is False
+        with patch("app.tools.routes._celery_task_state", return_value=None):
             assert _task_is_stopped("task-1") is False
         with patch("app.tools.routes._celery_task_state", return_value="SUCCESS"):
             assert _task_is_stopped("task-1") is True
         with patch("app.tools.routes._celery_task_state", return_value="FAILURE"):
             assert _task_is_stopped("task-1") is True
-        with patch("app.tools.routes._celery_task_state", return_value=None):
-            assert _task_is_stopped(None) is True
 
 
 def test_cleanup_job_files_idempotent(app, client):

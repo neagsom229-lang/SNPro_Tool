@@ -100,36 +100,30 @@ def test_run_job_command_success(app):
         assert "ok" in (res.stdout or "")
 
 
-def test_maybe_finalize_cancel_uses_revoke_without_terminate(app, monkeypatch):
+def test_maybe_finalize_cancel_does_not_finalize_until_terminal_ack(app, monkeypatch):
     from app.tools import routes as routes_mod
 
     flask_app = app["app"]
     u1_id = app["user1_id"]
-    calls = []
-
-    class FakeControl:
-        def revoke(self, task_id, terminate=False, **kwargs):
-            calls.append({"task_id": task_id, "terminate": terminate})
-
-    class FakeCelery:
-        control = FakeControl()
-
-    monkeypatch.setattr("extensions.celery", FakeCelery(), raising=False)
 
     with flask_app.app_context():
         job = Job(user_id=u1_id, tool="qr_code", status="cancelling", task_id="task-123")
         db.session.add(job)
         db.session.commit()
-        # Task still running -> cooperative cancel should not finalize.
-        monkeypatch.setattr(routes_mod, "_celery_task_state", lambda tid: "STARTED")
-        finalized = routes_mod._maybe_finalize_cancel(job)
-        assert finalized is False
-        assert calls
-        assert all(c["terminate"] is False for c in calls)
-        # Once stopped, finalize should succeed.
+        # Running/revoked/unknown are NOT proof process stopped.
+        for state in ("STARTED", "REVOKED", "PENDING", "RECEIVED", None):
+            monkeypatch.setattr(routes_mod, "_celery_task_state", lambda tid, s=state: s)
+            finalized = routes_mod._maybe_finalize_cancel(job)
+            db.session.refresh(job)
+            assert finalized is False
+            assert job.status == "cancelling"
+            assert job.task_id == "task-123"
+        # Terminal worker acknowledgment -> safe to finalize.
         monkeypatch.setattr(routes_mod, "_celery_task_state", lambda tid: "SUCCESS")
         finalized = routes_mod._maybe_finalize_cancel(job)
         assert finalized is True
+        db.session.refresh(job)
+        assert job.status == "cancelled"
 
 
 def test_job_delete_does_not_delete_while_task_running(app, client, monkeypatch):

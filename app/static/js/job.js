@@ -22,7 +22,7 @@
     if (data.status === "success" && data.has_result && downloadWrap) {
       downloadWrap.classList.remove("d-none");
     }
-    return data.status === "success" || data.status === "failure";
+    return data.status === "success" || data.status === "failure" || data.status === "cancelled";
   }
 
 async function poll() {

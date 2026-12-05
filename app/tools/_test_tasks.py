@@ -32,7 +32,7 @@ if os.environ.get("SNPRO_TEST_TASKS") == "1":
         os.makedirs(out_dir, exist_ok=True)
         out_file = os.path.join(out_dir, "out.mp4")
         cmd = [
-            "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=black:s=160x120:d=120",
+            "ffmpeg", "-y", "-re", "-f", "lavfi", "-i", "color=c=black:s=320x240:d=600",
             "-vf", "format=yuv420p", "-c:v", "libx264", "-preset", "ultrafast", out_file,
         ]
         try:
