@@ -139,6 +139,13 @@ def assert_image_valid(path):
     img = Image.open(path)
     assert img.size[0] > 0 and img.size[1] > 0
 
+def assert_rgba_alpha_valid(path):
+    img = Image.open(path)
+    assert img.size[0] > 0 and img.size[1] > 0
+    assert img.mode == "RGBA", f"Expected RGBA image mode, got {img.mode}"
+    alpha = np.array(img.getchannel("A"))
+    assert alpha.min() < alpha.max(), "Alpha channel is uniform (all transparent or all opaque)"
+
 @patch("gtts.gTTS.save")
 def test_text_to_speech(mock_gtts_save, auth_client, app):
     def fake_save(out_path):
@@ -286,21 +293,21 @@ def test_background_remover_real(auth_client, tiny_fixtures, app):
     try:
         from rembg import new_session
         new_session("u2netp")
-    except Exception:
-        pytest.skip("model not downloaded")
+    except Exception as e:
+        pytest.skip(f"rembg model u2netp not downloaded or load failed: {e}")
 
     with open(tiny_fixtures["pngs"][0], "rb") as f:
         res = auth_client.post("/tools/background-remover", data={"image": (f, "test_0.png")}, content_type="multipart/form-data", follow_redirects=True)
     assert res.status_code == 200
-    verify_job_success(auth_client, app, lambda p: assert_image_valid(p))
+    verify_job_success(auth_client, app, lambda p: assert_rgba_alpha_valid(p))
 
 # Real local test for background replacer (rembg)
 def test_background_replacer_real(auth_client, tiny_fixtures, app):
     try:
         from rembg import new_session
         new_session("u2netp")
-    except Exception:
-        pytest.skip("model not downloaded")
+    except Exception as e:
+        pytest.skip(f"rembg model u2netp not downloaded or load failed: {e}")
 
     with open(tiny_fixtures["pngs"][0], "rb") as f1, open(tiny_fixtures["pngs"][1], "rb") as f2:
         res = auth_client.post("/tools/background-replacer", data={"subject": (f1, "subj.png"), "background": (f2, "bg.png"), "light_direction": "left"}, content_type="multipart/form-data", follow_redirects=True)

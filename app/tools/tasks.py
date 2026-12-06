@@ -42,6 +42,12 @@ def _friendly_error(prefix, exc):
         msg = msg[:300] + "..."
     return f"{prefix}: {msg}"
 
+def handle_task_failure(job_id, prefix, exc, out_dir=None):
+    if out_dir and os.path.exists(out_dir):
+        shutil.rmtree(out_dir, ignore_errors=True)
+    msg = _friendly_error(prefix, exc)
+    _set(job_id, status="failure", message=msg, error_message=str(exc))
+
 # ----- Import helpers from other modules -----
 from app.tools.speech_helpers import (  # noqa: E402
     transcribe_audio, translate_text, synthesize_speech,
@@ -640,7 +646,10 @@ def task_images_to_video(self, job_id, images_dir, fps, audio_path, out_dir,
 
         _set(job_id, progress=85, message="Rendering final video...")
         out_file = os.path.join(out_dir, "slideshow.mp4")
-        final_clip.write_videofile(out_file, codec="libx264", audio_codec="aac", logger=None, threads=4, fps=int(fps))
+        final_clip.write_videofile(
+            out_file, codec="libx264", audio_codec="aac", logger=None, threads=4, fps=int(fps),
+            preset="veryfast", ffmpeg_params=["-crf", "23", "-movflags", "+faststart"]
+        )
 
         message = "Done" + (" (captions.srt generated)" if srt_path else "")
         _set(job_id, status="success", progress=100, message=message, result_path=_rel(out_file))
@@ -1003,7 +1012,7 @@ def _ffmpeg_encode(in_path, out_path, vf_filter, out_fps, hwaccel_in, hwaccel_ou
         cmd += ["-vf", vf_filter]
     if out_fps:
         cmd += ["-r", str(out_fps)]
-    cmd += [*hwaccel_out, "-preset", "medium", "-crf", str(crf), "-c:a", "copy", out_path]
+    cmd += [*hwaccel_out, "-preset", "medium", "-crf", str(crf), "-c:a", "copy", "-movflags", "+faststart", out_path]
     subprocess.run(cmd, check=True, capture_output=True, text=True)
     return out_path
 
@@ -1196,10 +1205,10 @@ def translate_speech_task(self, job_id: int, source_audio_path: str, target_lang
         }
         db.session.commit()
 
-        output_dir = os.path.join("app", "static", "generated", "speech_translator")
-        os.makedirs(output_dir, exist_ok=True)
+        out_dir = os.path.join(current_app.config["STORAGE_ROOT"], str(job.user_id), "outputs", "speech_translator", str(job_id))
+        os.makedirs(out_dir, exist_ok=True)
         output_filename = f"job_{job_id}_translated.mp3"
-        output_path = os.path.join(output_dir, output_filename)
+        output_path = os.path.join(out_dir, output_filename)
 
         tts_result = synthesize_speech(
             translation.translated_text,
@@ -1667,21 +1676,17 @@ def cleanup_old_jobs(days: int = 7):
                             except Exception as e:
                                 current_app.logger.warning(f"cleanup failed for {dpath}: {e}")
 
-    # Delete expired Job rows in batches of 100 and only for status in (success, failure)
+    # Delete expired Job rows and only for status in (success, failure)
     deleted_count = 0
-    while True:
-        old_jobs = Job.query.filter(
-            Job.created_at < cutoff,
-            Job.status.in_(("success", "failure"))
-        ).limit(100).all()
-        if not old_jobs:
-            break
-        for job in old_jobs:
-            try:
-                db.session.delete(job)
-                deleted_count += 1
-            except Exception as e:
-                current_app.logger.error(f"Failed to cleanup job {job.id}: {e}")
+    all_finished_jobs = Job.query.filter(Job.status.in_(("success", "failure"))).all()
+    old_jobs = [j for j in all_finished_jobs if j.created_at and ensure_utc(j.created_at) < cutoff]
+    for job in old_jobs:
+        try:
+            db.session.delete(job)
+            deleted_count += 1
+        except Exception as e:
+            current_app.logger.error(f"Failed to cleanup job {job.id}: {e}")
+    if old_jobs:
         db.session.commit()
 
     if deleted_count > 0:
@@ -1693,30 +1698,36 @@ def watchdog_stuck_jobs():
     """
     Celery beat task to mark stuck jobs as failed:
     - pending jobs older than 2 hours (7200s) based on created_at.
-    - running jobs older than task_time_limit + 300 seconds (2200s) based on updated_at.
+    - running jobs older than task_time_limit + 300 seconds based on updated_at.
     Uses timezone-aware utcnow().
     """
     from datetime import timedelta
     now = utcnow()
     pending_cutoff = now - timedelta(hours=2)
-    running_cutoff = now - timedelta(seconds=2200)
 
     stuck_pending = Job.query.filter(
         Job.status == "pending",
         Job.created_at < pending_cutoff
     ).all()
 
-    stuck_running = Job.query.filter(
-        Job.status == "running",
-        Job.updated_at < running_cutoff
-    ).all()
+    running_jobs = Job.query.filter(Job.status == "running").all()
 
     count = 0
-    for job in stuck_pending + stuck_running:
+    for job in stuck_pending:
         job.status = "failure"
         job.message = "Job timed out or worker crashed"
         job.error_message = "Job timed out or worker crashed"
         count += 1
+
+    heavy_tools = {"auto_edit_video", "video_enhancer", "images_to_video", "video_speech_translator"}
+    for job in running_jobs:
+        t_limit = 1900 if job.tool in heavy_tools else 660
+        cutoff = now - timedelta(seconds=t_limit + 300)
+        if job.updated_at and ensure_utc(job.updated_at) < cutoff:
+            job.status = "failure"
+            job.message = "Job timed out or worker crashed"
+            job.error_message = "Job timed out or worker crashed"
+            count += 1
 
     if count > 0:
         db.session.commit()

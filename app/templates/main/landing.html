@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="{{ static_url('css/pages/landing.css') }}">
   {# Swiper CSS only - AOS is already loaded once, globally, by base.html #}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-  <style>
+  <style nonce="{{ csp_nonce }}">
     /* Additional carousel polish */
     .tools-swiper .swiper-slide {
       height: auto;
@@ -61,7 +61,7 @@
       <h1 class="display-5 fw-bold mb-3" data-aos="fade-right" data-aos-delay="100">
         A small media toolkit that does the boring work for you.
       </h1>
-      <p class="text-body-secondary mb-4" style="max-width:60ch;" data-aos="fade-right" data-aos-delay="200">
+      <p class="text-body-secondary mb-4 hero-desc" data-aos="fade-right" data-aos-delay="200">
         Download a video, transcribe a voice note, pull frames from a clip, turn a PDF into
         something editable, cut a subject out of a photo, repair an old picture, strip or swap a
         video's audio, sharpen up footage, print a QR code, or read text out loud —
@@ -73,7 +73,7 @@
       </div>
     </div>
     <div class="col-lg-6">
-      <div id="hero3DContainer" class="rounded-4 overflow-hidden shadow-sm" style="min-height: 380px; aspect-ratio: 4 / 3; position: relative;" aria-label="Interactive 3D media pipeline visualization"></div>
+      <div id="hero3DContainer" class="rounded-4 overflow-hidden shadow-sm hero-3d-box" aria-label="Interactive 3D media pipeline visualization"></div>
     </div>
   </div>
 

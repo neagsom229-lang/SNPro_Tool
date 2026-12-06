@@ -5,8 +5,7 @@
 export function setupFallback(container) {
   if (!container) return;
   container.innerHTML = `
-    <div class="hero-3d-fallback d-flex align-items-center justify-content-center h-100 rounded-4 p-4"
-         style="background: var(--surface); border: 1px dashed var(--border); min-height: 320px;">
+    <div class="hero-3d-fallback d-flex align-items-center justify-content-center h-100 rounded-4 p-4">
       <div class="text-center">
         <div class="mb-3">
           <i class="bi bi-box-seam fs-1 text-accent" aria-hidden="true"></i>

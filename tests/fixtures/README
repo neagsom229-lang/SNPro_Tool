@@ -1,0 +1,5 @@
+# Test Fixtures README
+
+## sample_speech.wav
+- **Source:** Generated programmatically / self-recorded sample speech tone for testing speech recognition and translation tasks.
+- **License:** CC0 (Public Domain / Test Fixture).

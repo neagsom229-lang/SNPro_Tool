@@ -436,8 +436,7 @@ export class Hero3DScene {
   renderStaticFallback() {
     if (!this.container) return;
     this.container.innerHTML = `
-      <div class="d-flex align-items-center justify-content-center h-100 rounded-4 p-4"
-           style="background: var(--surface); border: 1px solid var(--border); min-height: 380px;">
+      <div class="hero-3d-box d-flex align-items-center justify-content-center h-100 rounded-4 p-4">
         <div class="text-center">
           <div class="mb-3 text-accent fs-1"><i class="bi bi-box-seam"></i></div>
           <h5 class="display-font mb-1">SNPro 3D Hero Scene</h5>

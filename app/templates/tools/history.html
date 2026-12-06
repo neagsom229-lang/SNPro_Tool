@@ -38,7 +38,7 @@
               </a>
             {% endif %}
             <form method="post" action="{{ url_for('tools.job_delete', job_id=job.id) }}"
-                  onsubmit="return confirm('Delete this job and its files?');">
+                  data-confirm="Delete this job and its files?">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete job">
                 <i class="bi bi-trash" aria-hidden="true"></i>
@@ -67,4 +67,17 @@
   </div>
 </div>
 
+{% endblock %}
+
+{% block extra_scripts %}
+<script nonce="{{ csp_nonce }}">
+  document.addEventListener('submit', function(e) {
+    const form = e.target;
+    if (form && form.dataset && form.dataset.confirm) {
+      if (!window.confirm(form.dataset.confirm)) {
+        e.preventDefault();
+      }
+    }
+  });
+</script>
 {% endblock %}

@@ -4,6 +4,7 @@ import uuid
 import qrcode
 import json
 import threading
+from PIL import Image
 from flask import (
     Blueprint, render_template, request, redirect, url_for, flash,
     jsonify, send_from_directory, current_app, abort, Response, stream_with_context
@@ -34,6 +35,66 @@ tools_bp = Blueprint("tools", __name__, url_prefix="/tools")
 
 def _ext_ok(filename, allowed):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in allowed
+
+
+def _validate_and_save_upload(file_storage, tool, allowed_exts, max_size_mb=500, check_type=None):
+    if not file_storage or not file_storage.filename:
+        flash("No file selected.", "danger")
+        return None
+
+    orig_filename = file_storage.filename
+    if ".." in orig_filename or "/" in orig_filename or "\\" in orig_filename:
+        flash("Invalid file path.", "danger")
+        return None
+
+    filename = secure_filename(orig_filename)
+    if not filename or "." not in filename:
+        flash("Invalid filename.", "danger")
+        return None
+
+    parts = filename.lower().split(".")
+    ext = parts[-1]
+    if ext not in allowed_exts:
+        flash(f"Invalid file extension '.{ext}'. Allowed: {', '.join(sorted(allowed_exts))}", "danger")
+        return None
+    if len(parts) > 2 and parts[-2] in {"php", "exe", "sh", "bat", "js", "html", "py", "sql"}:
+        flash("Suspicious double extension detected.", "danger")
+        return None
+
+    file_storage.stream.seek(0, os.SEEK_END)
+    size = file_storage.stream.tell()
+    file_storage.stream.seek(0)
+    if size == 0:
+        flash("Uploaded file is empty (0 bytes).", "danger")
+        return None
+
+    if size > max_size_mb * 1024 * 1024:
+        flash(f"File is too large ({size / (1024*1024):.1f}MB). Max allowed is {max_size_mb}MB.", "danger")
+        return None
+
+    stream = file_storage.stream
+    header = stream.read(512)
+    stream.seek(0)
+
+    if check_type == "image" or ext in current_app.config.get("ALLOWED_IMAGE_EXT", {"png", "jpg", "jpeg", "webp", "bmp"}):
+        try:
+            img = Image.open(stream)
+            img.verify()
+            width, height = img.size
+            if width > 10000 or height > 10000:
+                flash("Image dimensions exceed maximum allowed (10000x10000px).", "danger")
+                return None
+        except Exception:
+            flash("Corrupt or invalid image file.", "danger")
+            return None
+        finally:
+            stream.seek(0)
+    elif check_type == "pdf" or ext in current_app.config.get("ALLOWED_PDF_EXT", {"pdf"}):
+        if not header.startswith(b"%PDF-"):
+            flash("Invalid PDF file format.", "danger")
+            return None
+
+    return _save_upload(file_storage, tool)
 
 
 def _save_upload(file_storage, tool, subfolder="uploads"):
@@ -176,11 +237,12 @@ def pdf_to_word():
         if not file or file.filename == "":
             flash("Please choose a PDF file.", "warning")
             return redirect(url_for("tools.pdf_to_word"))
-        if not _ext_ok(file.filename, current_app.config["ALLOWED_PDF_EXT"]):
-            flash("Please upload a .pdf file.", "danger")
+
+        allowed_exts = current_app.config.get("ALLOWED_PDF_EXT", {"pdf"})
+        path = _validate_and_save_upload(file, "pdf_to_word", allowed_exts, check_type="pdf")
+        if not path:
             return redirect(url_for("tools.pdf_to_word"))
 
-        path = _save_upload(file, "pdf_to_word")
         job = _new_job("pdf_to_word", label=file.filename)
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "pdf_to_word", str(job.id))
         result = tasks.task_pdf_to_word.delay(job.id, path, out_dir)
@@ -744,6 +806,30 @@ def job_delete(job_id):
     referrer = request.referrer
     safe_url = _safe_redirect_url(referrer, url_for("tools.history"))
     return redirect(safe_url)
+
+
+@tools_bp.route("/job/<int:job_id>/cancel", methods=["POST"])
+@login_required
+def job_cancel(job_id):
+    job = db.get_or_404(Job, job_id)
+    if job.user_id != current_user.id:
+        abort(403)
+
+    if job.status in ("pending", "running"):
+        job.status = "failure"
+        job.message = "Job cancelled by user."
+        db.session.commit()
+        if job.task_id:
+            try:
+                from extensions import celery
+                celery.control.revoke(job.task_id, terminate=True)
+            except Exception:
+                pass
+        flash("Job has been cancelled.", "info")
+    else:
+        flash("Job cannot be cancelled (already completed or failed).", "warning")
+
+    return redirect(url_for("tools.job_view", job_id=job.id))
 
 
 # ---------------------------------------------------------------------------

@@ -1,147 +1,38 @@
-{% extends "base.html" %}
+{% extends "tools/_tool_layout.html" %}
 
-{% block extra_head %}
-  <link rel="stylesheet" href="{{ static_url('css/pages/tool.css') }}">
-{% endblock %}
 {% block title %}Video Downloader · SNPro{% endblock %}
+{% block tool_icon %}<i class="bi bi-cloud-arrow-down"></i>{% endblock %}
+{% block tool_title %}Video Downloader{% endblock %}
+{% block tool_description %}Paste a YouTube, Facebook, or TikTok link. Runs in the background with live progress.{% endblock %}
 
-{% block content %}
-<div class="container py-5">
+{% block form_enctype %}application/x-www-form-urlencoded{% endblock %}
 
-  <div class="d-flex align-items-center gap-3 mb-4" data-aos="fade-up">
-    <div class="tool-icon-badge">
-      <i class="bi bi-cloud-arrow-down"></i>
+{% block form_content %}
+<div class="mb-3">
+  <label for="url" class="form-label fw-semibold">Video URL</label>
+  <input type="url" class="form-control" id="url" name="url" placeholder="https://..." required>
+</div>
+<div class="mb-4">
+  <label class="form-label fw-semibold">Save as</label>
+  <div class="d-flex gap-3">
+    <div class="form-check">
+      <input class="form-check-input" type="radio" name="mode" id="modeVideo" value="video" checked>
+      <label class="form-check-label" for="modeVideo">Video (MP4)</label>
     </div>
-    <div>
-      <h1 class="h3 mb-1">Video Downloader</h1>
-      <p class="text-secondary mb-0">Paste a YouTube, Facebook, or TikTok link. Runs in the background with live progress.</p>
-    </div>
-  </div>
-
-  <div class="row g-4">
-    <div class="col-lg-8">
-      <div class="card shadow-sm border-0" data-aos="fade-up" data-aos-delay="50">
-        <div class="card-body p-4">
-          <form method="post">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <div class="mb-3">
-              <label for="url" class="form-label fw-semibold">Video URL</label>
-              <input type="url" class="form-control" id="url" name="url" placeholder="https://..." required>
-            </div>
-            <div class="mb-4">
-              <label class="form-label fw-semibold">Save as</label>
-              <div class="d-flex gap-3">
-                <div class="form-check">
-                  <input class="form-check-input" type="radio" name="mode" id="modeVideo" value="video" checked>
-                  <label class="form-check-label" for="modeVideo">Video (MP4)</label>
-                </div>
-                <div class="form-check">
-                  <input class="form-check-input" type="radio" name="mode" id="modeMp3" value="mp3">
-                  <label class="form-check-label" for="modeMp3">Audio only (MP3)</label>
-                </div>
-              </div>
-            </div>
-            <button type="submit" class="btn btn-accent w-100">Start download</button>
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-lg-4">
-      <div class="card border-0 bg-body-tertiary" data-aos="fade-up" data-aos-delay="100">
-        <div class="card-body p-4">
-          <h2 class="h6 mb-3">How it works</h2>
-          <p class="small text-secondary mb-0">We use yt‑dlp to fetch videos from hundreds of sites. Your download runs in the background via Celery – you can track progress on the job page.</p>
-        </div>
-      </div>
-      <div class="card border-0 bg-body-tertiary mt-3" data-aos="fade-up" data-aos-delay="150">
-        <div class="card-body p-4">
-          <h2 class="h6 mb-2">Tips</h2>
-          <p class="small text-secondary mb-0">Some sites (like TED) require cookies – ensure they are exported if downloads fail.</p>
-        </div>
-      </div>
+    <div class="form-check">
+      <input class="form-check-input" type="radio" name="mode" id="modeMp3" value="mp3">
+      <label class="form-check-label" for="modeMp3">Audio only (MP3)</label>
     </div>
   </div>
 </div>
-
-<style>
-  .tool-icon-badge { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: var(--bs-primary-bg-subtle, rgba(13,110,253,.12)); color: var(--bs-primary); font-size: 1.4rem; }
-</style>
 {% endblock %}
 
-{% block extra_scripts %}
-{{ super() }}
-<script nonce="{{ csp_nonce }}">
-(function () {
-  // --- Keyboard-accessible dropzones + visible "file selected" confirmation ---
-  document.querySelectorAll('.upload-dropzone[data-for]').forEach(function (zone) {
-    var input = document.getElementById(zone.getAttribute('data-for'));
-    if (!input) return;
+{% block submit_label %}Start download{% endblock %}
 
-    zone.setAttribute('role', 'button');
-    zone.setAttribute('tabindex', '0');
-    if (!zone.hasAttribute('aria-label')) {
-      zone.setAttribute('aria-label', 'Upload ' + (input.name || 'file'));
-    }
+{% block how_it_works %}
+<p class="mb-0">We use yt‑dlp to fetch videos from hundreds of sites. Your download runs in the background via Celery – you can track progress on the job page.</p>
+{% endblock %}
 
-    zone.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        input.click();
-      }
-    });
-    zone.addEventListener('click', function (e) {
-      if (e.target.tagName !== 'INPUT') input.click();
-    });
-
-    ['dragenter', 'dragover'].forEach(function (evt) {
-      zone.addEventListener(evt, function (e) {
-        e.preventDefault();
-        zone.classList.add('dragover');
-      });
-    });
-    ['dragleave', 'drop'].forEach(function (evt) {
-      zone.addEventListener(evt, function (e) {
-        e.preventDefault();
-        zone.classList.remove('dragover');
-      });
-    });
-    zone.addEventListener('drop', function (e) {
-      var files = e.dataTransfer.files;
-      if (files && files.length) {
-        input.files = files;
-        input.dispatchEvent(new Event('change'));
-      }
-    });
-
-    input.addEventListener('change', function () {
-      var label = zone.querySelector('.dz-filename');
-      if (input.files && input.files.length) {
-        if (!label) {
-          label = document.createElement('p');
-          label.className = 'dz-filename small fw-semibold text-accent mt-2 mb-0';
-          zone.appendChild(label);
-        }
-        var names = Array.from(input.files).map(function (f) { return f.name; }).join(', ');
-        label.textContent = '\u2713 ' + names;
-      } else if (label) {
-        label.remove();
-      }
-    });
-  });
-
-  // --- Submit button: disable + spinner instead of silently sitting there ---
-  document.querySelectorAll('form').forEach(function (form) {
-    form.addEventListener('submit', function () {
-      var btn = form.querySelector('button[type="submit"]');
-      if (btn && !btn.disabled) {
-        btn.dataset.originalText = btn.innerHTML;
-        btn.disabled = true;
-        btn.setAttribute('aria-busy', 'true');
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Processing\u2026';
-      }
-    });
-  });
-})();
-</script>
+{% block tips %}
+<p class="mb-0">Some sites (like TED) require cookies – ensure they are exported if downloads fail.</p>
 {% endblock %}

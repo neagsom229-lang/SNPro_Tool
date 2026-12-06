@@ -107,7 +107,7 @@ def _moviepy_replace_audio(video_path, new_audio_path, output_video_path):
     # for a fallback path; the primary ffmpeg path handles this properly.
 
     final = video.set_audio(new_audio)
-    final.write_videofile(output_video_path, codec="libx264", audio_codec="aac", logger=None)
+    final.write_videofile(output_video_path, codec="libx264", audio_codec="aac", logger=None, preset="veryfast", ffmpeg_params=["-crf", "23", "-movflags", "+faststart"])
     video.close()
     new_audio.close()
     return output_video_path
