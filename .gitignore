@@ -17,3 +17,5 @@ test_*.db
 bench_inputs/
 bench_out/
 
+
+test_output.txt

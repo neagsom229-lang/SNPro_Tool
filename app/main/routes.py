@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, redirect, url_for, request, flash,
 from flask_login import login_required, current_user
 from sqlalchemy import func
 from app.auth.forms import MIN_PASSWORD_LENGTH
+from app.admin.routes import admin_required
 from sqlalchemy.exc import IntegrityError
 import os
 
@@ -121,7 +122,84 @@ TOOLS = [
         "ai": True,  # Whisper captions
     },
 ]
- 
+
+# ---- Single source of truth: category + actual Job.tool name ----
+# Avoid duplicating category definitions across Python and Jinja, and avoid
+# guessing which recorded jobs map to which tool.
+_TOOL_CATEGORY = {
+    "video-downloader": "Video",
+    "video-to-frames": "Video",
+    "images-to-video": "Video",
+    "video-enhancer": "Video",
+    "video-speech-translator": "Video",
+    "auto-edit-video": "Video",
+    "speech-to-text": "Audio",
+    "text-to-speech": "Audio",
+    "audio-remover": "Audio",
+    "speech-translator": "Audio",
+    "background-remover": "Image",
+    "background-replacer": "Image",
+    "photo-repair": "Image",
+    "pdf-to-word": "Document",
+    "qr-code": "Document",
+    "combine-pdf": "Document",
+}
+_TOOL_JOB_NAME = {
+    "video-downloader": "video_download",
+    "speech-to-text": "speech_to_text",
+    "video-to-frames": "video_to_frames",
+    "pdf-to-word": "pdf_to_word",
+    "images-to-video": "images_to_video",
+    "qr-code": "qr_code",
+    "text-to-speech": "text_to_speech",
+    "background-remover": "background_remover",
+    "background-replacer": "background_replacer",
+    "photo-repair": "photo_repair",
+    "audio-remover": "audio_remover",
+    "video-enhancer": "video_enhancer",
+    "speech-translator": "speech-translator",
+    "combine-pdf": "combine_pdf",
+    "video-speech-translator": "video_speech_translator",
+    "auto-edit-video": "auto_edit_video",
+}
+for _t in TOOLS:
+    _t.setdefault("category", _TOOL_CATEGORY.get(_t["slug"], "Document"))
+    _t.setdefault("job_tool", _TOOL_JOB_NAME.get(_t["slug"], _t["slug"]))
+
+# ---- Single source of truth: per-tool metadata (verified against actual backend) ----
+# NOTHING invented. `max_upload_size` = per-tool server enforcement where it exists;
+# otherwise "unknown" + GLOBAL request cap applies (`MAX_CONTENT_LENGTH`, default 500 MB,
+# `MAX_CONTENT_LENGTH_MB`). Per-tool `max_upload_size` is NOT a guess.
+TOOL_META = {
+    "video-downloader": {"accepted_inputs": "HTTP(S) URL (YouTube/Facebook/TikTok/…; yt-dlp supported sites)", "formats": "n/a (URL; not a file upload)", "max_upload_size": "n/a (no file upload; global request N/A; URL must be reachable)", "multiple": False, "output": "video MP4 or audio MP3", "processing": "Celery", "limitations": "Requires network; some sites need cookies; rate-limited 10/min; external yt-dlp."},
+    "speech-to-text": {"accepted_inputs": "audio file", "formats": "mp3,wav,m4a,ogg,flac,aac,wma,aiff,alac,opus,mp4 (ALLOWED_AUDIO_EXT; audio stream; `_ext_ok`-style check)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "transcript", "processing": "Celery (whisper queue)", "limitations": "Language selection; `MAX_ACTIVE_JOBS_PER_USER`; Whisper."},
+    "video-to-frames": {"accepted_inputs": "video file", "formats": "mp4,mov,mkv,avi,webm (ALLOWED_VIDEO_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "ZIP of frames", "processing": "Celery", "limitations": "`frame_rate`; ffmpeg."},
+    "pdf-to-word": {"accepted_inputs": "PDF", "formats": "pdf (ALLOWED_PDF_EXT + `%PDF-` check)", "max_upload_size": "500 MB per file + global request cap (`max_size_mb=500`)", "multiple": False, "output": ".docx Word", "processing": "Celery", "limitations": "Server re-validates; `MAX_ACTIVE_JOBS_PER_USER`."},
+    "images-to-video": {"accepted_inputs": "≥2 images + optional audio", "formats": "images png,jpg,jpeg,webp,bmp (ALLOWED_IMAGE_EXT); optional audio (saved; NOT server ext-checked); `_save` direct", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "slideshow video", "processing": "Celery", "limitations": "≥2 images; fps; Ken Burns; optional voice/script; external motion/voice/tts; `_save` (not `_validate_and_save_upload`)."},
+    "qr-code": {"accepted_inputs": "text or URL", "formats": "n/a (no file upload)", "max_upload_size": "n/a (no file; `MAX_TRANSLATE_CHARS` N/A); global request N/A", "multiple": False, "output": "QR PNG", "processing": "synchronous + job record", "limitations": "`_active_job_limit_ok`; `ERROR_CORRECT_H`."},
+    "text-to-speech": {"accepted_inputs": "text", "formats": "n/a (no file upload)", "max_upload_size": "no per-tool server cap; global request N/A; `MAX_TRANSLATE_CHARS` N/A here", "multiple": False, "output": "MP3", "processing": "synchronous + job record", "limitations": "language; gTTS external; `_active_job_limit_ok`."},
+    "background-remover": {"accepted_inputs": "image", "formats": "png,jpg,jpeg,webp,bmp (ALLOWED_IMAGE_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "transparent image", "processing": "Celery", "limitations": "on-device AI; `_ext_ok`."},
+    "background-replacer": {"accepted_inputs": "subject image + background image", "formats": "png,jpg,jpeg,webp,bmp (ALLOWED_IMAGE_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "composited image", "processing": "Celery", "limitations": "2 files; `light_direction`; rate-limited 10/min."},
+    "photo-repair": {"accepted_inputs": "image", "formats": "png,jpg,jpeg,webp,bmp (ALLOWED_IMAGE_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "restored image", "processing": "Celery", "limitations": "optional Real-ESRGAN; `_ext_ok`."},
+    "audio-remover": {"accepted_inputs": "video + optional replacement audio", "formats": "video mp4,mov,mkv,avi,webm; audio mp3,wav,m4a,ogg,flac,aac,wma,aiff,alac,opus,mp4 (ALLOWED_AUDIO_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "video (audio removed/replaced)", "processing": "Celery", "limitations": "rate-limited 10/min; replacement audio ext-checked."},
+    "video-enhancer": {"accepted_inputs": "video", "formats": "mp4,mov,mkv,avi,webm (ALLOWED_VIDEO_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "enhanced video ≤1080p", "processing": "Celery (heavy)", "limitations": "target/denoise/sharpen/fps; optional Real-ESRGAN/RIFE; rate-limited 6/min."},
+    "speech-translator": {"accepted_inputs": "audio", "formats": "mp3,wav,m4a,ogg,flac (ALLOWED_AUDIO_EXTENSIONS; `allowed_audio_file`)", "max_upload_size": "no explicit route cap; `MAX_UPLOAD_MB=50` in speech_helpers; global request cap applies; `MAX_TRANSLATE_CHARS=5000`", "multiple": False, "output": "translated speech", "processing": "Celery (whisper)", "limitations": "external translation + voice; target_lang; `MAX_TRANSLATE_CHARS`."},
+    "combine-pdf": {"accepted_inputs": "≥1 files ordered", "formats": "images png,jpg,jpeg,webp,bmp,gif; video mp4,mov,avi,mkv; text txt,md,csv,json; pdf (`_COMBINE_PDF_ALLOWED_EXT`)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "combined PDF", "processing": "Celery", "limitations": "order; page size/orientation/header/footer/page-numbers; rate-limited 10/min; NOTE video set differs from ALLOWED_VIDEO_EXT (+gif, −webm)."},
+    "video-speech-translator": {"accepted_inputs": "video", "formats": "mp4,mov,mkv,avi,webm (ALLOWED_VIDEO_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "dubbed video + optional subtitles", "processing": "Celery (whisper)", "limitations": "external translation/voice; generate_subtitles; rate-limited 6/min."},
+    "auto-edit-video": {"accepted_inputs": "≥1 video clips + optional music + optional template JSON", "formats": "video mp4,mov,mkv,avi,webm; music mp3,wav,m4a,ogg,flac,aac,wma,aiff,alac,opus,mp4; template .json", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "multi-format edited video", "processing": "Celery (heavy)", "limitations": "templates; trim; captions; auto-highlights; rate-limited 4/min; `MAX_ACTIVE...`."},
+}
+for _t in TOOLS:
+    _meta = TOOL_META.get(_t["slug"], {})
+    _t["metadata"] = {
+        "accepted_inputs": _meta.get("accepted_inputs", "unknown"),
+        "formats": _meta.get("formats", "unknown"),
+        "max_upload_size": _meta.get("max_upload_size", "unknown; global request cap applies"),
+        "multiple": _meta.get("multiple", False),
+        "output": _meta.get("output", "unknown"),
+        "processing": _meta.get("processing", "unknown"),
+        "limitations": _meta.get("limitations", ""),
+    }
+
  
 # ----- Search -----
 @main_bp.route('/search')
@@ -140,15 +218,15 @@ def about():
 
 @main_bp.route("/contact")
 def contact():
-    return render_template("main/settings.html", title="Contact", content="Contact us...")
+    return render_template("main/page.html", title="Contact", content="Contact us...", kind="contact")
 
 @main_bp.route("/terms")
 def terms():
-    return render_template("main/settings.html", title="Terms", content="Terms of Service...")
+    return render_template("main/page.html", title="Terms", content="Terms of Service...", kind="legal")
 
 @main_bp.route("/privacy")
 def privacy():
-    return render_template("main/settings.html", title="Privacy", content="Privacy Policy...")
+    return render_template("main/page.html", title="Privacy", content="Privacy Policy...", kind="legal")
 
 # ----- User account pages -----
 @main_bp.route("/profile", methods=['GET', 'POST'])
@@ -265,11 +343,31 @@ def dashboard():
         "storage_mb": round(storage_bytes / (1024 * 1024), 1),
     }
 
+    # Frequently used tools: real usage counts mapped back to the tool registry.
+    # No invented personalization; fall back to the first tools when no history.
+    usage_rows = (
+        db.session.query(Job.tool, func.count(Job.id))
+        .filter_by(user_id=current_user.id)
+        .group_by(Job.tool)
+        .order_by(func.count(Job.id).desc())
+        .all()
+    )
+    _by_job_name = {t["job_tool"]: t for t in TOOLS}
+    frequent_tools = [_by_job_name[name] for name, _count in usage_rows if name in _by_job_name][:4]
+    if not frequent_tools:
+        frequent_tools = TOOLS[:4]
+
     return render_template(
-        "main/dashboard.html", tools=TOOLS, jobs=recent_jobs, stats=stats
+        "main/dashboard.html",
+        tools=TOOLS,
+        jobs=recent_jobs,
+        stats=stats,
+        frequent_tools=frequent_tools,
     )
 
 @main_bp.route("/_debug/redis-url")
+@login_required
+@admin_required
 def _debug_redis_url():
     import os
     import re
@@ -280,52 +378,124 @@ def _debug_redis_url():
     return f"<pre>BROKER: {masked_broker}\nBACKEND: {masked_backend}</pre>"
 
 
+def _required_celery_queues(celery_app=None):
+    """Derive required Celery queues from actual routing/default config.
+
+    Source of truth: Celery task_routes + task_default_queue. Optional
+    CELERY_REQUIRED_QUEUES (comma-separated) can extend/override deployment needs.
+    """
+    queues = set()
+    conf = getattr(celery_app, "conf", None)
+    if conf is not None:
+        default_q = getattr(conf, "task_default_queue", None) or "light"
+        queues.add(str(default_q))
+        routes = getattr(conf, "task_routes", None) or {}
+        for value in routes.values():
+            if isinstance(value, dict):
+                q = value.get("queue")
+                if q:
+                    queues.add(str(q))
+            elif isinstance(value, str) and value:
+                queues.add(value)
+    if not queues:
+        queues.update({"light", "heavy", "whisper"})
+
+    configured = (current_app.config.get("CELERY_REQUIRED_QUEUES") or os.environ.get("CELERY_REQUIRED_QUEUES", "")).strip()
+    if configured:
+        queues.update({q.strip() for q in configured.split(",") if q.strip()})
+    return sorted(queues)
+
+
+def _inspect_celery_queue_coverage(celery_app, required_queues, timeout=1.0):
+    """Inspect worker queue subscriptions. Never raises raw broker/worker details."""
+    coverage = {
+        "required_queues": list(required_queues),
+        "workers_responding": False,
+        "workers_checked": 0,
+        "subscribed_queues": {q: False for q in required_queues},
+        "missing_queues": list(required_queues),
+        "ok": False,
+        "error": None,
+    }
+    try:
+        inspector = celery_app.control.inspect(timeout=timeout)
+        active_queues = inspector.active_queues() if inspector else None
+        if not active_queues:
+            coverage["error"] = "no_workers"
+            return coverage
+
+        coverage["workers_responding"] = True
+        coverage["workers_checked"] = len(active_queues)
+        subscribed = set()
+        for _worker_name, queues in active_queues.items():
+            for queue in (queues or []):
+                name = queue.get("name") if isinstance(queue, dict) else None
+                if name:
+                    subscribed.add(str(name))
+
+        for q in required_queues:
+            coverage["subscribed_queues"][q] = q in subscribed
+        coverage["missing_queues"] = [q for q in required_queues if q not in subscribed]
+        coverage["ok"] = len(coverage["missing_queues"]) == 0
+        return coverage
+    except Exception:
+        coverage["error"] = "inspection_failed"
+        return coverage
+
+
 @main_bp.route("/healthz")
 def healthz():
     """
-    Health check endpoint: checks DB, Redis, ffmpeg, ffprobe, and worker status.
-    Reports worker_status as 'ok', 'no workers', or 'unknown'.
-    Always returns 200 unless critical system components fail.
+    Liveness endpoint: Flask process is alive and can respond.
+
+    Reports dependency/worker state for operators, but does not claim background
+    processing is ready when required queues are missing.
     """
     from flask import jsonify
     import shutil
+
     status = {
+        "status": "alive",
         "db": "ok",
         "redis": "ok",
         "ffmpeg": "ok" if shutil.which("ffmpeg") else "not found",
         "ffprobe": "ok" if shutil.which("ffprobe") else "not found",
-        "worker_status": "unknown"
+        "worker_status": "unknown",
+        "queues": {},
     }
 
     try:
         db.session.execute(db.text("SELECT 1"))
-    except Exception as e:
-        status["db"] = f"error: {e}"
+    except Exception:
+        status["db"] = "error"
 
     try:
         from redis import Redis
         broker_url = current_app.config.get("CELERY_BROKER_URL", "redis://localhost:6379/0")
-        r = Redis.from_url(broker_url)
+        r = Redis.from_url(broker_url, socket_connect_timeout=1, socket_timeout=1)
         r.ping()
-    except Exception as e:
-        status["redis"] = f"error: {e}"
+    except Exception:
+        status["redis"] = "error"
 
     try:
         from extensions import celery as celery_app
-        i = celery_app.control.inspect(timeout=1.0)
-        active_queues = i.active_queues() if i else None
-        if active_queues:
-            worker_queues_ok = False
-            for worker, queues in active_queues.items():
-                q_names = [q.get('name') for q in queues]
-                if 'heavy' in q_names and 'light' in q_names:
-                    worker_queues_ok = True
-                    break
-            status["worker_status"] = "ok" if worker_queues_ok else "no workers (missing heavy/light queues)"
-        else:
+        required = _required_celery_queues(celery_app)
+        coverage = _inspect_celery_queue_coverage(celery_app, required, timeout=1.0)
+        status["queues"] = {
+            "required": coverage["required_queues"],
+            "subscribed": coverage["subscribed_queues"],
+            "missing": coverage["missing_queues"],
+        }
+        if coverage["ok"]:
+            status["worker_status"] = "ok"
+        elif coverage["error"] == "no_workers":
             status["worker_status"] = "no workers"
-    except Exception as e:
-        status["worker_status"] = f"unknown: {e}"
+        elif coverage["missing_queues"]:
+            status["worker_status"] = "missing required queues"
+        else:
+            status["worker_status"] = "unknown"
+    except Exception:
+        status["worker_status"] = "unknown"
 
     return jsonify(status), 200
 
@@ -333,52 +503,66 @@ def healthz():
 @main_bp.route("/readyz")
 def readyz():
     """
-    Readiness check endpoint: strict check requiring DB, Redis, ffmpeg, and worker.
+    Readiness endpoint: app is ready to provide advertised functionality.
+
+    Requires DB, Redis, ffmpeg, and worker coverage for all required queues.
     Returns 200 JSON on success, 503 JSON on failure.
     """
     from flask import jsonify
     import subprocess
-    status = {"db": "ok", "redis": "ok", "ffmpeg": "ok", "worker": "ok"}
-    ready = True
+
+    status = {
+        "ready": True,
+        "db": "ok",
+        "redis": "ok",
+        "ffmpeg": "ok",
+        "worker": "ok",
+        "queues": {},
+    }
 
     try:
         db.session.execute(db.text("SELECT 1"))
     except Exception:
-        ready = False
+        status["ready"] = False
         status["db"] = "error"
 
     try:
         from redis import Redis
         broker_url = current_app.config.get("CELERY_BROKER_URL", "redis://localhost:6379/0")
-        r = Redis.from_url(broker_url)
+        r = Redis.from_url(broker_url, socket_connect_timeout=1, socket_timeout=1)
         r.ping()
     except Exception:
-        ready = False
+        status["ready"] = False
         status["redis"] = "error"
 
     try:
-        subprocess.run(["ffmpeg", "-version"], capture_output=True, check=True)
+        subprocess.run(["ffmpeg", "-version"], capture_output=True, check=True, timeout=2)
     except Exception:
-        ready = False
+        status["ready"] = False
         status["ffmpeg"] = "error"
 
     try:
         from extensions import celery as celery_app
-        i = celery_app.control.inspect(timeout=1.0)
-        active_queues = i.active_queues() if i else None
-        worker_ok = False
-        if active_queues:
-            for worker, queues in active_queues.items():
-                q_names = [q.get('name') for q in queues]
-                if 'heavy' in q_names and 'light' in q_names:
-                    worker_ok = True
-                    break
-        if not worker_ok:
-            ready = False
+        required = _required_celery_queues(celery_app)
+        coverage = _inspect_celery_queue_coverage(celery_app, required, timeout=1.0)
+        status["queues"] = {
+            "required": coverage["required_queues"],
+            "subscribed": coverage["subscribed_queues"],
+            "missing": coverage["missing_queues"],
+        }
+        if not coverage["ok"]:
+            status["ready"] = False
             status["worker"] = "error"
+            if coverage["error"] == "no_workers":
+                status["worker_reason"] = "no workers"
+            elif coverage["error"] == "inspection_failed":
+                status["worker_reason"] = "inspection failed"
+            else:
+                status["worker_reason"] = "missing required queues"
     except Exception:
-        ready = False
+        status["ready"] = False
         status["worker"] = "error"
+        status["worker_reason"] = "inspection failed"
 
-    code = 200 if ready else 503
+    code = 200 if status["ready"] else 503
     return jsonify(status), code

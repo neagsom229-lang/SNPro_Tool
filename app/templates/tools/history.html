@@ -3,80 +3,119 @@
 {% block extra_head %}
   <link rel="stylesheet" href="{{ static_url('css/pages/tool.css') }}">
 {% endblock %}
-{% block title %}History — SNPro{% endblock %}
+{% block title %}History � SNPro{% endblock %}
 {% block content %}
 
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+<div class="history-workspace">
+  <header class="hist-header">
     <div>
       <div class="hero-index">HISTORY</div>
-      <h1 class="h3 mb-0">Your jobs</h1>
+      <h1 class="h3 mb-1">Your jobs</h1>
+      <p class="small text-body-secondary mb-0">Track, download, and manage your conversion activity.</p>
     </div>
-    <div class="btn-group btn-group-sm" role="group" aria-label="Filter job status">
-      <a href="{{ url_for('tools.history') }}" class="btn btn-outline-snpro {{ 'active' if not status_filter }}">All</a>
-      <a href="{{ url_for('tools.history', status='success') }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'success' }}">Success</a>
-      <a href="{{ url_for('tools.history', status='failure') }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'failure' }}">Failed</a>
-      <a href="{{ url_for('tools.history', status='pending') }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'pending' }}">Pending</a>
-    </div>
-  </div>
+  </header>
 
-  <div class="card-snpro p-4">
+  <!-- Filters -->
+  <form method="get" action="{{ url_for('tools.history') }}" class="hist-filters" role="search" aria-label="Filter jobs">
+    <div class="hist-search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <label class="visually-hidden" for="histQ">Search jobs</label>
+      <input type="search" id="histQ" name="q" class="form-control" placeholder="Search jobs�" value="{{ search_q }}">
+    </div>
+
+    <div class="btn-group btn-group-sm" role="group" aria-label="Filter job status">
+      <a href="{{ url_for('tools.history', tool=tool_filter or none, q=search_q or none) }}" class="btn btn-outline-snpro {{ 'active' if not status_filter }}" aria-current="{{ 'page' if not status_filter }}">All</a>
+      <a href="{{ url_for('tools.history', status='success', tool=tool_filter or none, q=search_q or none) }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'success' }}" aria-current="{{ 'page' if status_filter == 'success' }}">Success</a>
+      <a href="{{ url_for('tools.history', status='failure', tool=tool_filter or none, q=search_q or none) }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'failure' }}" aria-current="{{ 'page' if status_filter == 'failure' }}">Failed</a>
+      <a href="{{ url_for('tools.history', status='cancelled', tool=tool_filter or none, q=search_q or none) }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'cancelled' }}" aria-current="{{ 'page' if status_filter == 'cancelled' }}">Cancelled</a>
+      <a href="{{ url_for('tools.history', status='pending', tool=tool_filter or none, q=search_q or none) }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'pending' }}" aria-current="{{ 'page' if status_filter == 'pending' }}">Pending</a>
+      <a href="{{ url_for('tools.history', status='running', tool=tool_filter or none, q=search_q or none) }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'running' }}" aria-current="{{ 'page' if status_filter == 'running' }}">Running</a>
+    </div>
+
+    {% if tools_used %}
+    <div class="hist-tool-filter">
+      <label class="visually-hidden" for="histTool">Filter by tool</label>
+      <select id="histTool" name="tool" class="form-select form-select-sm">
+        <option value="">All tools</option>
+        {% for t in tools_used %}
+          <option value="{{ t }}" {{ 'selected' if tool_filter == t }}>{{ t.replace('_',' ').replace('-',' ')|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+  </form>
+
+  <div class="card-snpro hist-card p-4">
     {% if pagination.items %}
-      {% for job in pagination.items %}
-        <div class="job-row">
-          <div>
-            <a href="{{ url_for('tools.job_view', job_id=job.id) }}" class="text-decoration-none">
-              <strong>{{ job.tool.replace('_', ' ')|title }}</strong>
-            </a>
-            <div class="text-body-secondary small">{{ job.input_label or '—' }} · {{ job.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</div>
-          </div>
-          <div class="d-flex align-items-center gap-2">
-            <span class="status-pill {{ job.status }}">{{ job.status }}</span>
-            {% if job.status == 'success' and job.result_path %}
-              <a href="{{ url_for('tools.job_download', job_id=job.id) }}" class="btn btn-sm btn-outline-snpro" title="Download result">
-                <i class="bi bi-download" aria-hidden="true"></i>
-              </a>
-            {% endif %}
-            <form method="post" action="{{ url_for('tools.job_delete', job_id=job.id) }}"
-                  data-confirm="Delete this job and its files?">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete job">
-                <i class="bi bi-trash" aria-hidden="true"></i>
-              </button>
-            </form>
-          </div>
-        </div>
-      {% endfor %}
+      <div class="hist-table-wrap">
+        <table class="hist-table">
+          <thead>
+            <tr><th scope="col">Job</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr>
+          </thead>
+          <tbody>
+            {% for job in pagination.items %}
+            <tr class="hist-row">
+              <td class="hist-job">
+                <a href="{{ url_for('tools.job_view', job_id=job.id) }}" class="text-decoration-none">
+                  <strong>{{ job.tool.replace('_',' ').replace('-',' ')|title }}</strong>
+                </a>
+                <span class="hist-filename">{{ job.input_label or '�' }}</span>
+              </td>
+              <td class="hist-date">{{ job.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</td>
+              <td>
+                <span class="status-pill {{ job.status }}">{{ job.status }}</span>
+              </td>
+              <td class="text-end hist-actions">
+                {% if job.status == 'success' and job.result_path %}
+                <a href="{{ url_for('tools.job_download', job_id=job.id) }}" class="btn btn-sm btn-outline-snpro" title="Download result" aria-label="Download result">
+                  <i class="bi bi-download" aria-hidden="true"></i>
+                </a>
+                {% endif %}
+                <form method="post" action="{{ url_for('tools.job_delete', job_id=job.id) }}" class="d-inline"
+                      data-confirm="Delete this job and its files?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete job" aria-label="Delete job">
+                    <i class="bi bi-trash" aria-hidden="true"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
 
       <nav class="mt-4" aria-label="History Pagination">
         <ul class="pagination pagination-sm justify-content-center mb-0">
           <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
-            <a class="page-link" href="{{ url_for('tools.history', page=pagination.prev_num, status=status_filter) }}">Prev</a>
+            <a class="page-link" href="{{ url_for('tools.history', page=pagination.prev_num, status=status_filter or none, tool=tool_filter or none, q=search_q or none) }}">Prev</a>
           </li>
           <li class="page-item disabled"><span class="page-link">{{ pagination.page }} / {{ pagination.pages or 1 }}</span></li>
           <li class="page-item {{ 'disabled' if not pagination.has_next }}">
-            <a class="page-link" href="{{ url_for('tools.history', page=pagination.next_num, status=status_filter) }}">Next</a>
+            <a class="page-link" href="{{ url_for('tools.history', page=pagination.next_num, status=status_filter or none, tool=tool_filter or none, q=search_q or none) }}">Next</a>
           </li>
         </ul>
       </nav>
     {% else %}
-      <div class="text-center py-4">
-        <p class="text-body-secondary mb-0">No jobs match this filter.</p>
+      <div class="empty-state hist-empty">
+        <i class="bi bi-inbox" aria-hidden="true"></i>
+        <h3>No jobs match</h3>
+        <p>{{ 'Try clearing filters.' if (status_filter or tool_filter or search_q) else 'You haven''t run any conversions yet.' }}</p>
+        <a href="{{ url_for('tools.history') }}" class="btn btn-outline-snpro btn-sm">Clear filters</a>
       </div>
     {% endif %}
   </div>
 </div>
-
 {% endblock %}
 
 {% block extra_scripts %}
 <script nonce="{{ csp_nonce }}">
+  var histTool = document.getElementById('histTool');
+  if (histTool) { histTool.addEventListener('change', function() { histTool.form.submit(); }); }
   document.addEventListener('submit', function(e) {
-    const form = e.target;
+    var form = e.target;
     if (form && form.dataset && form.dataset.confirm) {
-      if (!window.confirm(form.dataset.confirm)) {
-        e.preventDefault();
-      }
+      if (!window.confirm(form.dataset.confirm)) { e.preventDefault(); }
     }
   });
 </script>

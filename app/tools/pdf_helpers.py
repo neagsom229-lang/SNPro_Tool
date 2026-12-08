@@ -18,16 +18,36 @@ Design notes:
     standard, dependency-light way to stamp text onto an existing PDF.
 """
 
+import contextvars
 import io
 import json
 import os
-import subprocess
+
 
 import img2pdf
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
 from reportlab.lib.pagesizes import A4, LETTER, LEGAL, landscape, portrait
 from reportlab.pdfgen import canvas
+
+_current_job_id = contextvars.ContextVar("pdf_helpers_job_id", default=None)
+
+def set_current_job_id(job_id):
+    return _current_job_id.set(job_id)
+
+def reset_current_job_id(token):
+    try:
+        _current_job_id.reset(token)
+    except Exception:
+        pass
+
+def _run_cmd(cmd, **kwargs):
+    job_id = kwargs.pop("job_id", _current_job_id.get())
+    if job_id is not None:
+        from app.tools.tasks import run_job_command
+        return run_job_command(cmd, job_id=job_id, **kwargs)
+    return _run_cmd(cmd, **kwargs)
+
 
 # ---------------------------------------------------------------------------
 # Page size / orientation helpers
@@ -132,7 +152,7 @@ def extract_video_frame(video_path, out_jpg_path, timestamp=1.0):
             "ffmpeg", "-y", "-ss", str(ts), "-i", video_path,
             "-frames:v", "1", "-qscale:v", "2", out_jpg_path,
         ]
-        subprocess.run(cmd, check=True, capture_output=True, text=True)
+        _run_cmd(cmd, check=True, capture_output=True, text=True)
 
     try:
         _run(timestamp)

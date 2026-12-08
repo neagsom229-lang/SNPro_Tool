@@ -1,52 +1,61 @@
 {% extends "base.html" %}
-
-{% block title %}Users — Admin{% endblock %}
-
+{% block title %}Users · Admin{% endblock %}
 {% block content %}
+<div class="admin-workspace">
+  <div class="hero-index">ADMIN</div>
+  <h1 class="h3 mb-3">Users</h1>
 
-<div class="hero-index">ADMIN</div>
-<h1 class="h3 mb-4">Users</h1>
+  <form method="get" action="{{ url_for('admin.users') }}" class="hist-search admin-search" role="search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <label class="visually-hidden" for="adminUserQ">Search users</label>
+    <input type="search" id="adminUserQ" name="q" class="form-control" placeholder="Search username or email" value="{{ search_q }}">
+  </form>
 
-<div class="card-snpro p-4">
-  {% if pagination.items %}
-    {% for u in pagination.items %}
-      <div class="job-row">
-        <div>
-          <strong>{{ u.username }}</strong>
-          <div class="text-body-secondary small">{{ u.email }} · joined {{ u.created_at.strftime('%Y-%m-%d') }}</div>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-          {% if u.is_admin %}<span class="badge text-bg-dark">admin</span>{% endif %}
-
-          <form method="post" action="{{ url_for('admin.toggle_admin', user_id=u.id) }}">
-            {{ csrf_token() }}
-            <div class="form-check form-check-inline">
-              <input class="form-check-input" type="checkbox" name="confirm" value="yes" required>
-              <label class="form-check-label small">Confirm</label>
-            </div>
-            <button type="submit" class="btn btn-sm btn-outline-secondary" {{ 'disabled' if u.id == current_user.id }}>
-              {{ 'Revoke admin' if u.is_admin else 'Make admin' }}
-            </button>
-          </form>
-        </div>
+  <div class="card-snpro p-4">
+    {% if pagination.items %}
+      <div class="hist-table-wrap">
+      <table class="hist-table admin-users-table">
+        <thead><tr><th scope="col">User</th><th scope="col">Status</th><th scope="col">Joined</th><th scope="col" class="text-end">Admin</th></tr></thead>
+        <tbody>
+        {% for u in pagination.items %}
+          <tr>
+            <td><strong>{{ u.username }}</strong><span class="hist-filename">{{ u.email }}</span></td>
+            <td>
+              <span class="status-pill {{ 'success' if u.is_verified else 'pending' }}">{{ 'verified' if u.is_verified else 'unverified' }}</span>
+              {% if u.is_admin %}<span class="badge text-bg-dark">admin</span>{% endif %}
+            </td>
+            <td class="hist-date">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+            <td class="text-end">
+              <form method="post" action="{{ url_for('admin.toggle_admin', user_id=u.id) }}" class="admin-toggle" data-confirm="Change admin status for {{ u.username }}?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label class="form-check-label small"><input class="form-check-input" type="checkbox" name="confirm" value="yes" required> Confirm</label>
+                <button type="submit" class="btn btn-sm btn-outline-secondary" {{ 'disabled' if u.id == current_user.id }}>{{ 'Revoke' if u.is_admin else 'Make admin' }}</button>
+                {% if u.id == current_user.id %}<span class="small text-body-secondary">you</span>{% endif %}
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
       </div>
-    {% endfor %}
 
-    <!-- Pagination -->
-    <nav class="mt-4">
-      <ul class="pagination pagination-sm justify-content-center mb-0">
-        <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
-          <a class="page-link" href="{{ url_for('admin.users', page=pagination.prev_num) }}">Prev</a>
-        </li>
-        <li class="page-item disabled"><span class="page-link">{{ pagination.page }} / {{ pagination.pages or 1 }}</span></li>
-        <li class="page-item {{ 'disabled' if not pagination.has_next }}">
-          <a class="page-link" href="{{ url_for('admin.users', page=pagination.next_num) }}">Next</a>
-        </li>
-      </ul>
-    </nav>
-  {% else %}
-    <p class="text-body-secondary mb-0">No users found.</p>
-  {% endif %}
+      <nav class="mt-4" aria-label="Users pagination">
+        <ul class="pagination pagination-sm justify-content-center mb-0">
+          <li class="page-item {{ 'disabled' if not pagination.has_prev }}"><a class="page-link" href="{{ url_for('admin.users', page=pagination.prev_num, q=search_q or none) }}">Prev</a></li>
+          <li class="page-item disabled"><span class="page-link">{{ pagination.page }} / {{ pagination.pages or 1 }}</span></li>
+          <li class="page-item {{ 'disabled' if not pagination.has_next }}"><a class="page-link" href="{{ url_for('admin.users', page=pagination.next_num, q=search_q or none) }}">Next</a></li>
+        </ul>
+      </nav>
+    {% else %}
+      <div class="empty-state"><i class="bi bi-people" aria-hidden="true"></i><p>No users match.</p></div>
+    {% endif %}
+  </div>
 </div>
-
+{% endblock %}
+{% block extra_scripts %}
+<script nonce="{{ csp_nonce }}">
+  document.addEventListener('submit', function(e){
+    var f=e.target; if(f && f.dataset && f.dataset.confirm){ if(!window.confirm(f.dataset.confirm)){ e.preventDefault(); } }
+  });
+</script>
 {% endblock %}

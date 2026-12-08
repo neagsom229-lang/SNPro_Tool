@@ -1,12 +1,26 @@
+import os
 import sys
 import pytest
 from app import create_app
 from extensions import make_celery
+from tests.celery_broker_isolation import assert_isolated_celery_broker, require_isolated_test_broker_env
 
 @pytest.fixture
 def celery_app():
+    # Use explicit isolated broker/backend when provided (required for real publish tests).
+    broker = os.environ.get("SNPRO_TEST_CELERY_BROKER_URL", "").strip()
+    backend = os.environ.get("SNPRO_TEST_CELERY_RESULT_BACKEND", "").strip()
+    if broker and backend:
+        os.environ["CELERY_BROKER_URL"] = broker
+        os.environ["CELERY_RESULT_BACKEND"] = backend
+        import config as config_module
+        config_module.Config.CELERY_BROKER_URL = broker
+        config_module.Config.CELERY_RESULT_BACKEND = backend
     app = create_app()
     app.config["TESTING"] = True
+    if broker and backend:
+        app.config["CELERY_BROKER_URL"] = broker
+        app.config["CELERY_RESULT_BACKEND"] = backend
     celery = make_celery(app)
     return celery
 
@@ -50,17 +64,29 @@ def test_celery_prefork_timeout_integration(celery_app):
     from extensions import db
     from models import User, Job
 
+    # Fail closed: require explicit isolated broker/backend before any task publication.
+    try:
+        broker_url, result_backend = require_isolated_test_broker_env()
+    except RuntimeError as e:
+        pytest.skip(str(e))
+    assert_isolated_celery_broker(celery_app.conf.broker_url, celery_app.conf.result_backend,
+                                   purpose="Prefork timeout integration (resolved celery.conf)")
+    assert celery_app.conf.broker_url == broker_url
+    assert celery_app.conf.result_backend == result_backend
+
     # task_test_prefork_timeout is only defined/registered when SNPRO_TEST_TASKS=1
     # at import time of app.tools._test_tasks. Set it for this in-process import;
     # the worker subprocess gets it separately via `env` below.
     os.environ["SNPRO_TEST_TASKS"] = "1"
+    os.environ["CELERY_BROKER_URL"] = broker_url
+    os.environ["CELERY_RESULT_BACKEND"] = result_backend
     sys.modules.pop("app.tools._test_tasks", None)
     from app.tools._test_tasks import task_test_prefork_timeout
 
     app = create_app()
     app.config["TESTING"] = True
 
-    env = {**os.environ, "SNPRO_TEST_TASKS": "1"}
+    env = {**os.environ, "SNPRO_TEST_TASKS": "1", "CELERY_BROKER_URL": broker_url, "CELERY_RESULT_BACKEND": result_backend}
     proc = subprocess.Popen(
         [sys.executable, "-m", "celery", "-A", "celery_worker.celery", "worker", "-P", "prefork", "-c", "1", "-Q", "light", "-I", "app.tools._test_tasks", "--loglevel=info"],
         stdout=subprocess.PIPE,

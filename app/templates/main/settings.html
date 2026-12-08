@@ -1,54 +1,65 @@
 {% extends "base.html" %}
 
-{% block title %}Settings — SNPro{% endblock %}
+{% block title %}{{ title or 'Settings' }} · SNPro{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-  <div class="row justify-content-center">
-    <div class="col-lg-8">
-      <div class="card-snpro p-4 p-md-5" data-aos="fade-up">
-        <h1 class="display-font h3 mb-1">Account Settings</h1>
-        <p class="text-dim mb-4">Manage your account preferences.</p>
-
-        <div class="row g-4">
-          <div class="col-md-6">
-            <div class="card-snpro p-3">
-              <h5 class="display-font"><i class="bi bi-person me-2"></i>Profile</h5>
-              <p class="text-dim small">Update your username, email, or password.</p>
-              <a href="{{ url_for('main.profile') }}" class="btn btn-outline-snpro btn-sm">Go to Profile</a>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card-snpro p-3">
-              <h5 class="display-font"><i class="bi bi-box me-2"></i>Orders</h5>
-              <p class="text-dim small">View your past jobs and download results.</p>
-              <a href="{{ url_for('tools.history') }}" class="btn btn-outline-snpro btn-sm">View Orders</a>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card-snpro p-3">
-              <h5 class="display-font"><i class="bi bi-link-45deg me-2"></i>Connected Services</h5>
-              <p class="text-dim small">Link your Google, GitHub, or other accounts.</p>
-              <button class="btn btn-outline-secondary btn-sm" disabled>Coming soon</button>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card-snpro p-3">
-              <h5 class="display-font"><i class="bi bi-headset me-2"></i>Support</h5>
-              <p class="text-dim small">Need help? Contact our support team.</p>
-              <a href="{{ url_for('main.contact') }}" class="btn btn-outline-snpro btn-sm">Contact Support</a>
-            </div>
-          </div>
-        </div>
-
-        <hr class="my-4">
-
-        <div class="d-flex justify-content-between align-items-center">
-          <span class="text-dim small">Logged in as <strong>{{ current_user.username }}</strong></span>
-          <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm">Sign Out</a>
-        </div>
-      </div>
+{% if title or content %}
+  {# Static content pages (Contact/Terms/Privacy) reuse this template #}
+  <div class="account-workspace">
+    <div class="card-snpro p-4 p-md-5">
+      <h1 class="h3 mb-3">{{ title }}</h1>
+      <p class="text-body-secondary mb-0">{{ content }}</p>
     </div>
   </div>
+{% else %}
+<div class="account-workspace">
+  <header class="admin-header"><div><div class="hero-index">ACCOUNT</div><h1 class="h3 mb-1">Settings</h1><p class="text-dim mb-0">Manage your account and preferences.</p></div></header>
+
+  <div class="settings-grid">
+    <!-- Appearance -->
+    <section class="card-snpro p-4" aria-label="Appearance">
+      <h2 class="h6 mb-2"><i class="bi bi-palette me-2" aria-hidden="true"></i>Appearance</h2>
+      <p class="text-dim small">Light, dark, or system preference. Choice is saved on this device.</p>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-outline-snpro btn-sm" data-theme-toggle aria-label="Toggle light or dark theme"><i class="bi bi-circle-half" aria-hidden="true"></i> Toggle theme</button>
+        <button type="button" class="btn btn-outline-snpro btn-sm" data-theme-system aria-label="Use system default theme"><i class="bi bi-laptop" aria-hidden="true"></i> Use system default</button>
+      </div>
+    </section>
+
+    <!-- Account security -->
+    <section class="card-snpro p-4" aria-label="Account security">
+      <h2 class="h6 mb-2"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Account security</h2>
+      <p class="text-dim small">Change your password. Current password is required; CSRF-protected; server re-validates.</p>
+      <a href="{{ url_for('main.profile') }}" class="btn btn-outline-snpro btn-sm">Manage password</a>
+    </section>
+
+    <!-- Profile -->
+    <section class="card-snpro p-4" aria-label="Profile">
+      <h2 class="h6 mb-2"><i class="bi bi-person me-2" aria-hidden="true"></i>Profile</h2>
+      <p class="text-dim small">Update your username, email, or password.</p>
+      <a href="{{ url_for('main.profile') }}" class="btn btn-outline-snpro btn-sm">Go to Profile</a>
+    </section>
+
+    <!-- Activity / history -->
+    <section class="card-snpro p-4" aria-label="Activity">
+      <h2 class="h6 mb-2"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Activity</h2>
+      <p class="text-dim small">View past jobs and download results.</p>
+      <a href="{{ url_for('tools.history') }}" class="btn btn-outline-snpro btn-sm">View history</a>
+    </section>
+
+    <!-- Support -->
+    <section class="card-snpro p-4" aria-label="Support">
+      <h2 class="h6 mb-2"><i class="bi bi-headset me-2" aria-hidden="true"></i>Support</h2>
+      <p class="text-dim small">Need help?</p>
+      <a href="{{ url_for('main.contact') }}" class="btn btn-outline-snpro btn-sm">Contact support</a>
+    </section>
+  </div>
+
+  <hr class="my-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span class="text-dim small">Logged in as <strong>{{ current_user.username }}</strong></span>
+    <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm">Sign out</a>
+  </div>
 </div>
+{% endif %}
 {% endblock %}

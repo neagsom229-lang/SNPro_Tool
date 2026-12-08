@@ -5,41 +5,45 @@
   {% block tool_extra_head %}{% endblock %}
 {% endblock %}
 
-{% block content %}
-<div class="container py-5">
+{% block breadcrumb_items %}
+  <li class="breadcrumb-item active" aria-current="page">{{ self.tool_title() }}</li>
+{% endblock %}
 
-  <div class="d-flex align-items-center justify-content-between mb-4" data-aos="fade-up">
-    <div class="d-flex align-items-center gap-3">
-      <div class="tool-icon-badge">
+{% block content %}
+<section class="tool-workspace" data-aos="fade-up">
+
+  <header class="tool-header">
+    <div class="tool-identity">
+      <div class="tool-icon-badge" aria-hidden="true">
         {% block tool_icon %}<i class="bi bi-tools"></i>{% endblock %}
       </div>
-      <div>
-        <div class="d-flex align-items-center gap-2">
-          <h1 class="h3 mb-1">{% block tool_title %}Tool{% endblock %}</h1>
-          <span class="ai-chip" title="AI-powered tool">
-            <i class="bi bi-stars"></i> AI
-          </span>
+      <div class="tool-heading">
+        <div class="tool-heading-row">
+          <h1 class="tool-title">{% block tool_title %}Tool{% endblock %}</h1>
+          {% block tool_category %}<span class="tool-cat-badge"></span>{% endblock %}
         </div>
-        <p class="text-secondary mb-0">{% block tool_description %}Tool description{% endblock %}</p>
+        <p class="tool-description">{% block tool_description %}Tool description{% endblock %}</p>
       </div>
     </div>
-    <div>
+    <div class="tool-header-actions">
       <a href="{{ url_for('tools.history') }}" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-clock-history me-1"></i> My Jobs
+        <i class="bi bi-clock-history me-1" aria-hidden="true"></i> My Jobs
       </a>
     </div>
-  </div>
+  </header>
 
-  <div class="row g-4">
-    <div class="col-lg-8">
-      <div class="card shadow-sm border-0" data-aos="fade-up" data-aos-delay="50">
+  <div class="tool-grid-workspace">
+    <!-- MAIN / UPLOAD + CONFIGURATION -->
+    <div class="tool-main">
+      <div class="card tool-card" data-aos="fade-up" data-aos-delay="50">
         <div class="card-body p-4">
-          <form method="post" enctype="{% block form_enctype %}multipart/form-data{% endblock %}" novalidate>
+          <form method="post" enctype="{% block form_enctype %}multipart/form-data{% endblock %}" novalidate class="tool-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            
+
             {% block form_content %}{% endblock %}
 
-            <button type="submit" class="btn btn-accent w-100 mt-3">
+            <button type="submit" class="btn btn-accent tool-submit">
+              <i class="bi bi-play-circle me-1" aria-hidden="true"></i>
               {% block submit_label %}Run Tool{% endblock %}
             </button>
           </form>
@@ -47,38 +51,58 @@
       </div>
     </div>
 
-    <div class="col-lg-4">
-      <div class="card border-0 bg-body-tertiary mb-3" data-aos="fade-up" data-aos-delay="100">
+    <!-- SUPPORT / SIDE PANEL -->
+    <aside class="tool-aside" aria-label="Tool guidance">
+      <div class="card tool-rail" data-aos="fade-up" data-aos-delay="100">
         <div class="card-body p-4">
-          <h2 class="h6 mb-3">How it works</h2>
-          <div class="small text-secondary mb-0">
+          <h2 class="tool-rail-h">How it works</h2>
+          <div class="small text-secondary tool-rail-body">
             {% block how_it_works %}
-            <p>Your file is processed securely and efficiently using our optimized AI pipelines.</p>
+            <p>Your file is processed securely and efficiently. Only actual supported options are shown.</p>
             {% endblock %}
           </div>
         </div>
       </div>
 
-      <div class="card border-0 bg-body-tertiary" data-aos="fade-up" data-aos-delay="150">
+      <div class="card tool-rail" data-aos="fade-up" data-aos-delay="120">
         <div class="card-body p-4">
-          <h2 class="h6 mb-2">Tips & Limits</h2>
-          <div class="small text-secondary mb-0">
+          <h2 class="tool-rail-h">Supported formats</h2>
+          <div class="small text-secondary tool-rail-body">
+            {% block supported_formats %}
+            {% if current_tool and current_tool.metadata %}
+            <p class="mb-0"><strong>Input:</strong> {{ current_tool.metadata.accepted_inputs }}<br>
+            <strong>Formats:</strong> {{ current_tool.metadata.formats }}</p>
+            {% else %}<p class="mb-0">See this page's upload controls for accepted types. Only formats the server validates are supported.</p>{% endif %}
+            {% endblock %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card tool-rail" data-aos="fade-up" data-aos-delay="140">
+        <div class="card-body p-4">
+          <h2 class="tool-rail-h">File limits</h2>
+          <div class="small text-secondary tool-rail-body">
+            {% block file_limits %}
+            <p class="mb-0"><strong>Per-tool limit:</strong> {% if current_tool and current_tool.metadata %}{{ current_tool.metadata.max_upload_size }}{% else %}unknown; global request cap applies{% endif %}<br>
+            Unsupported files are rejected. Separate from any per-tool limit, <strong>global request cap</strong> `MAX_CONTENT_LENGTH` default <strong>500&nbsp;MB</strong> (`MAX_CONTENT_LENGTH_MB`); <strong>not</strong> a per-tool 500&nbsp;MB guarantee. {{ current_tool.metadata.limitations if current_tool and current_tool.metadata and current_tool.metadata.limitations }}</p>
+            {% endblock %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card tool-rail" data-aos="fade-up" data-aos-delay="160">
+        <div class="card-body p-4">
+          <h2 class="tool-rail-h">Tips &amp; limits</h2>
+          <div class="small text-secondary tool-rail-body">
             {% block tips %}
             <p class="mb-0">Ensure files adhere to supported formats and size limits.</p>
             {% endblock %}
           </div>
         </div>
       </div>
-    </div>
+    </aside>
   </div>
-</div>
-
-<style nonce="{{ csp_nonce }}">
-  .tool-icon-badge { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: var(--bs-primary-bg-subtle, rgba(13,110,253,.12)); color: var(--bs-primary); font-size: 1.4rem; }
-  .upload-dropzone { border: 2px dashed var(--bs-border-color); border-radius: 12px; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; padding: 2rem 1.25rem; text-align: center; }
-  .upload-dropzone.drag-over { border-color: var(--bs-primary); background-color: var(--bs-primary-bg-subtle, rgba(13,110,253,.06)); }
-  .upload-dropzone input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
-</style>
+</section>
 {% endblock %}
 
 {% block extra_scripts %}
