@@ -20,7 +20,12 @@ Usage (from repo root, Docker running):
 Exit code 0 = PASS, non-zero = FAIL.
 """
 from __future__ import annotations
-import hashlib, json, os, subprocess, sys, tempfile, textwrap, time
+
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,8 +45,10 @@ FILES = [
 def run(cmd, **kw):
     print("+", " ".join(cmd), flush=True)
     r = subprocess.run(cmd, text=True, encoding='utf-8', errors='replace', capture_output=True, **kw)
-    if r.stdout: print(r.stdout[-4000:])
-    if r.stderr: print(r.stderr[-4000:])
+    if r.stdout:
+        print(r.stdout[-4000:])
+    if r.stderr:
+        print(r.stderr[-4000:])
     return r
 
 def must(cmd, **kw):
