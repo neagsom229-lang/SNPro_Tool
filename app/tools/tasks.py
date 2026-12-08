@@ -53,31 +53,91 @@ class TaskCancelledError(Exception):
     terminated abruptly by a signal.
     """
 
-def _job_cancelled(job_id) -> bool:
-    """Return True if the job has a cancellation-requested terminal/pending-cancel state.
 
-    Normal path: web sets status='cancelling' and the worker acknowledges by stopping.
-    Defensive path: if status is already 'cancelled' (e.g. unexpected external
-    transition), the worker should still stop its managed subprocess before doing work.
+class CancellationCheckUnavailableError(Exception):
+    """Raised when the worker cannot read cancellation state safely.
+
+    This is an operational failure (e.g. DB unavailable/locked). It must not be
+    misclassified as user cancellation and must not silently continue processing.
     """
+
+
+class CancelCheckState:
+    NOT_CANCELLED = "not_cancelled"
+    CANCELLED = "cancelled"
+    UNAVAILABLE = "unavailable"
+
+
+def _job_cancelled(job_id):
+    """Return explicit cancellation-check state.
+
+    NOT_CANCELLED: DB read succeeded and no cancellation requested.
+    CANCELLED: cancellation requested/recorded.
+    UNAVAILABLE: DB/state could not be read safely (transient lock/error).
+    """
+    last_exc = None
+    for attempt in range(3):
+        try:
+            with current_app.app_context():
+                # End any stale transaction/snapshot so the poll sees fresh committed
+                # status from the web process (important for long-running worker tasks).
+                try:
+                    db.session.remove()
+                except Exception:
+                    pass
+                status = db.session.query(Job.status).filter_by(id=job_id).scalar()
+                try:
+                    db.session.remove()
+                except Exception:
+                    pass
+            if status in ("cancelling", "cancelled"):
+                _cancel_log("cancel_poll.detected", job_id=job_id, status=status)
+                return CancelCheckState.CANCELLED
+            return CancelCheckState.NOT_CANCELLED
+        except TaskCancelledError:
+            raise
+        except Exception as exc:
+            last_exc = exc
+            try:
+                db.session.rollback()
+            except Exception:
+                pass
+            time.sleep(0.1 * (attempt + 1))
     try:
-        with current_app.app_context():
-            # Read directly from DB to avoid stale SQLAlchemy identity-map state
-            # in long-running worker processes.
-            db.session.expire_all()
-            status = db.session.query(Job.status).filter_by(id=job_id).scalar()
-            return status in ("cancelling", "cancelled")
-    except TaskCancelledError:
-        raise
+        current_app.logger.warning("Cancellation check unavailable for job %s: %s", job_id, last_exc)
     except Exception:
-        # If the cancellation check itself fails, do not abort the task.
-        return False
+        pass
+    return CancelCheckState.UNAVAILABLE
+
 
 def _check_cancelled(job_id, phase: str = ""):
-    """Safe cancellation checkpoint: raise TaskCancelledError if job is cancelling."""
-    if _job_cancelled(job_id):
-        detail = f" at {phase}" if phase else ""
+    """Cancellation checkpoint.
+
+    CANCELLED -> raise TaskCancelledError.
+    UNAVAILABLE -> raise CancellationCheckUnavailableError (do not continue blindly).
+    """
+    state = _job_cancelled(job_id)
+    detail = f" at {phase}" if phase else ""
+    if state == CancelCheckState.CANCELLED:
         raise TaskCancelledError(f"Job {job_id} cancelled{detail}")
+    if state == CancelCheckState.UNAVAILABLE:
+        raise CancellationCheckUnavailableError(
+            f"Cancellation state unavailable for job {job_id}{detail}")
+
+def _cancel_log(event, job_id=None, task_id=None, pid=None, **extra):
+    try:
+        payload = {
+            "event": event,
+            "job_id": job_id,
+            "task_id": task_id,
+            "pid": pid if pid is not None else os.getpid(),
+            "thread": threading.current_thread().name,
+            "mono": round(time.monotonic(), 3),
+        }
+        payload.update(extra)
+        current_app.logger.info("CANCEL_DIAG %s", payload)
+    except Exception:
+        pass
 
 # ---------------------------------------------------------------------------
 # Managed subprocess execution (cancellation-aware, cross-platform)
@@ -110,6 +170,82 @@ def _unregister_job_proc(job_id, proc: subprocess.Popen) -> None:
             _JOB_PROCS.pop(int(job_id), None)
 
 
+def _windows_pid_exists(pid):
+    if not pid:
+        return False
+    try:
+        r = subprocess.run(
+            ["tasklist", "/FI", f"PID eq {int(pid)}", "/FO", "CSV", "/NH"],
+            capture_output=True, text=True, timeout=5,
+        )
+        return f'"{int(pid)}"' in (r.stdout or "")
+    except Exception:
+        # Unknown: prefer cleanup reliability over theoretical PID-reuse risk.
+        return False
+
+
+def _windows_descendant_pids(pid):
+    try:
+        r = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command",
+             f"(Get-CimInstance Win32_Process -Filter 'ParentProcessId={int(pid)}' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty ProcessId)"],
+            capture_output=True, text=True, timeout=5)
+        out = []
+        for line in (r.stdout or "").splitlines():
+            line = line.strip()
+            if line.isdigit():
+                out.append(int(line))
+        return out
+    except Exception:
+        return []
+
+
+def _terminate_windows_tree(pid, job_id=None, process_known_dead=False):
+    """Best-effort Windows process-tree termination for an owned job process.
+
+    Windows TerminateProcess (proc.terminate/kill) does not kill descendants.
+    FFmpeg may spawn child processes that keep output files open.
+
+    Safety: when the tracked process is already known dead, skip PPID/taskkill if
+    the PID is currently alive again (possible PID reuse). This keeps the fallback
+    scoped to the orphaned-descendant case without targeting an unrelated reused PID.
+    """
+    if pid is None:
+        return
+    try:
+        pid = int(pid)
+    except Exception:
+        return
+    if pid <= 0:
+        return
+    if process_known_dead and _windows_pid_exists(pid):
+        _cancel_log("terminate.windows_skip_pid_reuse_suspected", job_id=job_id, child_pid=pid)
+        return
+    descendants = _windows_descendant_pids(pid)
+    if descendants:
+        _cancel_log("terminate.windows_descendants", job_id=job_id, child_pid=pid, descendants=descendants)
+    # Try to terminate descendants too (taskkill /T). /F is forceful but bounded;
+    # this is only used for owned cancellation/stop paths.
+    try:
+        r = subprocess.run(
+            ["taskkill", "/PID", str(pid), "/T", "/F"],
+            capture_output=True, text=True, timeout=5)
+        _cancel_log("terminate.windows_tree", job_id=job_id, child_pid=pid, rc=r.returncode)
+    except Exception as e:
+        _cancel_log("terminate.windows_tree_error", job_id=job_id, child_pid=pid, error=repr(e))
+        try:
+            subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True, text=True, timeout=5)
+        except Exception:
+            pass
+    # Parent may already be dead while descendants survive (observed: ffmpeg child held out.mp4).
+    for dpid in descendants:
+        try:
+            subprocess.run(["taskkill", "/PID", str(int(dpid)), "/T", "/F"],
+                           capture_output=True, text=True, timeout=5)
+        except Exception:
+            pass
+
+
 def terminate_job_processes(job_id) -> int:
     """Best-effort terminate all registered subprocesses for a job.
 
@@ -118,23 +254,35 @@ def terminate_job_processes(job_id) -> int:
     """
     if job_id is None:
         return 0
+    _cancel_log("terminate.begin", job_id=job_id)
     with _JOB_PROCS_LOCK:
         procs = list(_JOB_PROCS.get(int(job_id), set()))
+    _cancel_log("terminate.discovered", job_id=job_id, count=len(procs), pids=[getattr(p,'pid',None) for p in procs])
     count = 0
     for proc in procs:
         try:
-            if proc.poll() is not None:
+            polled = proc.poll()
+            _cancel_log("terminate.proc_state", job_id=job_id, child_pid=getattr(proc,'pid',None), poll=polled)
+            if polled is not None:
+                # On Windows a dead parent can leave descendant processes holding files.
+                if os.name == "nt":
+                    _terminate_windows_tree(getattr(proc, 'pid', None), job_id=job_id, process_known_dead=True)
                 continue
             if os.name == "nt":
-                proc.terminate()
+                _terminate_windows_tree(getattr(proc, 'pid', None), job_id=job_id)
             else:
                 os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
             count += 1
+            _cancel_log("terminate.signal_sent", job_id=job_id, child_pid=getattr(proc,'pid',None), sig="TERM_TREE" if os.name == "nt" else "TERM")
         except TaskCancelledError:
             raise
-        except Exception:
+        except Exception as e:
+            _cancel_log("terminate.signal_error", job_id=job_id, child_pid=getattr(proc,'pid',None), error=repr(e))
             try:
-                proc.terminate()
+                if os.name == "nt":
+                    _terminate_windows_tree(getattr(proc, 'pid', None), job_id=job_id)
+                else:
+                    proc.terminate()
                 count += 1
             except TaskCancelledError:
                 raise
@@ -144,11 +292,14 @@ def terminate_job_processes(job_id) -> int:
     deadline = time.monotonic() + 2.0
     for proc in procs:
         try:
+            _cancel_log("terminate.wait_begin", job_id=job_id, child_pid=getattr(proc,'pid',None))
             while proc.poll() is None and time.monotonic() < deadline:
                 time.sleep(0.05)
+            _cancel_log("terminate.wait_end", job_id=job_id, child_pid=getattr(proc,'pid',None), poll=proc.poll())
             if proc.poll() is None:
+                _cancel_log("terminate.kill_begin", job_id=job_id, child_pid=getattr(proc,'pid',None))
                 if os.name == "nt":
-                    proc.kill()
+                    _terminate_windows_tree(getattr(proc, 'pid', None), job_id=job_id)
                 else:
                     try:
                         os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
@@ -156,10 +307,12 @@ def terminate_job_processes(job_id) -> int:
                         raise
                     except Exception:
                         proc.kill()
+                _cancel_log("terminate.kill_sent", job_id=job_id, child_pid=getattr(proc,'pid',None))
         except TaskCancelledError:
             raise
-        except Exception:
-            pass
+        except Exception as e:
+            _cancel_log("terminate.kill_error", job_id=job_id, child_pid=getattr(proc,'pid',None), error=repr(e))
+    _cancel_log("terminate.end", job_id=job_id, signalled=count)
     return count
 
 
@@ -214,29 +367,54 @@ def run_job_command(cmd, job_id=None, check=True, capture_output=True, text=True
             except subprocess.TimeoutExpired:
                 # Drain any available output is tricky with pipes in text mode;
                 # rely on final communicate() after process exits.
-                if job_id is not None and _job_cancelled(job_id):
+                cancel_state = _job_cancelled(job_id) if job_id is not None else CancelCheckState.NOT_CANCELLED
+                if cancel_state in (CancelCheckState.CANCELLED, CancelCheckState.UNAVAILABLE):
+                    _cancel_log("run_job_command.cancel_detected", job_id=job_id, state=cancel_state, child_pid=getattr(proc,'pid',None))
+                    _cancel_log("run_job_command.terminate_begin", job_id=job_id, child_pid=getattr(proc,'pid',None))
                     terminate_job_processes(job_id)
-                    try:
-                        out, err = proc.communicate(timeout=5)
-                        if out:
-                            stdout_chunks.append(out)
-                        if err:
-                            stderr_chunks.append(err)
-                    except TaskCancelledError:
-                        raise
-                    except Exception:
+                    _cancel_log("run_job_command.terminate_done", job_id=job_id, child_pid=getattr(proc,'pid',None), poll=proc.poll())
+                    if proc.poll() is not None:
+                        # Process already exited; avoid communicate() pipe-hang on Windows when
+                        # inherited pipe handles delay EOF. communicate() may have left reader
+                        # threads behind on prior timeouts, so do NOT close pipes here.
+                        _cancel_log("run_job_command.communicate_skipped_process_dead", job_id=job_id, child_pid=getattr(proc,'pid',None), poll=proc.poll())
+                    else:
+                        _cancel_log("run_job_command.communicate_begin", job_id=job_id, child_pid=getattr(proc,'pid',None))
                         try:
-                            proc.kill()
-                        except TaskCancelledError:
+                            out, err = proc.communicate(timeout=5)
+                            if out:
+                                stdout_chunks.append(out)
+                            if err:
+                                stderr_chunks.append(err)
+                            _cancel_log("run_job_command.communicate_done", job_id=job_id, child_pid=getattr(proc,'pid',None), poll=proc.poll())
+                        except (TaskCancelledError, CancellationCheckUnavailableError):
                             raise
-                        except Exception:
-                            pass
-                        try:
-                            proc.communicate(timeout=2)
-                        except TaskCancelledError:
-                            raise
-                        except Exception:
-                            pass
+                        except Exception as e:
+                            _cancel_log("run_job_command.communicate_error", job_id=job_id, child_pid=getattr(proc,'pid',None), poll=proc.poll(), error=repr(e))
+                            try:
+                                proc.kill()
+                            except (TaskCancelledError, CancellationCheckUnavailableError):
+                                raise
+                            except Exception:
+                                pass
+                            try:
+                                out, err = proc.communicate(timeout=2)
+                                if out:
+                                    stdout_chunks.append(out)
+                                if err:
+                                    stderr_chunks.append(err)
+                                _cancel_log("run_job_command.communicate_after_kill_done", job_id=job_id, child_pid=getattr(proc,'pid',None), poll=proc.poll())
+                            except (TaskCancelledError, CancellationCheckUnavailableError):
+                                raise
+                            except Exception as e2:
+                                _cancel_log("run_job_command.communicate_after_kill_error", job_id=job_id, child_pid=getattr(proc,'pid',None), poll=proc.poll(), error=repr(e2))
+                                # Do NOT close pipes here: communicate() may have left internal
+                                # reader threads; closing can deadlock.
+                    if cancel_state == CancelCheckState.UNAVAILABLE:
+                        _cancel_log("run_job_command.raise_unavailable", job_id=job_id)
+                        raise CancellationCheckUnavailableError(
+                            f"Cancellation state unavailable for job {job_id} while running command: {cmd[0]}")
+                    _cancel_log("run_job_command.raise_cancelled", job_id=job_id)
                     raise TaskCancelledError(f"Job {job_id} cancelled while running command: {cmd[0]}")
                 if timeout is not None and (time.monotonic() - start) >= timeout:
                     terminate_job_processes(job_id)
@@ -264,10 +442,14 @@ def run_job_command(cmd, job_id=None, check=True, capture_output=True, text=True
         _unregister_job_proc(job_id, proc)
 
 
-def _rmtree_retry(path, attempts=120, delay=0.25):
+def _rmtree_retry(path, attempts=240, delay=0.25, max_seconds=60):
     """Best-effort bounded cleanup retry (Windows can linger file handles briefly)."""
     last_err = None
+    deadline = time.monotonic() + max_seconds
     for i in range(attempts):
+        if time.monotonic() >= deadline:
+            last_err = last_err or TimeoutError(f"cleanup exceeded {max_seconds}s")
+            break
         try:
             if os.path.isdir(path):
                 shutil.rmtree(path)
@@ -305,7 +487,7 @@ def _rmtree_retry(path, attempts=120, delay=0.25):
         time.sleep(delay if i < 20 else min(delay * 2, 1.0))
     if os.path.exists(path):
         try:
-            current_app.logger.warning("Cleanup pending after retries for %s: %s", path, last_err)
+            current_app.logger.warning("Cleanup pending after bounded retries for %s: %s", path, last_err)
         except Exception:
             pass
         return False
@@ -313,17 +495,45 @@ def _rmtree_retry(path, attempts=120, delay=0.25):
 
 
 def handle_task_failure(job_id, prefix, exc, out_dir=None):
+    _cancel_log("handle_task_failure.entry", job_id=job_id, prefix=prefix, exc_type=type(exc).__name__)
     if isinstance(exc, TaskCancelledError):
-        # Cooperative cancellation requested by the user: clean up and mark cancelled.
+        # Cooperative cancellation requested by the user: stop process, mark cancelled,
+        # then best-effort cleanup. Status must not be blocked by cleanup hangs.
+        _cancel_log("handle_task_failure.cancel.terminate_begin", job_id=job_id)
         terminate_job_processes(job_id)
-        if out_dir and os.path.exists(out_dir):
-            _rmtree_retry(out_dir)
+        _cancel_log("handle_task_failure.cancel.terminate_done", job_id=job_id)
+        _cancel_log("handle_task_failure.cancel.db_set_begin", job_id=job_id)
         _set(job_id, status="cancelled", message="Job cancelled by user.", error_message="")
+        _cancel_log("handle_task_failure.cancel.db_set_done", job_id=job_id)
+        if out_dir and os.path.exists(out_dir):
+            _cancel_log("handle_task_failure.cancel.cleanup_begin", job_id=job_id, out_dir=out_dir)
+            cleaned = _rmtree_retry(out_dir)
+            _cancel_log("handle_task_failure.cancel.cleanup_end", job_id=job_id, out_dir=out_dir, cleaned=cleaned, exists=os.path.exists(out_dir))
+        return
+    if isinstance(exc, CancellationCheckUnavailableError):
+        # Operational DB/read failure: do NOT continue, do NOT mark cancelled,
+        # and preserve files for safe recovery/inspection.
+        _cancel_log("handle_task_failure.unavailable.terminate_begin", job_id=job_id)
+        terminate_job_processes(job_id)
+        _cancel_log("handle_task_failure.unavailable.terminate_done", job_id=job_id)
+        msg = _friendly_error(prefix, exc)
+        _cancel_log("handle_task_failure.unavailable.db_set_begin", job_id=job_id)
+        _set(
+            job_id,
+            status="failure",
+            message="Processing stopped safely: cancellation state unavailable. Files preserved for recovery.",
+            error_message=msg,
+        )
+        _cancel_log("handle_task_failure.unavailable.db_set_done", job_id=job_id)
         return
     if out_dir and os.path.exists(out_dir):
+        _cancel_log("handle_task_failure.failure.cleanup_begin", job_id=job_id, out_dir=out_dir)
         _rmtree_retry(out_dir)
+        _cancel_log("handle_task_failure.failure.cleanup_end", job_id=job_id, out_dir=out_dir)
     msg = _friendly_error(prefix, exc)
+    _cancel_log("handle_task_failure.failure.db_set_begin", job_id=job_id)
     _set(job_id, status="failure", message=msg, error_message=str(exc))
+    _cancel_log("handle_task_failure.failure.db_set_done", job_id=job_id)
 
 # ----- Import helpers from other modules -----
 from app.tools.speech_helpers import (  # noqa: E402

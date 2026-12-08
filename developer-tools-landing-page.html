@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SNPro Developer Tools</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/modern-css-reset/dist/reset.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sindresorhus/highlight.css@latest/styles/github-dark.min.css">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-subtle: #12121a;
+      --fg: #e8e8ec;
+      --muted: #6b6b80;
+      --accent: #00d4aa;
+      --accent-dim: rgba(0, 212, 170, 0.15);
+      --card: #16161f;
+      --border: #2a2a3a;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8f8f8;
+        --bg-subtle: #ffffff;
+        --fg: #1a1a1a;
+        --muted: #5a5a6a;
+        --accent: #006658;
+        --accent-dim: rgba(0, 102, 88, 0.1);
+        --card: #ffffff;
+        --border: #e0e0e0;
+      }
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      padding: 40px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo svg {
+      width: 40px;
+      height: 40px;
+    }
+
+    .logo h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .logo p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Nav */
+    nav {
+      display: flex;
+      gap: 24px;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--fg);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 80px 0;
+      text-align: center;
+    }
+
+    .hero h2 {
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 24px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 18px;
+      max-width: 600px;
+      margin: 0 auto 32px;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      background: #00f0bb;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Features Section */
+    .features {
+      padding: 80px 0;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-title h3 {
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+
+    .section-title p {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 32px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .feature-card h4 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .feature-card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Comparison Table */
+    .comparison {
+      padding: 80px 0;
+      overflow-x: auto;
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+
+    .comparison-table th {
+      background: var(--card);
+      padding: 16px 24px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .comparison-table td {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      color: var(--fg);
+      font-size: 14px;
+    }
+
+    .comparison-table tr:nth-child(even) {
+      background: var(--accent-dim);
+    }
+
+    .comparison-table tr:hover {
+      background: rgba(0, 212, 170, 0.08);
+    }
+
+    /* Integrations */
+    .integrations {
+      padding: 80px 0;
+      text-align: center;
+    }
+
+    .integrations h4 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .integrations p {
+      color: var(--muted);
+      margin-bottom: 48px;
+    }
+
+    .logos {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      filter: grayscale(100%) opacity(0.5);
+      transition: filter 0.2s;
+    }
+
+    .logo:hover {
+      filter: grayscale(0%) opacity(1);
+    }
+
+    /* Documentation */
+    .docs {
+      padding: 80px 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .docs-content {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .docs-content h4 {
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+
+    .docs-content p {
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .docs-link {
+      display: inline-block;
+      padding: 12px 24px;
+      background: var(--accent);
+      color: var(--bg);
+      border-radius: var(--radius);
+      text-decoration: none;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    .docs-link:hover {
+      background: #00f0bb;
+    }
+
+    /* Footer */
+    footer {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+
+      nav {
+        margin-top: 16px;
+      }
+
+      .hero h2 {
+        font-size: 32px;
+      }
+
+      .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .btn {
+        width: 100%;
+        max-width: 280px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-content">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+        <div>
+          <h1>SNPro</h1>
+          <p>Developer Tools Platform</p>
+        </div>
+      </div>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#comparison">Comparison</a>
+        <a href="#integrations">Integrations</a>
+        <a href="#docs">Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h2>Build. Convert. Optimize.<br>Any Media in Seconds.</h2>
+      <p>Transform audio, video, and images with AI-powered conversion. From text-to-speech to video enhancement, SNPro handles it all with precision.</p>
+      <div class="cta-buttons">
+        <button class="btn btn-primary">Get Started</button>
+        <button class="btn btn-outline">View Demo</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <section id="features" class="features">
+      <div class="section-title">
+        <h3>Powerful Features</h3>
+        <p>Everything you need to transform your media assets.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <h4>Text-to-Speech</h4>
+          <p>Natural-sounding AI voices in over 50 languages. Adjust speed, pitch, and emotion for perfect audio output.</p>
+        </div>
+
+        <div class="feature-card">
+          <h4>Video Enhancement</h4>
+          <p>Upscale, denoise, and sharpen videos to professional quality. Support for 4K resolution and multiple codecs.</p>
+        </div>
+
+        <div class="feature-card">
+          <h4>Image Conversion</h4>
+          <p>Convert, resize, and optimize images with intelligent compression. Preserve quality while reducing file size.</p>
+        </div>
+
+        <div class="feature-card">
+          <h4>Audio Processing</h4>
+          <p>Extract audio from video, convert formats, apply effects, and normalize audio levels effortlessly.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparison" class="comparison">
+      <h2 class="section-title" style="text-align: left; margin-bottom: 40px;">
+        <h3>Feature Comparison</h3>
+      </h2>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>SNPro</th>
+            <th>Competitor A</th>
+            <th>Competitor B</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Text-to-Speech</td>
+            <td>✅ 50+ languages</td>
+            <td>❌ Limited</td>
+            <td>❌ No</td>
+          </tr>
+          <tr>
+            <td>Video Enhancement</td>
+            <td>✅ 4K support</td>
+            <td>✅ 1080p</td>
+            <td>❌ No</td>
+          </tr>
+          <tr>
+            <td>Batch Processing</td>
+            <td>✅ Unlimited</td>
+            <td>❌ 10 files</td>
+            <td>✅ 5 files</td>
+          </tr>
+          <tr>
+            <td>API Access</td>
+            <td>✅ REST API</td>
+            <td>❌ No</td>
+            <td>✅ Limited</td>
+          </tr>
+          <tr>
+            <td>Priority Support</td>
+            <td>✅ 24/7</td>
+            <td>✅ Business hours</td>
+            <td>❌ No</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="integrations" class="integrations">
+      <div class="container">
+        <h4>Trusted by Developers Worldwide</h4>
+        <p>Integrate SNPro into your applications and workflows</p>
+        <div class="logos">
+          <img src="https://cdn.jsdelivr.net/npm/@sindresorhus/highlight.css@latest/images/logo.svg" alt="GitHub" class="logo" width="40">
+          <img src="https://cdn.jsdelivr.net/npm/fluxicons@latest/svg/react.svg" alt="React" class="logo" width="40">
+          <img src="https://cdn.jsdelivr.net/npm/vue@3/dist/assets/logo.svg" alt="Vue" class="logo" width="40">
+          <img data-src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js" data-srcset="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js 1x" alt="React" class="logo" width="40" style="filter: grayscale(0%) opacity(1);">
+          <img data-src="https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/controls/OrbitControls.js" data-srcset="https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/controls/OrbitControls.js 1x" alt="Three.js" class="logo" width="40" style="filter: grayscale(0%) opacity(1);">
+        </div>
+      </div>
+    </section>
+
+    <section id="docs" class="docs">
+      <div class="container docs-content">
+        <h4>Documentation</h4>
+        <p>Get started quickly with our comprehensive guides and API reference.</p>
+        <a href="https://docs.snpro.dev" class="docs-link">View Documentation →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>2024 SNPro. All rights reserved. • <a href="#" style="color: var(--muted);">Privacy Policy</a> • <a href="#" style="color: var(--muted);">Terms of Service</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // Syntax highlighting
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('pre code').forEach(block => {
+        hljs.highlightBlock(block);
+      });
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@latest"></script>
+</body>
+</html>

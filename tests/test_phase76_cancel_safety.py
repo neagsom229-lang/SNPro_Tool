@@ -138,20 +138,20 @@ def test_cancel_endpoint_ownership_and_csrf(app):
 
 def test_job_cancelled_status_is_treated_as_cancellation_signal(app):
     """Worker defensive check: cancelled status should also stop work."""
-    from app.tools.tasks import _job_cancelled
+    from app.tools.tasks import _job_cancelled, CancelCheckState
     flask_app = app["app"]
     user_id = app["user1_id"]
     with flask_app.app_context():
         job = Job(user_id=user_id, tool="qr_code", status="cancelled", task_id="t1")
         db.session.add(job)
         db.session.commit()
-        assert _job_cancelled(job.id) is True
+        assert _job_cancelled(job.id) == CancelCheckState.CANCELLED
         job.status = "cancelling"
         db.session.commit()
-        assert _job_cancelled(job.id) is True
+        assert _job_cancelled(job.id) == CancelCheckState.CANCELLED
         job.status = "running"
         db.session.commit()
-        assert _job_cancelled(job.id) is False
+        assert _job_cancelled(job.id) == CancelCheckState.NOT_CANCELLED
 
 
 def test_delete_does_not_finalize_when_revoked_but_not_stopped(app, client, monkeypatch):

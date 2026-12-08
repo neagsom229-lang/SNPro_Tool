@@ -9,6 +9,15 @@
   box-shadow: var(--shadow-lg);
 }
 
+.hero-title {
+  text-wrap: balance;
+  max-width: 20em;
+}
+
+.hero-desc {
+  max-width: 62ch;
+}
+
 .hero-index {
   font-size: 0.8rem;
   font-weight: 700;

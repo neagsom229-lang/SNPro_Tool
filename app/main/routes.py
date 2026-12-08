@@ -378,52 +378,124 @@ def _debug_redis_url():
     return f"<pre>BROKER: {masked_broker}\nBACKEND: {masked_backend}</pre>"
 
 
+def _required_celery_queues(celery_app=None):
+    """Derive required Celery queues from actual routing/default config.
+
+    Source of truth: Celery task_routes + task_default_queue. Optional
+    CELERY_REQUIRED_QUEUES (comma-separated) can extend/override deployment needs.
+    """
+    queues = set()
+    conf = getattr(celery_app, "conf", None)
+    if conf is not None:
+        default_q = getattr(conf, "task_default_queue", None) or "light"
+        queues.add(str(default_q))
+        routes = getattr(conf, "task_routes", None) or {}
+        for value in routes.values():
+            if isinstance(value, dict):
+                q = value.get("queue")
+                if q:
+                    queues.add(str(q))
+            elif isinstance(value, str) and value:
+                queues.add(value)
+    if not queues:
+        queues.update({"light", "heavy", "whisper"})
+
+    configured = (current_app.config.get("CELERY_REQUIRED_QUEUES") or os.environ.get("CELERY_REQUIRED_QUEUES", "")).strip()
+    if configured:
+        queues.update({q.strip() for q in configured.split(",") if q.strip()})
+    return sorted(queues)
+
+
+def _inspect_celery_queue_coverage(celery_app, required_queues, timeout=1.0):
+    """Inspect worker queue subscriptions. Never raises raw broker/worker details."""
+    coverage = {
+        "required_queues": list(required_queues),
+        "workers_responding": False,
+        "workers_checked": 0,
+        "subscribed_queues": {q: False for q in required_queues},
+        "missing_queues": list(required_queues),
+        "ok": False,
+        "error": None,
+    }
+    try:
+        inspector = celery_app.control.inspect(timeout=timeout)
+        active_queues = inspector.active_queues() if inspector else None
+        if not active_queues:
+            coverage["error"] = "no_workers"
+            return coverage
+
+        coverage["workers_responding"] = True
+        coverage["workers_checked"] = len(active_queues)
+        subscribed = set()
+        for _worker_name, queues in active_queues.items():
+            for queue in (queues or []):
+                name = queue.get("name") if isinstance(queue, dict) else None
+                if name:
+                    subscribed.add(str(name))
+
+        for q in required_queues:
+            coverage["subscribed_queues"][q] = q in subscribed
+        coverage["missing_queues"] = [q for q in required_queues if q not in subscribed]
+        coverage["ok"] = len(coverage["missing_queues"]) == 0
+        return coverage
+    except Exception:
+        coverage["error"] = "inspection_failed"
+        return coverage
+
+
 @main_bp.route("/healthz")
 def healthz():
     """
-    Health check endpoint: checks DB, Redis, ffmpeg, ffprobe, and worker status.
-    Reports worker_status as 'ok', 'no workers', or 'unknown'.
-    Always returns 200 unless critical system components fail.
+    Liveness endpoint: Flask process is alive and can respond.
+
+    Reports dependency/worker state for operators, but does not claim background
+    processing is ready when required queues are missing.
     """
     from flask import jsonify
     import shutil
+
     status = {
+        "status": "alive",
         "db": "ok",
         "redis": "ok",
         "ffmpeg": "ok" if shutil.which("ffmpeg") else "not found",
         "ffprobe": "ok" if shutil.which("ffprobe") else "not found",
-        "worker_status": "unknown"
+        "worker_status": "unknown",
+        "queues": {},
     }
 
     try:
         db.session.execute(db.text("SELECT 1"))
-    except Exception as e:
-        status["db"] = f"error: {e}"
+    except Exception:
+        status["db"] = "error"
 
     try:
         from redis import Redis
         broker_url = current_app.config.get("CELERY_BROKER_URL", "redis://localhost:6379/0")
-        r = Redis.from_url(broker_url)
+        r = Redis.from_url(broker_url, socket_connect_timeout=1, socket_timeout=1)
         r.ping()
-    except Exception as e:
-        status["redis"] = f"error: {e}"
+    except Exception:
+        status["redis"] = "error"
 
     try:
         from extensions import celery as celery_app
-        i = celery_app.control.inspect(timeout=1.0)
-        active_queues = i.active_queues() if i else None
-        if active_queues:
-            worker_queues_ok = False
-            for worker, queues in active_queues.items():
-                q_names = [q.get('name') for q in queues]
-                if 'heavy' in q_names and 'light' in q_names:
-                    worker_queues_ok = True
-                    break
-            status["worker_status"] = "ok" if worker_queues_ok else "no workers (missing heavy/light queues)"
-        else:
+        required = _required_celery_queues(celery_app)
+        coverage = _inspect_celery_queue_coverage(celery_app, required, timeout=1.0)
+        status["queues"] = {
+            "required": coverage["required_queues"],
+            "subscribed": coverage["subscribed_queues"],
+            "missing": coverage["missing_queues"],
+        }
+        if coverage["ok"]:
+            status["worker_status"] = "ok"
+        elif coverage["error"] == "no_workers":
             status["worker_status"] = "no workers"
-    except Exception as e:
-        status["worker_status"] = f"unknown: {e}"
+        elif coverage["missing_queues"]:
+            status["worker_status"] = "missing required queues"
+        else:
+            status["worker_status"] = "unknown"
+    except Exception:
+        status["worker_status"] = "unknown"
 
     return jsonify(status), 200
 
@@ -431,52 +503,66 @@ def healthz():
 @main_bp.route("/readyz")
 def readyz():
     """
-    Readiness check endpoint: strict check requiring DB, Redis, ffmpeg, and worker.
+    Readiness endpoint: app is ready to provide advertised functionality.
+
+    Requires DB, Redis, ffmpeg, and worker coverage for all required queues.
     Returns 200 JSON on success, 503 JSON on failure.
     """
     from flask import jsonify
     import subprocess
-    status = {"db": "ok", "redis": "ok", "ffmpeg": "ok", "worker": "ok"}
-    ready = True
+
+    status = {
+        "ready": True,
+        "db": "ok",
+        "redis": "ok",
+        "ffmpeg": "ok",
+        "worker": "ok",
+        "queues": {},
+    }
 
     try:
         db.session.execute(db.text("SELECT 1"))
     except Exception:
-        ready = False
+        status["ready"] = False
         status["db"] = "error"
 
     try:
         from redis import Redis
         broker_url = current_app.config.get("CELERY_BROKER_URL", "redis://localhost:6379/0")
-        r = Redis.from_url(broker_url)
+        r = Redis.from_url(broker_url, socket_connect_timeout=1, socket_timeout=1)
         r.ping()
     except Exception:
-        ready = False
+        status["ready"] = False
         status["redis"] = "error"
 
     try:
-        subprocess.run(["ffmpeg", "-version"], capture_output=True, check=True)
+        subprocess.run(["ffmpeg", "-version"], capture_output=True, check=True, timeout=2)
     except Exception:
-        ready = False
+        status["ready"] = False
         status["ffmpeg"] = "error"
 
     try:
         from extensions import celery as celery_app
-        i = celery_app.control.inspect(timeout=1.0)
-        active_queues = i.active_queues() if i else None
-        worker_ok = False
-        if active_queues:
-            for worker, queues in active_queues.items():
-                q_names = [q.get('name') for q in queues]
-                if 'heavy' in q_names and 'light' in q_names:
-                    worker_ok = True
-                    break
-        if not worker_ok:
-            ready = False
+        required = _required_celery_queues(celery_app)
+        coverage = _inspect_celery_queue_coverage(celery_app, required, timeout=1.0)
+        status["queues"] = {
+            "required": coverage["required_queues"],
+            "subscribed": coverage["subscribed_queues"],
+            "missing": coverage["missing_queues"],
+        }
+        if not coverage["ok"]:
+            status["ready"] = False
             status["worker"] = "error"
+            if coverage["error"] == "no_workers":
+                status["worker_reason"] = "no workers"
+            elif coverage["error"] == "inspection_failed":
+                status["worker_reason"] = "inspection failed"
+            else:
+                status["worker_reason"] = "missing required queues"
     except Exception:
-        ready = False
+        status["ready"] = False
         status["worker"] = "error"
+        status["worker_reason"] = "inspection failed"
 
-    code = 200 if ready else 503
+    code = 200 if status["ready"] else 503
     return jsonify(status), code
