@@ -4,13 +4,54 @@ from sqlalchemy import func
 from app.auth.forms import MIN_PASSWORD_LENGTH
 from app.admin.routes import admin_required
 from sqlalchemy.exc import IntegrityError
+import json
 import os
+from pathlib import Path
 
 from models import User, Job
 from extensions import db
 from config import user_dir
 
 main_bp = Blueprint("main", __name__)
+
+
+# ---------------------------------------------------------------------------
+# Workflow automation templates (single source of truth: the JSON files that
+# the Auto-Edit Video tool actually loads).
+# ---------------------------------------------------------------------------
+WORKFLOW_TEMPLATE_DIR = Path(__file__).resolve().parents[1] / "tools" / "templates"
+WORKFLOW_TEMPLATE_ORDER = ["cinematic", "social_short", "podcast_highlights", "slideshow", "custom"]
+
+
+def load_workflow_templates():
+    """Read the real edit templates and expose only what the landing previews."""
+    templates = []
+    for key in WORKFLOW_TEMPLATE_ORDER:
+        path = WORKFLOW_TEMPLATE_DIR / f"{key}.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        transition = data.get("transition") or {}
+        grade = data.get("color_grade") or {}
+        text_style = data.get("text_style") or {}
+        resolution = data.get("resolution") or []
+        templates.append({
+            "key": key,
+            "name": data.get("name", key.replace("_", " ").title()),
+            "aspect": data.get("aspect_ratio", "16:9"),
+            "resolution": "×".join(str(n) for n in resolution) if resolution else "auto",
+            "transition": transition.get("type", "none"),
+            "transition_duration": transition.get("duration", 0),
+            "ducking": data.get("audio_ducking_level", 0),
+            "contrast": grade.get("contrast", 1),
+            "saturation": grade.get("saturation", 1),
+            "brightness": grade.get("brightness", 0),
+            "caption_size": text_style.get("size", 48),
+            "caption_color": text_style.get("color", "white"),
+            "caption_position": text_style.get("position", "bottom"),
+        })
+    return templates
 
  
 TOOLS = [
@@ -162,32 +203,225 @@ _TOOL_JOB_NAME = {
     "video-speech-translator": "video_speech_translator",
     "auto-edit-video": "auto_edit_video",
 }
+# Short one-line benefit shown on the landing page tiles. Kept here so the
+# marketing copy and the tool registry never drift apart.
+_TOOL_BENEFIT = {
+    "video-downloader": "Save videos from YouTube, Facebook and TikTok.",
+    "speech-to-text": "Turn voice notes and audio into text.",
+    "video-to-frames": "Pull still frames out of any clip.",
+    "pdf-to-word": "Make a PDF editable as a Word document.",
+    "images-to-video": "Turn a folder of images into a slideshow.",
+    "qr-code": "Generate a QR code from any text or link.",
+    "text-to-speech": "Read text aloud as an MP3 voice file.",
+    "background-remover": "Cut the subject out of a photo.",
+    "background-replacer": "Swap a photo's background in one step.",
+    "photo-repair": "Restore, denoise and sharpen old photos.",
+    "audio-remover": "Strip or replace a video's audio track.",
+    "video-enhancer": "Upscale and smooth rough footage.",
+    "speech-translator": "Translate speech into another language.",
+    "combine-pdf": "Merge files into one ordered PDF.",
+    "video-speech-translator": "Dub a video into another language.",
+    "auto-edit-video": "Turn raw footage into a polished edit.",
+}
 for _t in TOOLS:
     _t.setdefault("category", _TOOL_CATEGORY.get(_t["slug"], "Document"))
     _t.setdefault("job_tool", _TOOL_JOB_NAME.get(_t["slug"], _t["slug"]))
+    _t.setdefault("benefit", _TOOL_BENEFIT.get(_t["slug"], _t["desc"]))
 
 # ---- Single source of truth: per-tool metadata (verified against actual backend) ----
 # NOTHING invented. `max_upload_size` = per-tool server enforcement where it exists;
 # otherwise "unknown" + GLOBAL request cap applies (`MAX_CONTENT_LENGTH`, default 500 MB,
 # `MAX_CONTENT_LENGTH_MB`). Per-tool `max_upload_size` is NOT a guess.
 TOOL_META = {
-    "video-downloader": {"accepted_inputs": "HTTP(S) URL (YouTube/Facebook/TikTok/…; yt-dlp supported sites)", "formats": "n/a (URL; not a file upload)", "max_upload_size": "n/a (no file upload; global request N/A; URL must be reachable)", "multiple": False, "output": "video MP4 or audio MP3", "processing": "Celery", "limitations": "Requires network; some sites need cookies; rate-limited 10/min; external yt-dlp."},
-    "speech-to-text": {"accepted_inputs": "audio file", "formats": "mp3,wav,m4a,ogg,flac,aac,wma,aiff,alac,opus,mp4 (ALLOWED_AUDIO_EXT; audio stream; `_ext_ok`-style check)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "transcript", "processing": "Celery (whisper queue)", "limitations": "Language selection; `MAX_ACTIVE_JOBS_PER_USER`; Whisper."},
-    "video-to-frames": {"accepted_inputs": "video file", "formats": "mp4,mov,mkv,avi,webm (ALLOWED_VIDEO_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "ZIP of frames", "processing": "Celery", "limitations": "`frame_rate`; ffmpeg."},
-    "pdf-to-word": {"accepted_inputs": "PDF", "formats": "pdf (ALLOWED_PDF_EXT + `%PDF-` check)", "max_upload_size": "500 MB per file + global request cap (`max_size_mb=500`)", "multiple": False, "output": ".docx Word", "processing": "Celery", "limitations": "Server re-validates; `MAX_ACTIVE_JOBS_PER_USER`."},
-    "images-to-video": {"accepted_inputs": "≥2 images + optional audio", "formats": "images png,jpg,jpeg,webp,bmp (ALLOWED_IMAGE_EXT); optional audio (saved; NOT server ext-checked); `_save` direct", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "slideshow video", "processing": "Celery", "limitations": "≥2 images; fps; Ken Burns; optional voice/script; external motion/voice/tts; `_save` (not `_validate_and_save_upload`)."},
-    "qr-code": {"accepted_inputs": "text or URL", "formats": "n/a (no file upload)", "max_upload_size": "n/a (no file; `MAX_TRANSLATE_CHARS` N/A); global request N/A", "multiple": False, "output": "QR PNG", "processing": "synchronous + job record", "limitations": "`_active_job_limit_ok`; `ERROR_CORRECT_H`."},
-    "text-to-speech": {"accepted_inputs": "text", "formats": "n/a (no file upload)", "max_upload_size": "no per-tool server cap; global request N/A; `MAX_TRANSLATE_CHARS` N/A here", "multiple": False, "output": "MP3", "processing": "synchronous + job record", "limitations": "language; gTTS external; `_active_job_limit_ok`."},
-    "background-remover": {"accepted_inputs": "image", "formats": "png,jpg,jpeg,webp,bmp (ALLOWED_IMAGE_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "transparent image", "processing": "Celery", "limitations": "on-device AI; `_ext_ok`."},
-    "background-replacer": {"accepted_inputs": "subject image + background image", "formats": "png,jpg,jpeg,webp,bmp (ALLOWED_IMAGE_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "composited image", "processing": "Celery", "limitations": "2 files; `light_direction`; rate-limited 10/min."},
-    "photo-repair": {"accepted_inputs": "image", "formats": "png,jpg,jpeg,webp,bmp (ALLOWED_IMAGE_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "restored image", "processing": "Celery", "limitations": "optional Real-ESRGAN; `_ext_ok`."},
-    "audio-remover": {"accepted_inputs": "video + optional replacement audio", "formats": "video mp4,mov,mkv,avi,webm; audio mp3,wav,m4a,ogg,flac,aac,wma,aiff,alac,opus,mp4 (ALLOWED_AUDIO_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "video (audio removed/replaced)", "processing": "Celery", "limitations": "rate-limited 10/min; replacement audio ext-checked."},
-    "video-enhancer": {"accepted_inputs": "video", "formats": "mp4,mov,mkv,avi,webm (ALLOWED_VIDEO_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "enhanced video ≤1080p", "processing": "Celery (heavy)", "limitations": "target/denoise/sharpen/fps; optional Real-ESRGAN/RIFE; rate-limited 6/min."},
-    "speech-translator": {"accepted_inputs": "audio", "formats": "mp3,wav,m4a,ogg,flac (ALLOWED_AUDIO_EXTENSIONS; `allowed_audio_file`)", "max_upload_size": "no explicit route cap; `MAX_UPLOAD_MB=50` in speech_helpers; global request cap applies; `MAX_TRANSLATE_CHARS=5000`", "multiple": False, "output": "translated speech", "processing": "Celery (whisper)", "limitations": "external translation + voice; target_lang; `MAX_TRANSLATE_CHARS`."},
-    "combine-pdf": {"accepted_inputs": "≥1 files ordered", "formats": "images png,jpg,jpeg,webp,bmp,gif; video mp4,mov,avi,mkv; text txt,md,csv,json; pdf (`_COMBINE_PDF_ALLOWED_EXT`)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "combined PDF", "processing": "Celery", "limitations": "order; page size/orientation/header/footer/page-numbers; rate-limited 10/min; NOTE video set differs from ALLOWED_VIDEO_EXT (+gif, −webm)."},
-    "video-speech-translator": {"accepted_inputs": "video", "formats": "mp4,mov,mkv,avi,webm (ALLOWED_VIDEO_EXT)", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": False, "output": "dubbed video + optional subtitles", "processing": "Celery (whisper)", "limitations": "external translation/voice; generate_subtitles; rate-limited 6/min."},
-    "auto-edit-video": {"accepted_inputs": "≥1 video clips + optional music + optional template JSON", "formats": "video mp4,mov,mkv,avi,webm; music mp3,wav,m4a,ogg,flac,aac,wma,aiff,alac,opus,mp4; template .json", "max_upload_size": "no per-tool server cap; global request cap applies", "multiple": True, "output": "multi-format edited video", "processing": "Celery (heavy)", "limitations": "templates; trim; captions; auto-highlights; rate-limited 4/min; `MAX_ACTIVE...`."},
+    "video-downloader": {
+        "accepted_inputs": "A YouTube, Facebook, TikTok, or other yt-dlp link",
+        "formats": "URL — no file upload",
+        "max_upload_size": "No upload limit; the link must be publicly reachable",
+        "multiple": False,
+        "output": "MP4 video or MP3 audio",
+        "processing": "Background job with live progress",
+        "limitations": "Needs internet access. Private or age-restricted videos may require cookies. Up to 10 downloads per minute.",
+    },
+    "speech-to-text": {
+        "accepted_inputs": "Audio file",
+        "formats": "MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4",
+        "max_upload_size": "Up to the site-wide upload limit",
+        "multiple": False,
+        "output": "Text transcript (.txt)",
+        "processing": "AI transcription in the background",
+        "limitations": "Clear speech transcribes best. Long files take longer and hold a worker slot.",
+    },
+    "video-to-frames": {
+        "accepted_inputs": "Video file",
+        "formats": "MP4, MOV, MKV, AVI, WEBM",
+        "max_upload_size": "Up to the site-wide upload limit",
+        "multiple": False,
+        "output": "ZIP of PNG frames",
+        "processing": "Background job",
+        "limitations": "Long videos produce large ZIPs. The frame rate controls how many frames are extracted.",
+    },
+    "pdf-to-word": {
+        "accepted_inputs": "PDF document",
+        "formats": "PDF",
+        "max_upload_size": "500 MB per file, plus the site-wide request limit",
+        "multiple": False,
+        "output": "Word document (.docx)",
+        "processing": "Background job",
+        "limitations": "Scanned pages need OCR and may be less accurate. Complex layouts can shift slightly.",
+    },
+    "images-to-video": {
+        "accepted_inputs": "2 or more images, with optional music or voice",
+        "formats": "Images PNG, JPG, JPEG, WEBP, BMP; audio MP3, WAV, M4A, OGG, FLAC",
+        "max_upload_size": "Up to the site-wide upload limit",
+        "multiple": True,
+        "output": "MP4 slideshow video",
+        "processing": "Background job",
+        "limitations": "Images play in the order shown. Optional AI motion and voiceover add processing time.",
+    },
+    "qr-code": {
+        "accepted_inputs": "Text or a URL",
+        "formats": "Text — no file upload",
+        "max_upload_size": "No upload limit",
+        "multiple": False,
+        "output": "PNG image",
+        "processing": "Instant",
+        "limitations": "Shorter content scans more reliably. Very long content produces a denser code.",
+    },
+    "text-to-speech": {
+        "accepted_inputs": "Text",
+        "formats": "Text — no file upload",
+        "max_upload_size": "Up to 5,000 characters",
+        "multiple": False,
+        "output": "MP3 audio",
+        "processing": "Instant",
+        "limitations": "Google Text-to-Speech handles pronunciation. Long text takes a few seconds.",
+    },
+    "background-remover": {
+        "accepted_inputs": "Photo",
+        "formats": "PNG, JPG, JPEG, WEBP, BMP",
+        "max_upload_size": "Up to the site-wide upload limit",
+        "multiple": False,
+        "output": "PNG with a transparent background",
+        "processing": "AI processing in the background",
+        "limitations": "A clear subject works best. Fine hair and semi-transparent edges may need a touch-up.",
+    },
+    "background-replacer": {
+        "accepted_inputs": "Subject photo and a background image",
+        "formats": "PNG, JPG, JPEG, WEBP, BMP",
+        "max_upload_size": "Up to the site-wide upload limit",
+        "multiple": True,
+        "output": "Composited PNG image",
+        "processing": "AI processing in the background",
+        "limitations": "Two files are required. Lighting direction helps the subject blend into the scene. Up to 10 runs per minute.",
+    },
+    "photo-repair": {
+        "accepted_inputs": "Photo",
+        "formats": "PNG, JPG, JPEG, WEBP, BMP",
+        "max_upload_size": "Up to the site-wide upload limit",
+        "multiple": False,
+        "output": "Restored image",
+        "processing": "AI processing in the background",
+        "limitations": "Best for mild noise, fading, and blur. It restores detail; it cannot invent missing content.",
+    },
+    "audio-remover": {
+        "accepted_inputs": "Video, with optional replacement audio",
+        "formats": "Video MP4, MOV, MKV, AVI, WEBM; audio MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4",
+        "max_upload_size": "Up to the site-wide upload limit",
+        "multiple": True,
+        "output": "Video with audio removed or replaced",
+        "processing": "Background job",
+        "limitations": "Leave the audio field empty to mute the video. Up to 10 runs per minute.",
+    },
+    "video-enhancer": {
+        "accepted_inputs": "Video",
+        "formats": "MP4, MOV, MKV, AVI, WEBM",
+        "max_upload_size": "Up to the site-wide upload limit",
+        "multiple": False,
+        "output": "Enhanced video, up to 1080p",
+        "processing": "AI processing in the background (heavy)",
+        "limitations": "Choose only the enhancements you need; each pass adds time. Up to 6 runs per minute.",
+    },
+    "speech-translator": {
+        "accepted_inputs": "Audio file",
+        "formats": "MP3, WAV, M4A, OGG, FLAC",
+        "max_upload_size": "50 MB per file",
+        "multiple": False,
+        "output": "Translated speech (MP3)",
+        "processing": "AI transcription and translation in the background",
+        "limitations": "Up to 5,000 characters of speech per run. Translation quality depends on the source audio.",
+    },
+    "combine-pdf": {
+        "accepted_inputs": "Images, videos, text files, or PDFs",
+        "formats": "Images PNG, JPG, JPEG, WEBP, BMP, GIF; video MP4, MOV, AVI, MKV; text TXT, MD, CSV, JSON; PDF",
+        "max_upload_size": "Up to the site-wide upload limit",
+        "multiple": True,
+        "output": "One combined PDF",
+        "processing": "Background job",
+        "limitations": "Files combine in the listed order. Page size, orientation, headers, footers, and page numbers are configurable. Up to 10 runs per minute.",
+    },
+    "video-speech-translator": {
+        "accepted_inputs": "Video",
+        "formats": "MP4, MOV, MKV, AVI, WEBM",
+        "max_upload_size": "Up to the site-wide upload limit",
+        "multiple": False,
+        "output": "Dubbed video, with optional subtitles",
+        "processing": "AI transcription and translation in the background",
+        "limitations": "Dubbing replaces speech, not background audio. Subtitles are optional. Up to 6 runs per minute.",
+    },
+    "auto-edit-video": {
+        "accepted_inputs": "Video clips, optional music, optional template",
+        "formats": "Video MP4, MOV, MKV, AVI, WEBM; music MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4; template JSON",
+        "max_upload_size": "Up to the site-wide upload limit",
+        "multiple": True,
+        "output": "Edited video in multiple formats",
+        "processing": "AI editing in the background (heavy)",
+        "limitations": "Trims, captions, and auto-highlights are generated automatically. Up to 4 runs per minute.",
+    },
 }
+# Three-step workflow shown once, at the top of every tool page. Keeping it
+# here (next to the tool registry) removes the duplicated step strips that
+# used to live in all 16 tool templates.
+TOOL_WORKFLOW = {
+    "video-downloader": ["Paste a link", "Choose video or audio", "Download the file"],
+    "speech-to-text": ["Upload audio", "Pick a language", "Copy the transcript"],
+    "video-to-frames": ["Upload video", "Set frame rate", "Download ZIP"],
+    "pdf-to-word": ["Upload PDF", "Convert", "Download .docx"],
+    "images-to-video": ["Add images", "Set timing and music", "Render video"],
+    "qr-code": ["Enter text or URL", "Generate", "Download PNG"],
+    "text-to-speech": ["Enter text", "Choose voice and speed", "Download MP3"],
+    "background-remover": ["Upload a photo", "Remove background", "Download PNG"],
+    "background-replacer": ["Upload subject and background", "Match the lighting", "Download image"],
+    "photo-repair": ["Upload a photo", "Repair", "Download image"],
+    "audio-remover": ["Upload video", "Remove or replace audio", "Download video"],
+    "video-enhancer": ["Upload video", "Choose enhancements", "Download video"],
+    "speech-translator": ["Upload audio", "Choose target language", "Download speech"],
+    "combine-pdf": ["Add files", "Arrange and set options", "Build PDF"],
+    "video-speech-translator": ["Upload video", "Choose target language", "Download dubbed video"],
+    "auto-edit-video": ["Add clips", "Pick a style", "Export video"],
+}
+
+# Stale-job thresholds (seconds). These only drive an honest "looks stuck"
+# warning in the UI - they never kill a running task. Long/heavy tools get
+# more headroom than quick synchronous ones.
+TOOL_TIMEOUTS = {
+    "qr-code": 60,
+    "text-to-speech": 180,
+    "video-downloader": 900,
+    "speech-to-text": 1800,
+    "video-to-frames": 1800,
+    "pdf-to-word": 900,
+    "images-to-video": 1800,
+    "background-remover": 900,
+    "background-replacer": 900,
+    "photo-repair": 900,
+    "audio-remover": 900,
+    "video-enhancer": 3600,
+    "speech-translator": 1800,
+    "combine-pdf": 1200,
+    "video-speech-translator": 3600,
+    "auto-edit-video": 3600,
+}
+
 for _t in TOOLS:
     _meta = TOOL_META.get(_t["slug"], {})
     _t["metadata"] = {
@@ -198,6 +432,8 @@ for _t in TOOLS:
         "output": _meta.get("output", "unknown"),
         "processing": _meta.get("processing", "unknown"),
         "limitations": _meta.get("limitations", ""),
+        "workflow": TOOL_WORKFLOW.get(_t["slug"], ["Add your input", "Run the tool", "Download the result"]),
+        "timeout_seconds": TOOL_TIMEOUTS.get(_t["slug"], 900),
     }
 
  
@@ -300,7 +536,7 @@ def settings():
 def index():
     if current_user.is_authenticated:
         return redirect(url_for("main.dashboard"))
-    return render_template("main/landing.html", tools=TOOLS)
+    return render_template("main/landing.html", tools=TOOLS, workflow_templates=load_workflow_templates())
 
 @main_bp.route("/dashboard")
 @login_required

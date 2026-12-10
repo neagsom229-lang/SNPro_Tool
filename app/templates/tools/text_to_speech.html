@@ -3,40 +3,69 @@
 {% block title %}Text to Speech — SNPro{% endblock %}
 {% block tool_icon %}<i class="bi bi-volume-up"></i>{% endblock %}
 {% block tool_title %}Text to Speech{% endblock %}
-{% block tool_description %}Type or paste text and get back an MP3 voice file – instantly.{% endblock %}
+{% block tool_description %}Turn typed or pasted text into a natural-sounding MP3. Pick a language, preview it in your browser, then generate the file.{% endblock %}
 
 {% block form_enctype %}application/x-www-form-urlencoded{% endblock %}
 
 {% block form_content %}
 <div class="mb-3">
   <label for="text" class="form-label fw-semibold">Text</label>
-  <textarea class="form-control" id="text" name="text" rows="6" placeholder="Type something to read aloud..." required></textarea>
+  <textarea class="form-control" id="text" name="text" rows="7" maxlength="5000"
+            data-ai-assist="speak,clean,shorten"
+            placeholder="Type or paste the text you want to hear…" required></textarea>
+  <div class="field-meta">
+    <span>Up to 5,000 characters. Longer text may take a few seconds.</span>
+    <span class="char-counter" data-counter-for="text" aria-live="polite">0 / 5000</span>
+  </div>
 </div>
-<div class="mb-4">
-  <label for="lang" class="form-label fw-semibold">Language</label>
-  <select class="form-select" id="lang" name="lang">
-    <option value="en">English</option>
-    <option value="km">Khmer</option>
-    <option value="fr">French</option>
-    <option value="es">Spanish</option>
-    <option value="de">German</option>
-  </select>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <label for="lang" class="form-label fw-semibold">Language</label>
+    <select class="form-select" id="lang" name="lang">
+      {% for code, name in languages.items() %}
+        <option value="{{ code }}" {{ 'selected' if code == 'en' }}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-6">
+    <label for="tld" class="form-label fw-semibold">Accent / region</label>
+    <select class="form-select" id="tld" name="tld">
+      {% for code, name in accents.items() %}
+        <option value="{{ code }}" {{ 'selected' if code == 'com' }}>{{ name }}</option>
+      {% endfor %}
+    </select>
+    <div class="form-text">Accent variants are provided by Google Text-to-Speech.</div>
+  </div>
+</div>
+
+<div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-2">
+  <div class="form-check">
+    <input class="form-check-input" type="checkbox" name="slow" id="slow">
+    <label class="form-check-label" for="slow">Speak slowly</label>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <button type="button" class="btn btn-outline-snpro btn-sm" data-tts-preview aria-pressed="false">
+      <i class="bi bi-play-circle" aria-hidden="true"></i> Preview in browser
+    </button>
+    <span id="ttsPreviewStatus" class="small text-dim" aria-live="polite"></span>
+  </div>
 </div>
 {% endblock %}
 
 {% block submit_label %}
-<i class="bi bi-play-circle me-2"></i>Convert to speech
+<i class="bi bi-soundwave me-2" aria-hidden="true"></i>Generate MP3
 {% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">
-  <li class="mb-2">We use gTTS (Google Text‑to‑Speech) to generate speech.</li>
-  <li class="mb-2">Your text is converted to an MP3 file.</li>
-  <li class="mb-2">Download the MP3 instantly.</li>
-  <li>Supports multiple languages.</li>
+  <li class="mb-2">Choose a language and, if you like, an accent.</li>
+  <li class="mb-2">Preview the text in your browser before generating.</li>
+  <li class="mb-2">We create the MP3 and save it to your jobs.</li>
+  <li>Play it on the job page or download it.</li>
 </ol>
 {% endblock %}
 
 {% block tips %}
-<p class="mb-0">Create voice‑overs, narrate articles, or generate audio for videos.</p>
+<p class="mb-0">Add punctuation for natural pauses. For long documents, generate a few sections and combine them.</p>
 {% endblock %}

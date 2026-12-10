@@ -1,0 +1,43 @@
+{% from "macros/landing.html" import brand_mark %}
+{# Footer for logged-out marketing pages. #}
+<footer class="mkt-footer">
+  <div class="mkt-footer-inner">
+    <div class="mkt-footer-brand">
+      <a class="mkt-brand" href="{{ url_for('main.index') }}" aria-label="SNPro home">
+        {{ brand_mark(28) }}
+        <span>SNPro</span>
+      </a>
+      <p>{{ tools_count }} media tools. One private account.</p>
+      <p class="mkt-fine">Made for creators who would rather create.</p>
+    </div>
+
+    <nav class="mkt-footer-col" aria-label="Product">
+      <h2>Product</h2>
+      <a href="{{ url_for('main.index') }}#tools">All tools</a>
+      <a href="{{ url_for('main.index') }}#workflow">Workflow automation</a>
+      <a href="{{ url_for('main.index') }}#how">How it works</a>
+      <a href="{{ url_for('main.index') }}#faq">FAQ</a>
+    </nav>
+
+    <nav class="mkt-footer-col" aria-label="Company">
+      <h2>Company</h2>
+      <a href="{{ url_for('main.about') }}">About</a>
+      <a href="{{ url_for('main.contact') }}">Contact</a>
+      <a href="{{ url_for('main.healthz') }}">Status</a>
+    </nav>
+
+    <nav class="mkt-footer-col" aria-label="Legal">
+      <h2>Legal</h2>
+      <a href="{{ url_for('main.privacy') }}">Privacy</a>
+      <a href="{{ url_for('main.terms') }}">Terms</a>
+    </nav>
+
+    <div class="mkt-footer-col">
+      <h2>Theme</h2>
+      <button class="mkt-footer-btn" type="button" data-theme-system>
+        <i class="bi bi-circle-half" aria-hidden="true"></i> Use system theme
+      </button>
+      <p class="mkt-fine">SNPro v1.0.0 &middot; &copy; {{ now.year if now is defined else 2026 }}</p>
+    </div>
+  </div>
+</footer>

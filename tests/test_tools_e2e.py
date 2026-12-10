@@ -177,6 +177,18 @@ def test_video_to_frames(auth_client, tiny_fixtures, app):
     assert res.status_code == 200
     verify_job_success(auth_client, app, lambda p: assert_zip_valid(p))
 
+@skip_no_ffmpeg
+def test_video_to_frames_scene_mode(auth_client, tiny_fixtures, app):
+    with open(tiny_fixtures["mp4"], "rb") as f:
+        res = auth_client.post(
+            "/tools/video-to-frames",
+            data={"video": (f, "test.mp4"), "mode": "scene", "scene_threshold": "0.3"},
+            content_type="multipart/form-data",
+            follow_redirects=True,
+        )
+    assert res.status_code == 200
+    verify_job_success(auth_client, app, lambda p: assert_zip_valid(p))
+
 def assert_zip_valid(path):
     import zipfile
     assert zipfile.is_zipfile(path)
@@ -287,6 +299,17 @@ def test_auto_edit_video(auth_client, tiny_fixtures, app):
         assert int(stream["height"]) > 0
         assert float(stream.get("duration", 1)) > 0
     verify_job_success(auth_client, app, validate_mp4)
+
+
+def test_auto_edit_template_preview_markup(auth_client):
+    """The real tool page previews the same template JSON as the landing page,
+    and Custom is offered exactly once."""
+    html = auth_client.get("/tools/auto-edit-video").get_data(as_text=True)
+    assert html.count('type="radio" name="template"') == 5  # 4 built-in + the one Custom card
+    assert html.count('class="template-name">Custom<') == 1
+    assert "data-tpl-screen" in html
+    assert 'data-aspect="9:16"' in html  # Social Media (Short) settings are embedded
+    assert "data-caption-position=\"center\"" in html
 
 # Real local test for background remover (rembg)
 def test_background_remover_real(auth_client, tiny_fixtures, app):

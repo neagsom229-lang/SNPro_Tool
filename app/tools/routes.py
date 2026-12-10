@@ -6,6 +6,7 @@ import json
 import time
 import contextlib
 import threading
+from datetime import datetime
 from PIL import Image
 from flask import (
     Blueprint, render_template, request, redirect, url_for, flash,
@@ -15,7 +16,6 @@ from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 from urllib.parse import urlparse
 
-from app.tools.editing_helpers import TEMPLATES_DIR
 from app.tools.pdf_helpers import IMAGE_EXTS, PDF_EXTS, TEXT_EXTS, VIDEO_EXTS
 from extensions import db, limiter
 from models import Job
@@ -26,6 +26,27 @@ from app.tools.speech_helpers import SUPPORTED_LANGUAGES
 from app.tools.tasks import translate_speech_task
 
 tools_bp = Blueprint("tools", __name__, url_prefix="/tools")
+
+# gTTS accent/region variants. These are real gTTS `tld` values; the UI only
+# offers them as a pronunciation option, never as a fake "voice".
+TTS_ACCENTS = {
+    "com": "US English",
+    "co.uk": "British English",
+    "com.au": "Australian English",
+    "ca": "Canadian English",
+    "co.in": "Indian English",
+    "ie": "Irish English",
+    "co.za": "South African English",
+    "com.br": "Brazilian Portuguese",
+    "pt": "European Portuguese",
+    "com.mx": "Mexican Spanish",
+    "es": "European Spanish",
+    "fr": "French",
+    "de": "German",
+    "it": "Italian",
+    "co.jp": "Japanese",
+    "com.hk": "Chinese (Hong Kong)",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -457,7 +478,20 @@ def video_to_frames():
         if not _active_job_limit_ok():
             return redirect(url_for("tools.video_to_frames"))
         file = request.files.get("video")
-        frame_rate = float(request.form.get("frame_rate", 1))
+        try:
+            frame_rate = float(request.form.get("frame_rate", 1))
+        except (TypeError, ValueError):
+            frame_rate = 1.0
+        # Learned from LosslessCut's frame extraction: let people capture only
+        # scene changes instead of a fixed interval (select=gt(scene,...)).
+        mode = request.form.get("mode", "interval")
+        if mode not in ("interval", "scene"):
+            mode = "interval"
+        try:
+            scene_threshold = float(request.form.get("scene_threshold", 0.4))
+        except (TypeError, ValueError):
+            scene_threshold = 0.4
+        scene_threshold = min(0.9, max(0.1, scene_threshold))
         if not file or file.filename == "":
             flash("Please choose a video file.", "warning")
             return redirect(url_for("tools.video_to_frames"))
@@ -469,7 +503,7 @@ def video_to_frames():
             db.session.commit()
             return redirect(url_for("tools.video_to_frames"))
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "video_to_frames", str(job.id))
-        result = tasks.task_video_to_frames.delay(job.id, path, frame_rate, out_dir)
+        result = tasks.task_video_to_frames.delay(job.id, path, frame_rate, out_dir, mode, scene_threshold)
         job.task_id = result.id
         db.session.commit()
         return redirect(url_for("tools.job_view", job_id=job.id))
@@ -632,32 +666,47 @@ def text_to_speech():
             return redirect(url_for("tools.text_to_speech"))
         text = request.form.get("text", "").strip()
         lang = request.form.get("lang", "en")
+        tld = request.form.get("tld", "com")
+        slow = request.form.get("slow") == "on"
+        max_chars = 5000
+
         if not text:
             flash("Please enter some text.", "warning")
             return redirect(url_for("tools.text_to_speech"))
+        if len(text) > max_chars:
+            flash(f"Please keep the text under {max_chars:,} characters.", "warning")
+            return redirect(url_for("tools.text_to_speech"))
+        if lang not in SUPPORTED_LANGUAGES:
+            lang = "en"
+        if tld not in TTS_ACCENTS:
+            tld = "com"
 
         from gtts import gTTS
 
         job = _new_job("text_to_speech", label=text[:120])
+        job.stage = "synthesizing"
+        job.result_meta = {"lang": lang, "tld": tld, "slow": slow, "chars": len(text)}
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "text_to_speech", str(job.id))
         out_file = os.path.join(out_dir, "speech.mp3")
 
         try:
-            tts = gTTS(text=text, lang=lang, slow=False)
+            tts = gTTS(text=text, lang=lang, slow=slow, tld=tld)
             tts.save(out_file)
 
             job.status = "success"
             job.progress = 100
             job.message = "Done"
+            job.stage = ""
             job.result_path = os.path.relpath(out_file, current_app.config["STORAGE_ROOT"])
         except Exception as e:
             job.status = "failure"
             job.message = f"Error: {e}"
+            job.error_message = str(e)
         db.session.commit()
 
         return redirect(url_for("tools.job_view", job_id=job.id))
 
-    return render_template("tools/text_to_speech.html")
+    return render_template("tools/text_to_speech.html", languages=SUPPORTED_LANGUAGES, accents=TTS_ACCENTS)
 
 
 # ---------------------------------------------------------------------------
@@ -935,17 +984,61 @@ def speech_translator_status(job_id):
 # ---------------------------------------------------------------------------
 # Shared job status / result views
 # ---------------------------------------------------------------------------
+def _tool_entry_for_job(job):
+    """Return the real TOOLS registry entry for a job, or None."""
+    from app.main.routes import TOOLS, _TOOL_JOB_NAME
+    by_job = {v: k for k, v in _TOOL_JOB_NAME.items()}
+    slug = by_job.get(job.tool) or (job.tool or "").replace("_", "-")
+    return next((t for t in TOOLS if t.get("slug") == slug), None)
+
+
 def _start_again_url(job):
     """Honest Start Again target: back to the relevant tool (no fake retry).
 
     No new route; uses real `TOOLS` registry + job_tool->slug reverse map.
     """
-    from app.main.routes import TOOLS, _TOOL_JOB_NAME
-    by_job = {v: k for k, v in _TOOL_JOB_NAME.items()}
-    slug = by_job.get(job.tool) or (job.tool or "").replace("_", "-")
-    if any(t["slug"] == slug for t in TOOLS):
-        return url_for("tools.tool_page", slug=slug)
+    entry = _tool_entry_for_job(job)
+    if entry:
+        return url_for("tools.tool_page", slug=entry["slug"])
     return url_for("main.dashboard")
+
+
+def _result_kind(path):
+    """Classify a result file for an inline preview on the job page."""
+    ext = os.path.splitext(path or "")[1].lower()
+    if ext in {".mp3", ".wav", ".ogg", ".m4a", ".flac", ".aac", ".opus"}:
+        return "audio"
+    if ext in {".mp4", ".mov", ".mkv", ".avi", ".webm"}:
+        return "video"
+    if ext in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}:
+        return "image"
+    if ext in {".txt", ".srt", ".vtt", ".md", ".csv", ".json"}:
+        return "text"
+    if ext == ".pdf":
+        return "pdf"
+    return "file"
+
+
+def _short_duration(seconds):
+    """Human-friendly elapsed label shared by the job page and status.json."""
+    seconds = max(0, int(seconds or 0))
+    if seconds < 60:
+        return f"{seconds}s"
+    minutes, secs = divmod(seconds, 60)
+    if minutes < 60:
+        return f"{minutes}m {secs}s" if secs else f"{minutes}m"
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours}h {minutes}m" if minutes else f"{hours}h"
+
+
+def _job_age_seconds(job):
+    """Elapsed run time. For finished jobs, freeze at the last update so a
+    completed job never shows a growing '7h 59m' elapsed time."""
+    if not job.created_at:
+        return 0
+    terminal = job.status in ("success", "failure", "cancelled")
+    end = job.updated_at if terminal and job.updated_at else datetime.utcnow()
+    return max(0, int((end - job.created_at).total_seconds()))
 
 
 @tools_bp.route("/job/<int:job_id>")
@@ -965,10 +1058,21 @@ def job_view(job_id):
         _finalize_cancelled_job(job)
         db.session.refresh(job)
 
+    entry = _tool_entry_for_job(job)
+    timeout_seconds = (entry or {}).get("metadata", {}).get("timeout_seconds", 900)
+    result_url = url_for("tools.job_download", job_id=job.id) if job.result_path else None
+    preview_url = url_for("tools.job_preview", job_id=job.id) if job.result_path else None
     return render_template(
         "tools/job_status.html",
         job=job,
         start_again_url=_start_again_url(job),
+        timeout_seconds=timeout_seconds,
+        elapsed_seconds=_job_age_seconds(job),
+        elapsed_label=_short_duration(_job_age_seconds(job)),
+        result_kind=_result_kind(job.result_path),
+        result_url=result_url,
+        preview_url=preview_url,
+        tool_name=(entry or {}).get("name") or (job.tool or "Tool").replace("_", " ").title(),
     )
 
 
@@ -979,7 +1083,25 @@ def job_status_json(job_id):
     job = db.get_or_404(Job, job_id)
     if job.user_id != current_user.id:
         abort(403)
-    return jsonify(job.to_dict())
+
+    entry = _tool_entry_for_job(job)
+    timeout_seconds = (entry or {}).get("metadata", {}).get("timeout_seconds", 900)
+    age_seconds = _job_age_seconds(job)
+    active = job.status in ("pending", "running", "cancelling")
+
+    payload = job.to_dict()
+    payload.update({
+        "age_seconds": age_seconds,
+        "timeout_seconds": timeout_seconds,
+        "is_stale": bool(active and timeout_seconds and age_seconds > timeout_seconds),
+        "download_url": url_for("tools.job_download", job_id=job.id) if job.result_path else None,
+        "preview_url": url_for("tools.job_preview", job_id=job.id) if job.result_path else None,
+        "start_again_url": _start_again_url(job),
+        "result_kind": _result_kind(job.result_path),
+        "tool_slug": (entry or {}).get("slug"),
+        "tool_name": (entry or {}).get("name"),
+    })
+    return jsonify(payload)
 
 
 _ACTIVE_SSE_STREAMS = 0
@@ -997,9 +1119,29 @@ def job_events(job_id):
         abort(403)
 
     with _SSE_LOCK:
-        if _ACTIVE_SSE_STREAMS >= MAX_CONCURRENT_SSE:
-            return Response("Too many concurrent streams", status=429, headers={"Retry-After": "5"})
-        _ACTIVE_SSE_STREAMS += 1
+        at_capacity = _ACTIVE_SSE_STREAMS >= MAX_CONCURRENT_SSE
+        if not at_capacity:
+            _ACTIVE_SSE_STREAMS += 1
+
+    app_obj = current_app._get_current_object()
+
+    if at_capacity:
+        # Never fail a live-update connection with 429: a browser logs that as a
+        # console error and the job page looks frozen. Instead reply with a
+        # normal one-shot SSE frame; EventSource reconnects after ``retry`` and
+        # the client's JSON polling covers the gap. No slot is held here.
+        def one_shot():
+            with app_obj.app_context():
+                current_job = db.session.get(Job, job_id)
+                if current_job is not None:
+                    yield "retry: 4000\n\n"
+                    yield f"data: {json.dumps(current_job.to_dict())}\n\n"
+                db.session.remove()
+
+        return Response(one_shot(), mimetype="text/event-stream", headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        })
 
     released = [False]
     def release_slot():
@@ -1008,8 +1150,6 @@ def job_events(job_id):
                 released[0] = True
                 global _ACTIVE_SSE_STREAMS
                 _ACTIVE_SSE_STREAMS = max(0, _ACTIVE_SSE_STREAMS - 1)
-
-    app_obj = current_app._get_current_object()
 
     @stream_with_context
     def generate():
@@ -1091,6 +1231,25 @@ def job_download(job_id):
 
     directory, filename = os.path.split(full_path)
     return send_from_directory(directory, filename, as_attachment=True)
+
+
+@tools_bp.route("/job/<int:job_id>/preview")
+@login_required
+def job_preview(job_id):
+    """Inline result stream for audio/video/image/text previews."""
+    job = db.get_or_404(Job, job_id)
+    if job.user_id != current_user.id:
+        abort(403)
+    if not job.result_path:
+        abort(404)
+
+    root = current_app.config["STORAGE_ROOT"]
+    full_path = os.path.join(root, job.result_path)
+    if not os.path.isfile(full_path):
+        abort(404)
+
+    directory, filename = os.path.split(full_path)
+    return send_from_directory(directory, filename, as_attachment=False)
 
 
 # ---------------------------------------------------------------------------
@@ -1432,16 +1591,27 @@ _AUTO_EDIT_OUTPUT_FORMATS = {"1080p", "4k", "vertical", "square"}
 
 def _load_template_choices():
     choices = []
+    # Same JSON files the landing preview uses - keep both surfaces in sync.
+    from app.main.routes import load_workflow_templates
+    details = {t["key"]: t for t in load_workflow_templates()}
     for slug in _AUTO_EDIT_BUILTIN_TEMPLATES:
-        path = os.path.join(TEMPLATES_DIR, f"{slug}.json")
-        name = slug.replace("_", " ").title()
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                name = json.load(f).get("name", name)
-        except Exception:
-            pass
-        choices.append({"slug": slug, "name": name})
-    choices.append({"slug": "custom", "name": "Custom (upload your own JSON)"})
+        d = details.get(slug, {})
+        choices.append({
+            "slug": slug,
+            "name": d.get("name") or slug.replace("_", " ").title(),
+            "aspect": d.get("aspect", "16:9"),
+            "resolution": d.get("resolution", ""),
+            "transition": d.get("transition", "none"),
+            "duration": d.get("transition_duration", 0),
+            "ducking": d.get("ducking", 0),
+            "contrast": d.get("contrast", 1),
+            "saturation": d.get("saturation", 1),
+            "brightness": d.get("brightness", 0),
+            "caption_size": d.get("caption_size", 48),
+            "caption_position": d.get("caption_position", "bottom"),
+        })
+    # The Custom card is rendered separately in the template (it owns the
+    # #template-custom radio + upload field), so it is not added here.
     return choices
 
 

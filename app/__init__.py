@@ -1,4 +1,5 @@
 import os
+import gzip
 from flask import Flask, g, request, url_for
 from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config, BASE_DIR
@@ -41,13 +42,48 @@ def create_app(config_class=Config):
         g.csp_nonce = secrets.token_hex(16)
 
     @app.after_request
+    def compress_text_response(response):
+        """Gzip HTML/CSS/JS/JSON. The app ships ~400 KB of CSS; compressing it
+        cuts first paint under mobile throttling without a build step."""
+        if request.method == "HEAD" or response.status_code >= 300:
+            return response
+        if response.headers.get("Content-Encoding"):
+            return response
+        if "gzip" not in request.headers.get("Accept-Encoding", "").lower():
+            return response
+        mimetype = (response.mimetype or "").lower()
+        compressible = (
+            mimetype.startswith("text/")
+            or mimetype in ("application/javascript", "application/json",
+                            "application/xml", "image/svg+xml")
+        )
+        if not compressible:
+            return response
+        if mimetype == "text/event-stream":
+            return response
+        try:
+            if getattr(response, "direct_passthrough", False):
+                response.direct_passthrough = False
+            data = response.get_data()
+        except Exception:
+            return response
+        if len(data) < 800:
+            return response
+        body = gzip.compress(data, 6)
+        response.set_data(body)
+        response.headers["Content-Encoding"] = "gzip"
+        response.headers["Content-Length"] = str(len(body))
+        response.headers["Vary"] = "Accept-Encoding"
+        return response
+
+    @app.after_request
     def add_security_headers(response):
         nonce = getattr(g, "csp_nonce", "")
         csp = (
             "default-src 'self'; "
             f"script-src 'self' 'nonce-{nonce}' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
-            f"style-src 'self' 'nonce-{nonce}' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; "
-            f"font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; "
+            f"style-src 'self' 'nonce-{nonce}' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
+            f"font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
             f"img-src 'self' data: blob:; "
             f"connect-src 'self' https://cdn.jsdelivr.net; "
             f"media-src 'self' blob: data:; "
@@ -154,12 +190,28 @@ def create_app(config_class=Config):
             if len(_parts) >= 2:
                 _slug = _parts[1]
                 current_tool = next((t for t in TOOLS if t.get("slug") == _slug), None)
+        # Recent runs of the current tool for this user: keeps the "run it again"
+        # loop on the tool page instead of forcing a trip through History.
+        recent_tool_jobs = []
+        if current_tool and current_user.is_authenticated:
+            try:
+                from models import Job
+                recent_tool_jobs = (
+                    Job.query
+                    .filter_by(user_id=current_user.id, tool=current_tool.get("job_tool"))
+                    .order_by(Job.created_at.desc())
+                    .limit(3)
+                    .all()
+                )
+            except Exception:
+                recent_tool_jobs = []
         return {
             "current_user": current_user,
             # Single source of truth for tool counts in templates; never hardcode.
             "tools_count": len(TOOLS),
             "ai_tools_count": sum(1 for t in TOOLS if t.get("ai")),
             "current_tool": current_tool,
+            "recent_tool_jobs": recent_tool_jobs,
         }
 
     @app.context_processor
@@ -191,6 +243,20 @@ def create_app(config_class=Config):
         user.is_admin = True
         db.session.commit()
         click.echo(f"{username} is now an admin.")
+
+    @app.cli.command("verify-user")
+    @click.argument("username")
+    def verify_user_command(username):
+        """Mark a user's email as verified (useful when mail delivery is not set up)."""
+        user = User.query.filter_by(username=username).first()
+        if not user:
+            click.echo(f"No user named '{username}' found.")
+            return
+        user.is_verified = True
+        user.verification_token = None
+        user.verification_token_expires = None
+        db.session.commit()
+        click.echo(f"{username} is now verified and can sign in.")
 
     # =============== LOGGING (basic, for production) ===============
     if not app.debug:

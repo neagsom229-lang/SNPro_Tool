@@ -31,8 +31,8 @@
   <div class="collapse show" id="combine-options">
     <div class="row g-3">
       <div class="col-md-4">
-        <label class="form-label fw-semibold">Page size</label>
-        <select name="page_size" class="form-select">
+        <label class="form-label fw-semibold" for="pageSize">Page size</label>
+        <select name="page_size" id="pageSize" class="form-select">
           <option value="A4" selected>A4</option>
           <option value="Letter">Letter</option>
           <option value="Legal">Legal</option>
@@ -58,12 +58,12 @@
         </div>
       </div>
       <div class="col-md-6">
-        <label class="form-label fw-semibold">Header text (optional)</label>
-        <input type="text" name="header_text" class="form-control" placeholder="e.g. Project Report">
+        <label class="form-label fw-semibold" for="header-text">Header text (optional)</label>
+        <input type="text" id="header-text" name="header_text" class="form-control" placeholder="e.g. Project Report" data-ai-assist="clean">
       </div>
       <div class="col-md-6">
-        <label class="form-label fw-semibold">Footer text (optional)</label>
-        <input type="text" name="footer_text" class="form-control" placeholder="e.g. Confidential">
+        <label class="form-label fw-semibold" for="footer-text">Footer text (optional)</label>
+        <input type="text" id="footer-text" name="footer_text" class="form-control" placeholder="e.g. Confidential" data-ai-assist="clean">
       </div>
     </div>
   </div>

@@ -42,35 +42,44 @@ def register():
             flash("Username or email already taken.", "danger")
         else:
             token = secrets.token_urlsafe(32)
-            token_expires = utcnow() + timedelta(hours=24)
+            # Without SMTP credentials the verification email can never be
+            # delivered, which used to leave every new local account locked
+            # out. In that case verify immediately and say so.
+            mail_configured = bool(
+                current_app.config.get("MAIL_USERNAME") and current_app.config.get("MAIL_PASSWORD")
+            )
+            token_expires = utcnow() + timedelta(hours=24) if mail_configured else None
 
             user = User(
                 username=form.username.data.strip(),
                 email=form.email.data.strip().lower(),
                 full_name=form.full_name.data.strip() if form.full_name.data else "",
-                is_verified=False,
-                verification_token=token,
+                is_verified=not mail_configured,
+                verification_token=token if mail_configured else None,
                 verification_token_expires=token_expires
             )
             user.set_password(form.password.data)
             db.session.add(user)
             db.session.commit()
 
-            # Send verification email asynchronously via Celery
             verify_url = url_for("auth.verify_email", token=token, _external=True)
-            try:
-                send_async_email.delay(
-                    to_email=user.email,
-                    subject="Verify Your SNPro System Account",
-                    template_name="verify_email",
-                    context={"username": user.username, "verify_url": verify_url}
-                )
-            except Exception as e:
-                current_app_logger = getattr(current_app, "logger", None)
-                if current_app_logger:
-                    current_app_logger.warning("Failed to queue verification email: %s", e)
+            # Always log the link: makes local/dev verification possible even
+            # when the mail server is unreachable. Auth logs are server-side.
+            current_app.logger.info("Email verification link for %s: %s", user.username, verify_url)
 
-            flash("Account created successfully! Please check your email inbox to verify your account before logging in.", "success")
+            if mail_configured:
+                try:
+                    send_async_email.delay(
+                        to_email=user.email,
+                        subject="Verify Your SNPro System Account",
+                        template_name="verify_email",
+                        context={"username": user.username, "verify_url": verify_url}
+                    )
+                except Exception as e:
+                    current_app.logger.warning("Failed to queue verification email: %s", e)
+                flash("Account created successfully! Please check your email inbox to verify your account before logging in.", "success")
+            else:
+                flash("Account created and verified locally (email delivery is not configured). You can sign in now.", "success")
             return redirect(url_for("auth.login"))
 
     return render_template("auth/register.html", form=form)

@@ -18,8 +18,8 @@
 
 <div class="row g-3 mt-3">
   <div class="col-md-6">
-    <label class="form-label fw-semibold">Source language</label>
-    <select name="source_lang" class="form-select">
+    <label class="form-label fw-semibold" for="sourceLang">Source language</label>
+    <select name="source_lang" id="sourceLang" class="form-select">
       <option value="">Auto-detect</option>
       {% for code, label in languages.items() %}
       <option value="{{ code }}">{{ label }}</option>
@@ -28,8 +28,8 @@
     <div class="form-text">Leave as "Auto-detect" for automatic language detection.</div>
   </div>
   <div class="col-md-6">
-    <label class="form-label fw-semibold">Translate to</label>
-    <select name="target_lang" class="form-select" required>
+    <label class="form-label fw-semibold" for="targetLang">Translate to</label>
+    <select name="target_lang" id="targetLang" class="form-select" required>
       <option value="" disabled selected>Choose a language...</option>
       {% for code, label in languages.items() %}
       <option value="{{ code }}">{{ label }}</option>

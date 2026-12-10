@@ -1,0 +1,36 @@
+{% from "macros/landing.html" import brand_mark %}
+{# Slim sticky top navigation for logged-out marketing pages.
+   Replaces the app sidebar/header for guests; logged-in users keep the app shell. #}
+<header class="mkt-nav" data-mkt-nav>
+  <div class="mkt-nav-inner">
+    <a class="mkt-brand" href="{{ url_for('main.index') }}" aria-label="SNPro home">
+      {{ brand_mark(28) }}
+      <span>SNPro</span>
+    </a>
+
+    <nav id="marketingNav" class="mkt-links" aria-label="Main navigation">
+      <a href="{{ url_for('main.index') }}#tools">Tools</a>
+      <a href="{{ url_for('main.index') }}#workflow">Workflow</a>
+      <a href="{{ url_for('main.index') }}#how">How it works</a>
+      <a href="{{ url_for('main.index') }}#privacy">Privacy</a>
+      <a href="{{ url_for('main.index') }}#faq">FAQ</a>
+      <div class="mkt-drawer-actions">
+        <a class="mkt-signin" href="{{ url_for('auth.login') }}">Sign in</a>
+        <a class="btn btn-accent" href="{{ url_for('auth.register') }}">Create account</a>
+      </div>
+    </nav>
+
+    <div class="mkt-nav-actions">
+      <button class="theme-toggle mkt-theme" type="button" data-theme-toggle
+              title="Toggle theme" aria-label="Toggle light or dark theme">
+        <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>
+      </button>
+      <a class="mkt-signin mkt-signin--bar" href="{{ url_for('auth.login') }}">Sign in</a>
+      <a class="btn btn-accent mkt-cta" href="{{ url_for('auth.register') }}">Create account</a>
+      <button class="icon-btn mkt-burger" type="button" data-nav-toggle
+              aria-controls="marketingNav" aria-expanded="false" aria-label="Open menu">
+        <i class="bi bi-list" data-nav-icon aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</header>
