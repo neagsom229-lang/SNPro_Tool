@@ -2,6 +2,9 @@
 set -e
 
 ROLE="${ROLE:-combined}"
+# supervisord.conf binds gunicorn to %(ENV_PORT)s; give it a sane default so
+# `docker compose up` works without an explicit PORT.
+export PORT="${PORT:-5000}"
 export CELERY_CONCURRENCY="${CELERY_CONCURRENCY:-2}"
 
 case "$ROLE" in

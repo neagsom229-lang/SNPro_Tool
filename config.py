@@ -40,6 +40,16 @@ class Config:
     else:
         SQLALCHEMY_DATABASE_URI = _db_url_env
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    # Hosted Postgres (e.g. Supabase) drops idle connections; pre-ping and
+    # recycling keep the pool healthy for the web app and Celery workers.
+    # SQLite keeps its defaults.
+    if not SQLALCHEMY_DATABASE_URI.startswith("sqlite"):
+        SQLALCHEMY_ENGINE_OPTIONS = {
+            "pool_pre_ping": True,
+            "pool_recycle": 1800,
+            "pool_size": 5,
+            "max_overflow": 10,
+        }
 
     # ---- Celery / Redis ----
     CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://localhost:6379/0")
