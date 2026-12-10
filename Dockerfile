@@ -1,7 +1,7 @@
 # --- Stage 1: Build 3D assets with Node.js ---
 FROM node:20-slim AS builder
 WORKDIR /app
-COPY package.json ./
+COPY package.json package-lock.json ./
 RUN npm ci
 COPY app/static/ app/static/
 RUN npm run build:3d
