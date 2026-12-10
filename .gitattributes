@@ -1,2 +1,4 @@
 * text=auto
 app/static/vendor/** -text
+*.sh text eol=lf
+Dockerfile text eol=lf

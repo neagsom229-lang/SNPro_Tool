@@ -16,6 +16,7 @@ SNPro is a Flask-based media toolkit that gives users one private workspace for 
 - [Automation & CI/CD Workflow](#automation--cicd-workflow)
 - [Project Structure](#project-structure)
 - [Local Development (Windows)](#local-development-windows)
+- [Supabase & Hosted Postgres](#supabase--hosted-postgres-optional)
 - [Environment Variables](#environment-variables)
 - [Quality & Verification](#quality--verification)
 - [Security, Performance & Reliability](#security-performance--reliability)
@@ -318,6 +319,59 @@ pip install -r requirements.txt
 ```
 
 > Use isolated Redis DBs for dev/test. Do not point test workers at shared/prod Redis DBs.
+
+## Supabase & Hosted Postgres (optional)
+
+Supabase is used here as **managed PostgreSQL for the app database**. SNPro keeps its own Flask-Login auth and local `storage/`, so Supabase Auth/Storage are not part of the current flow.
+
+Linked project: `SNPro_Tech` (`bcojbfkgngcdcskrcdak`, region `ap-northeast-1`, PostgreSQL 17).
+
+### 1) CLI setup
+```powershell
+npx supabase init                                   # creates supabase/config.jsonc
+npx supabase login                                  # once per machine
+npx supabase link --project-ref bcojbfkgngcdcskrcdak
+```
+
+### 2) Connection string
+Supabase Dashboard → **Project Settings → Database → Connection string → Session pooler** (port `5432`).
+
+Use the **session pooler** for Flask *and* Celery workers: workers are long-lived, and transaction pooling (port `6543`) does not support all session-level features.
+
+```dotenv
+# .env  (never commit this)
+DATABASE_URL=postgresql://postgres.<project-ref>:<db-password>@aws-1-ap-northeast-1.pooler.supabase.com:5432/postgres
+```
+URL-encode special characters in the password (`@` → `%40`, etc.).
+
+### 3) Apply the schema
+Flask-Migrate/Alembic migrations are the source of truth:
+```powershell
+.\venv\Scripts\python.exe -m flask --app run db upgrade
+```
+If the database was previously created with `db.create_all()` (tables already exist, no `alembic_version`), mark the baseline instead of re-running it:
+```powershell
+.\venv\Scripts\python.exe -m flask --app run db stamp 001_baseline
+```
+
+### 4) Verify
+```powershell
+.\venv\Scripts\python.exe -c "from app import create_app; app=create_app(); c=app.test_client(); r=c.get('/healthz'); print(r.status_code, r.get_data(as_text=True))"
+```
+A healthy result is HTTP 200 with `"db":"ok"` (plus ffmpeg/redis/queue status).
+
+### 5) Local Supabase stack (optional)
+Requires Docker. `npx supabase start` boots Postgres on `127.0.0.1:54322` (API on `:54321`), then:
+```dotenv
+DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+```
+Stop it with `npx supabase stop`.
+
+### Notes
+- `psycopg2-binary` is the Postgres driver, pinned in `requirements.txt`.
+- For non-SQLite URLs, `config.py` enables `pool_pre_ping` and `pool_recycle` so dropped Supabase pooler connections recover automatically.
+- Give Celery workers the same `DATABASE_URL`, and set `FORCE_HTTPS=1` once served over HTTPS.
+- `supabase/.temp/` (linked project metadata) is gitignored; commit `supabase/config.jsonc`.
 
 ## Environment Variables
 
