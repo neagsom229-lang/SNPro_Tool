@@ -10,7 +10,7 @@
 <div class="dashboard-workspace" id="dashboardRoot">
 
   <!-- ============ HEADER ============ -->
-  <header class="dash-header" data-aos="fade-up">
+  <header class="dash-header">
     <div>
       <p class="hero-index">DASHBOARD</p>
       <h1 class="dash-title">Welcome back, {{ current_user.username }}</h1>
@@ -29,7 +29,7 @@
   </header>
 
   <!-- ============ QUICK ACTION: SEARCH-FIRST ============ -->
-  <section class="dash-quick" data-aos="fade-up" data-aos-delay="50" aria-label="Quick actions">
+  <section class="dash-quick" aria-label="Quick actions">
     <label class="visually-hidden" for="toolSearch">Search tools</label>
     <div class="dash-search">
       <i class="bi bi-search" aria-hidden="true"></i>
@@ -38,7 +38,7 @@
   </section>
 
   <!-- ============ ANALYTICS OVERVIEW ============ -->
-  <section class="dash-stats" data-aos="fade-up" data-aos-delay="100" aria-label="Usage statistics">
+  <section class="dash-stats" aria-label="Usage statistics">
     <div class="stat-card card-snpro">
       <div class="stat-ico" aria-hidden="true"><i class="bi bi-collection"></i></div>
       <span class="stat-number" data-target="{{ stats.total_jobs }}">0</span>
@@ -62,7 +62,7 @@
   </section>
 
   <!-- ============ FREQUENTLY USED TOOLS ============ -->
-  <section class="dash-section" data-aos="fade-up" data-aos-delay="150" aria-label="Frequently used tools">
+  <section class="dash-section" aria-label="Frequently used tools">
     <div class="dash-section-head">
       <h2 class="dash-h2">Frequently used</h2>
     </div>
@@ -78,7 +78,7 @@
   </section>
 
   <!-- ============ EXPLORE TOOLS ============ -->
-  <section class="dash-section" id="all-tools" data-aos="fade-up" data-aos-delay="200" aria-label="Explore tools">
+  <section class="dash-section" id="all-tools" aria-label="Explore tools">
     <div class="dash-section-head">
       <h2 class="dash-h2">Explore tools</h2>
     </div>
@@ -119,7 +119,7 @@
   </section>
 
   <!-- ============ RECENT ACTIVITY ============ -->
-  <section class="dash-section card-snpro" id="recent-jobs" data-aos="fade-up" data-aos-delay="250" aria-label="Recent activity">
+  <section class="dash-section card-snpro" id="recent-jobs" aria-label="Recent activity">
     <div class="dash-section-head">
       <h2 class="dash-h2">Recent activity</h2>
       <a href="{{ url_for('tools.history') }}" class="small">View all →</a>

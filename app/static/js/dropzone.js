@@ -1,176 +1,314 @@
-// Progressive enhancement for file inputs: wrap any
-// <div class="upload-dropzone" data-for="inputId"> to support drag-and-drop,
-// click-to-browse, type/size validation, file list with remove buttons,
-// media previews via URL.createObjectURL, and keyboard operation.
+/* SNPro file input enhancement.
+ * Works with <div class="upload-dropzone" data-for="inputId"> or a bare
+ * <input type="file">.
+ * - click / keyboard / drag-drop
+ * - multi-file lists with per-file remove and reorder
+ * - client-side type + size validation
+ * - keeps input.files in sync (DataTransfer) so the server gets the right files
+ * - submits a single "Processing…" state and restores it if validation fails
+ */
 (function () {
+  "use strict";
+
   function humanSize(bytes) {
-    if (!bytes && bytes !== 0) return "";
-    const units = ["B", "KB", "MB", "GB"];
-    let i = 0;
-    let n = bytes;
-    while (n >= 1024 && i < units.length - 1) {
-      n /= 1024;
-      i += 1;
-    }
-    return `${n.toFixed(n >= 10 || i === 0 ? 0 : 1)} ${units[i]}`;
+    if (bytes === null || bytes === undefined) return "";
+    var units = ["B", "KB", "MB", "GB"];
+    var i = 0;
+    var n = bytes;
+    while (n >= 1024 && i < units.length - 1) { n /= 1024; i += 1; }
+    return n.toFixed(n >= 10 || i === 0 ? 0 : 1) + " " + units[i];
   }
 
-  function setup(zone) {
-    const inputId = zone.dataset.for;
-    const input = document.getElementById(inputId);
-    if (!input) return;
+  function humanDuration(totalSeconds) {
+    var s = Math.max(0, Math.round(totalSeconds || 0));
+    var m = Math.floor(s / 60);
+    var rest = s % 60;
+    return (m ? m + "m " : "") + rest + "s";
+  }
 
-    const label = zone.querySelector(".dropzone-label") || zone.querySelector("p");
+  // Read duration / dimensions locally before uploading - the same quick
+  // media facts LosslessCut shows on open, but free: no server round-trip.
+  function probeMedia(file, done) {
+    var kind = (file.type || "").split("/")[0];
+    if (kind !== "video" && kind !== "audio" && kind !== "image") return;
+    var url = URL.createObjectURL(file);
+    function finish(text) {
+      URL.revokeObjectURL(url);
+      done(text || "");
+    }
+    if (kind === "image") {
+      var img = new Image();
+      img.onload = function () { finish(img.naturalWidth + "×" + img.naturalHeight); };
+      img.onerror = function () { finish(""); };
+      img.src = url;
+    } else {
+      var el = document.createElement(kind === "video" ? "video" : "audio");
+      el.preload = "metadata";
+      el.onloadedmetadata = function () {
+        var parts = [];
+        if (isFinite(el.duration) && el.duration > 0) parts.push(humanDuration(el.duration));
+        if (el.videoWidth) parts.push(el.videoWidth + "×" + el.videoHeight);
+        finish(parts.join(" · "));
+      };
+      el.onerror = function () { finish(""); };
+      el.src = url;
+    }
+  }
 
-    let previewContainer = zone.querySelector(".dz-preview-container");
-    if (!previewContainer) {
-      previewContainer = document.createElement("div");
-      previewContainer.className = "dz-preview-container mt-3";
-      zone.appendChild(previewContainer);
+  function allowedByAccept(file, accept) {
+    if (!accept) return true;
+    var name = (file.name || "").toLowerCase();
+    var type = (file.type || "").toLowerCase();
+    return accept.split(",").some(function (raw) {
+      var rule = raw.trim().toLowerCase();
+      if (!rule) return false;
+      if (rule.charAt(0) === ".") return name.endsWith(rule);
+      if (rule.indexOf("*") !== -1) {
+        return new RegExp("^" + rule.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$").test(type);
+      }
+      return type === rule;
+    });
+  }
+
+  function syncInput(input, files) {
+    try {
+      var dt = new DataTransfer();
+      files.forEach(function (f) { dt.items.add(f); });
+      input.files = dt.files;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function buildFileRow(file, index, total, onRemove, onMove) {
+    var row = document.createElement("div");
+    row.className = "dz-file-row";
+
+    var left = document.createElement("div");
+    left.className = "d-flex align-items-center gap-2 min-w-0";
+    var icon = document.createElement("i");
+    icon.className = "bi bi-file-earmark-check";
+    icon.setAttribute("aria-hidden", "true");
+    var meta = document.createElement("div");
+    meta.className = "min-w-0";
+    var name = document.createElement("div");
+    name.className = "dz-file-name";
+    name.textContent = file.name;
+    var size = document.createElement("div");
+    size.className = "dz-file-size";
+    size.textContent = humanSize(file.size);
+    meta.appendChild(name);
+    meta.appendChild(size);
+    var metaExtra = document.createElement("div");
+    metaExtra.className = "dz-file-meta";
+    meta.appendChild(metaExtra);
+    probeMedia(file, function (text) {
+      if (text) metaExtra.textContent = text;
+    });
+    left.appendChild(icon);
+    left.appendChild(meta);
+
+    var right = document.createElement("div");
+    right.className = "d-flex align-items-center gap-1";
+
+    if (total > 1) {
+      var up = document.createElement("button");
+      up.type = "button";
+      up.className = "btn btn-sm btn-outline-secondary";
+      up.setAttribute("aria-label", "Move " + file.name + " up");
+      up.disabled = index === 0;
+      up.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+      up.addEventListener("click", function () { onMove(index, -1); });
+      var down = document.createElement("button");
+      down.type = "button";
+      down.className = "btn btn-sm btn-outline-secondary";
+      down.setAttribute("aria-label", "Move " + file.name + " down");
+      down.disabled = index === total - 1;
+      down.innerHTML = '<i class="bi bi-arrow-down" aria-hidden="true"></i>';
+      down.addEventListener("click", function () { onMove(index, 1); });
+      right.appendChild(up);
+      right.appendChild(down);
     }
 
-    let errorContainer = zone.querySelector(".dz-error-message");
-    if (!errorContainer) {
-      errorContainer = document.createElement("div");
-      errorContainer.className = "dz-error-message text-danger small mt-2";
-      errorContainer.setAttribute("role", "alert");
-      errorContainer.setAttribute("aria-live", "polite");
-      zone.appendChild(errorContainer);
+    var remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn btn-sm btn-outline-danger";
+    remove.setAttribute("aria-label", "Remove " + file.name);
+    remove.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+    remove.addEventListener("click", function () { onRemove(index); });
+    right.appendChild(remove);
+
+    row.appendChild(left);
+    row.appendChild(right);
+    return row;
+  }
+
+  function setup(input) {
+    if (input.dataset.dzReady === "1") return;
+    input.dataset.dzReady = "1";
+
+    var zone = input.closest(".upload-dropzone");
+    if (!zone) {
+      // Bare input: wrap it in a drop target so drag/drop still works.
+      zone = document.createElement("div");
+      zone.className = "upload-dropzone";
+      input.parentNode.insertBefore(zone, input);
+      zone.appendChild(input);
+    }
+    input.classList.add("d-none");
+
+    var multiple = input.hasAttribute("multiple");
+    var accept = input.getAttribute("accept") || "";
+    var maxSize = parseInt(zone.dataset.maxSize || input.dataset.maxSize || "0", 10) || 0;
+    var form = zone.closest("form");
+    if (!maxSize && form && form.dataset.maxBytes) {
+      maxSize = parseInt(form.dataset.maxBytes, 10) || 0;
+    }
+    var label = zone.querySelector(".dropzone-label") || zone.querySelector("p");
+
+    // Tell people the cap before they pick a file, instead of failing after
+    // the upload finishes. The server still enforces per-tool limits.
+    if (maxSize) {
+      var sizeHint = zone.querySelector(".dz-max-hint");
+      if (!sizeHint) {
+        sizeHint = document.createElement("p");
+        sizeHint.className = "dropzone-hint dz-max-hint";
+        zone.appendChild(sizeHint);
+      }
+      sizeHint.textContent = "Upload cap: " + humanSize(maxSize) + " per request.";
     }
 
-    function validateAndShow(files) {
-      errorContainer.textContent = "";
-      previewContainer.innerHTML = "";
+    var list = zone.querySelector(".dz-preview-container");
+    if (!list) {
+      list = document.createElement("div");
+      list.className = "dz-preview-container mt-3 w-100";
+      list.setAttribute("role", "list");
+      zone.appendChild(list);
+    }
 
-      if (!files || files.length === 0) {
-        if (label) label.style.display = "";
-        return;
+    var error = zone.querySelector(".dz-error-message");
+    if (!error) {
+      error = document.createElement("div");
+      error.className = "dz-error-message text-danger small mt-2";
+      error.setAttribute("role", "alert");
+      error.setAttribute("aria-live", "polite");
+      zone.appendChild(error);
+    }
+
+    var files = [];
+
+    function reportError(message) {
+      error.textContent = message || "";
+      if (message) zone.classList.add("has-error");
+      else zone.classList.remove("has-error");
+    }
+
+    function commit() {
+      var ok = syncInput(input, files);
+      if (!ok && files.length) {
+        reportError("Your browser could not attach the selected files. Please re-select them.");
       }
-
-      const file = files[0];
-      const maxSize = parseInt(zone.dataset.maxSize || (500 * 1024 * 1024), 10);
-      if (file.size > maxSize) {
-        errorContainer.textContent = `File is too large (${humanSize(file.size)}). Max allowed is ${humanSize(maxSize)}.`;
-        input.value = "";
-        if (label) label.style.display = "";
-        return;
+      list.textContent = "";
+      files.forEach(function (file, index) {
+        list.appendChild(buildFileRow(file, index, files.length, removeAt, move));
+      });
+      if (label) label.style.display = files.length ? "none" : "";
+      var orderInput = document.getElementById("file-order-input");
+      if (orderInput) {
+        orderInput.value = JSON.stringify(files.map(function (f) { return f.name; }));
       }
+    }
 
-      const accept = input.getAttribute("accept");
-      if (accept) {
-        const allowedExts = accept.split(",").map(e => e.trim().toLowerCase());
-        const fileName = file.name.toLowerCase();
-        const matches = allowedExts.some(ext => {
-          if (ext.startsWith(".")) {
-            return fileName.endsWith(ext);
-          }
-          return file.type.match(new RegExp(ext.replace("*", ".*")));
-        });
-        if (!matches) {
-          errorContainer.textContent = `Invalid file type. Allowed: ${accept}`;
-          input.value = "";
-          if (label) label.style.display = "";
+    function removeAt(index) {
+      files.splice(index, 1);
+      reportError("");
+      commit();
+    }
+
+    function move(index, delta) {
+      var next = index + delta;
+      if (next < 0 || next >= files.length) return;
+      var tmp = files[index];
+      files[index] = files[next];
+      files[next] = tmp;
+      commit();
+    }
+
+    function acceptFiles(incoming) {
+      reportError("");
+      var incomingArr = Array.prototype.slice.call(incoming || []);
+      if (!multiple) incomingArr = incomingArr.slice(0, 1);
+      if (!incomingArr.length) return;
+
+      var added = [];
+      for (var i = 0; i < incomingArr.length; i += 1) {
+        var file = incomingArr[i];
+        if (!allowedByAccept(file, accept)) {
+          reportError('"' + file.name + '" is not an accepted file type.');
           return;
         }
+        if (maxSize && file.size > maxSize) {
+          reportError('"' + file.name + '" is ' + humanSize(file.size) + ". The limit is " + humanSize(maxSize) + ".");
+          return;
+        }
+        added.push(file);
       }
-
-      if (label) label.style.display = "none";
-
-      const item = document.createElement("div");
-      item.className = "d-flex align-items-center justify-content-between bg-body p-2 rounded border";
-
-      const info = document.createElement("div");
-      info.className = "d-flex align-items-center gap-2 text-start text-truncate";
-      info.innerHTML = `<i class="bi bi-file-earmark-check text-success fs-5"></i><div class="text-truncate"><div class="fw-semibold small text-truncate">${file.name}</div><div class="text-secondary dz-file-size">${humanSize(file.size)}</div></div>`;
-      item.appendChild(info);
-
-      const removeBtn = document.createElement("button");
-      removeBtn.type = "button";
-      removeBtn.className = "btn-close btn-sm";
-      removeBtn.setAttribute("aria-label", "Remove file");
-      removeBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        input.value = "";
-        previewContainer.innerHTML = "";
-        errorContainer.textContent = "";
-        if (label) label.style.display = "";
-      });
-      item.appendChild(removeBtn);
-      previewContainer.appendChild(item);
-
-      if (file.type.startsWith("image/")) {
-        const img = document.createElement("img");
-        img.src = URL.createObjectURL(file);
-        img.className = "mt-2 rounded img-fluid";
-        img.style.maxHeight = "120px";
-        previewContainer.appendChild(img);
-      } else if (file.type.startsWith("video/")) {
-        const vid = document.createElement("video");
-        vid.src = URL.createObjectURL(file);
-        vid.className = "mt-2 rounded w-100";
-        vid.style.maxHeight = "140px";
-        vid.controls = true;
-        previewContainer.appendChild(vid);
-      } else if (file.type.startsWith("audio/")) {
-        const aud = document.createElement("audio");
-        aud.src = URL.createObjectURL(file);
-        aud.className = "mt-2 w-100";
-        aud.controls = true;
-        previewContainer.appendChild(aud);
-      }
+      files = multiple ? files.concat(added) : added;
+      commit();
     }
 
-    zone.addEventListener("click", (e) => {
+    // Click / keyboard
+    zone.setAttribute("tabindex", "0");
+    zone.setAttribute("role", "button");
+    zone.setAttribute("aria-label", "Choose " + (multiple ? "files" : "a file"));
+    zone.addEventListener("click", function (e) {
       if (e.target.closest("button")) return;
       input.click();
     });
-    zone.setAttribute("tabindex", "0");
-    zone.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
+    zone.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+        if (e.target.closest("button")) return;
         e.preventDefault();
         input.click();
       }
     });
 
-    ["dragenter", "dragover"].forEach((evt) =>
-      zone.addEventListener(evt, (e) => {
+    ["dragenter", "dragover"].forEach(function (evt) {
+      zone.addEventListener(evt, function (e) {
         e.preventDefault();
+        e.stopPropagation();
         zone.classList.add("drag-over");
-      })
-    );
-    ["dragleave", "drop"].forEach((evt) =>
-      zone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        zone.classList.remove("drag-over");
-      })
-    );
-    zone.addEventListener("drop", (e) => {
-      const dropped = e.dataTransfer.files;
-      if (dropped && dropped.length) {
-        input.files = dropped;
-        validateAndShow(dropped);
-      }
-    });
-
-    input.addEventListener("change", () => {
-      validateAndShow(input.files);
-    });
-
-    const form = zone.closest("form");
-    if (form && !form.dataset.submittingBound) {
-      form.dataset.submittingBound = "true";
-      form.addEventListener("submit", () => {
-        const btn = form.querySelector('button[type="submit"]');
-        if (btn && !btn.disabled) {
-          btn.disabled = true;
-          btn.setAttribute("aria-busy", "true");
-          btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Processing…';
-        }
       });
-    }
+    });
+    ["dragleave", "drop"].forEach(function (evt) {
+      zone.addEventListener(evt, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        zone.classList.remove("drag-over");
+      });
+    });
+    zone.addEventListener("drop", function (e) {
+      if (e.dataTransfer && e.dataTransfer.files.length) acceptFiles(e.dataTransfer.files);
+    });
+
+    input.addEventListener("change", function () {
+      acceptFiles(input.files);
+    });
+
+    // Submit state is handled centrally by workflow.js (it covers both the
+    // top quick-run button and the bottom primary button). Keeping a second
+    // handler here caused the button to stay disabled when validation failed.
+    commit();
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll(".upload-dropzone[data-for]").forEach(setup);
-  });
+  function init() {
+    document.querySelectorAll('input[type="file"]').forEach(setup);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();

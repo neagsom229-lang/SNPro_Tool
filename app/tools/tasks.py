@@ -892,16 +892,27 @@ def task_text_to_speech(self, job_id, text, lang, out_dir, voice_id=None):
 #    fallback if ffmpeg is unavailable or errors
 # ---------------------------------------------------------------------------
 
-def _ffmpeg_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None, job_id=None):
+def _ffmpeg_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None, job_id=None, mode="interval", scene_threshold=0.4):
     os.makedirs(frames_dir, exist_ok=True)
     if progress_cb:
         progress_cb("Extracting frames (FFmpeg)...")
-    cmd = [
-        "ffmpeg", "-y", "-i", video_path,
-        "-vf", f"fps={frame_rate}",
-        "-qscale:v", "2",
-        os.path.join(frames_dir, "frame_%05d.jpg"),
-    ]
+    if mode == "scene":
+        # Keep only frames whose scene score exceeds the threshold. `-vsync vfr`
+        # lets the select filter dictate the output rate (no duplicated frames).
+        vf = f"select=gt(scene\\,{scene_threshold})"
+        cmd = [
+            "ffmpeg", "-y", "-i", video_path,
+            "-vf", vf, "-fps_mode", "vfr",
+            "-qscale:v", "2", "-pix_fmt", "yuvj420p",
+            os.path.join(frames_dir, "frame_%05d.jpg"),
+        ]
+    else:
+        cmd = [
+            "ffmpeg", "-y", "-i", video_path,
+            "-vf", f"fps={frame_rate}",
+            "-qscale:v", "2",
+            os.path.join(frames_dir, "frame_%05d.jpg"),
+        ]
     run_job_command(cmd, job_id=job_id, check=True, capture_output=True, text=True)
     saved = [f for f in os.listdir(frames_dir) if f.lower().endswith(".jpg")]
     if not saved:
@@ -909,7 +920,7 @@ def _ffmpeg_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None,
     return len(saved)
 
 
-def _opencv_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None, job_id=None):
+def _opencv_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None, job_id=None, mode="interval", scene_threshold=0.4):
     import cv2
     os.makedirs(frames_dir, exist_ok=True)
     cap = cv2.VideoCapture(video_path)
@@ -919,6 +930,7 @@ def _opencv_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None,
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 1
     step = max(1, int(fps / max(frame_rate, 0.1)))
     count, saved = 0, 0
+    prev_hist = None
     last_cancel_check = time.monotonic()
     try:
         while True:
@@ -928,7 +940,19 @@ def _opencv_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None,
             ret, frame = cap.read()
             if not ret:
                 break
-            if count % step == 0:
+            keep = False
+            if mode == "scene":
+                # Bhattacharyya distance between grey histograms (0 = same,
+                # 1 = completely different) as a cheap scene-change score.
+                grey = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                hist = cv2.calcHist([grey], [0], None, [64], [0, 256])
+                cv2.normalize(hist, hist)
+                if prev_hist is None or cv2.compareHist(prev_hist, hist, cv2.HISTCMP_BHATTACHARYYA) > scene_threshold:
+                    keep = True
+                prev_hist = hist
+            elif count % step == 0:
+                keep = True
+            if keep:
                 saved += 1
                 cv2.imwrite(os.path.join(frames_dir, f"frame_{saved:05d}.jpg"), frame)
             count += 1
@@ -943,7 +967,7 @@ def _opencv_extract_frames(video_path, frames_dir, frame_rate, progress_cb=None,
 
 
 @shared_task(bind=True)
-def task_video_to_frames(self, job_id, video_path, frame_rate, out_dir):
+def task_video_to_frames(self, job_id, video_path, frame_rate, out_dir, mode="interval", scene_threshold=0.4):
     _set(job_id, status="running", progress=1, message="Reading video...")
     _check_cancelled(job_id, phase="video_to_frames")
 
@@ -953,7 +977,7 @@ def task_video_to_frames(self, job_id, video_path, frame_rate, out_dir):
         try:
             def _progress(msg):
                 _set(job_id, progress=50, message=msg)
-            saved = _ffmpeg_extract_frames(video_path, frames_dir, frame_rate, progress_cb=_progress, job_id=job_id)
+            saved = _ffmpeg_extract_frames(video_path, frames_dir, frame_rate, progress_cb=_progress, job_id=job_id, mode=mode, scene_threshold=scene_threshold)
             engine = "ffmpeg"
         except TaskCancelledError:
             raise
@@ -961,7 +985,7 @@ def task_video_to_frames(self, job_id, video_path, frame_rate, out_dir):
             _set(job_id, progress=10, message=f"FFmpeg extraction unavailable ({ffmpeg_error}). Using OpenCV fallback...")
             def _progress2(msg, pct):
                 _set(job_id, progress=pct, message=msg)
-            saved = _opencv_extract_frames(video_path, frames_dir, frame_rate, progress_cb=_progress2, job_id=job_id)
+            saved = _opencv_extract_frames(video_path, frames_dir, frame_rate, progress_cb=_progress2, job_id=job_id, mode=mode, scene_threshold=scene_threshold)
             engine = "opencv"
 
         _set(job_id, progress=95, message="Zipping frames...")

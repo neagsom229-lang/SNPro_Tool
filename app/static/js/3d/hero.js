@@ -1,7 +1,7 @@
 /**
  * hero.js — Professional 3D media pipeline hero scene using Three.js.
  * Features: Procedural PMREM environment map, smooth icosahedron core, 5 orbiting pipeline objects,
- * InstancedMesh waveform, drifting particles, delta-time physics, pointer parallax,
+ * InstancedMesh waveform, delta-time physics, pointer parallax,
  * hover raycasting, theme switching, adaptive quality with JS+GPU frame cost, and ?perf=1 overlay.
  */
 
@@ -28,12 +28,8 @@ import {
   Object3D,
   ConeGeometry,
   BufferGeometry,
-  BufferAttribute,
-  PointsMaterial,
-  Points,
   LineBasicMaterial,
   Line,
-  AdditiveBlending,
   BackSide,
   SRGBColorSpace
 } from 'three';
@@ -64,7 +60,6 @@ export class Hero3DScene {
     this.raycaster = new Raycaster();
     this.mouseVector = new Vector2(-999, -999);
     this.hoveredObject = null;
-    this.particles = null;
     this.coreMesh = null;
     this.pointLight = null;
     this.rimLight = null;
@@ -76,7 +71,6 @@ export class Hero3DScene {
     this.frameTimes = [];
     this.jsFrameTimes = [];
     this.currentDPR = 1.5;
-    this.particleCount = 400;
     this.dprReductionReason = 'optimal';
     this.lastFrameTimestamp = performance.now();
     this.fpsCap = 60;
@@ -160,9 +154,11 @@ export class Hero3DScene {
     this.scene.add(this.rimLight);
 
     // 6. Build Content
+    // NOTE: the drifting particle field was removed — its small additive gold
+    // dots rendered as a stray orange mark near the orb. Scene is now: core +
+    // orbiting pipeline objects only.
     this.buildCore();
     this.buildOrbitingObjects();
-    this.buildParticles();
 
     // 7. Perf Overlay (?perf=1)
     if (this.showPerfOverlay) {
@@ -343,34 +339,6 @@ export class Hero3DScene {
     });
   }
 
-  buildParticles() {
-    const count = this.particleCount;
-    const geometry = new BufferGeometry();
-    const positions = new Float32Array(count * 3);
-    const scales = new Float32Array(count);
-
-    for (let i = 0; i < count * 3; i += 3) {
-      positions[i] = (Math.random() - 0.5) * 12;
-      positions[i + 1] = (Math.random() - 0.5) * 12;
-      positions[i + 2] = (Math.random() - 0.5) * 12;
-      scales[i / 3] = Math.random();
-    }
-
-    geometry.setAttribute('position', new BufferAttribute(positions, 3));
-    geometry.setAttribute('scale', new BufferAttribute(scales, 1));
-
-    const material = new PointsMaterial({
-      color: 0xe3a857,
-      size: 0.05,
-      transparent: true,
-      opacity: 0.45,
-      blending: AdditiveBlending
-    });
-
-    this.particles = new Points(geometry, material);
-    this.scene.add(this.particles);
-  }
-
   createPerfOverlay() {
     this.perfElement = document.createElement('div');
     this.perfElement.style.cssText = `
@@ -526,12 +494,6 @@ export class Hero3DScene {
       }
     });
 
-    // 6. Drifting particles
-    if (this.particles) {
-      this.particles.rotation.y += 0.05 * dt;
-      this.particles.rotation.x += 0.02 * dt;
-    }
-
     // 7. Render
     if (this.renderer && this.scene && this.camera) {
       this.renderer.render(this.scene, this.camera);
@@ -574,7 +536,6 @@ export class Hero3DScene {
           <div>Triangles: ${triangles}</div>
           <div>Geom / Tex: ${geometries} / ${textures}</div>
           <div>DPR: ${this.currentDPR.toFixed(1)} (${this.dprReductionReason})</div>
-          <div>Particles: ${this.particleCount}</div>
         `;
       }
     }

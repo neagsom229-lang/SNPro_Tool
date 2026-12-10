@@ -1,287 +1,307 @@
 {% extends "base.html" %}
+{% from "macros/landing.html" import tool_tile, faq_item, section_head with context %}
 
 {% block breadcrumb %}{% endblock %}
 
+{% block title %}SNPro — 16 media tools, one private account{% endblock %}
+{% block meta_description %}Download, transcribe, restore, convert and edit media with 16 browser tools. One free SNPro account keeps every file private to you.{% endblock %}
+{% block og_title %}SNPro — 16 media tools, one account{% endblock %}
+{% block og_description %}Video, audio, images and documents in one private toolkit. No install, no credit card.{% endblock %}
+{% block og_extra %}
+  <meta property="og:image" content="{{ url_for('static', filename='img/og-snpro.png', _external=True) }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:image" content="{{ url_for('static', filename='img/og-snpro.png', _external=True) }}">
+{% endblock %}
+
 {% block extra_head %}
   <link rel="stylesheet" href="{{ static_url('css/pages/landing.css') }}">
-  {# Swiper CSS only - AOS is already loaded once, globally, by base.html #}
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-  <style nonce="{{ csp_nonce }}">
-    /* Additional carousel polish */
-    .tools-swiper .swiper-slide {
-      height: auto;
-    }
-    .tools-swiper .swiper-pagination-bullet {
-      background: var(--accent);
-      opacity: 0.6;
-    }
-    .tools-swiper .swiper-pagination-bullet-active {
-      opacity: 1;
-    }
-    .hero-panel .stat-number {
-      font-family: var(--font-display);
-      font-size: 2.2rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .hero-panel .stat-label {
-      font-size: 0.85rem;
-      color: var(--text-dim);
-      margin-top: 0.1rem;
-    }
-    /* Carousel pause control - required for WCAG 2.2.2 (Pause, Stop, Hide)
-       since the slider auto-advances; keyboard/screen-reader users need an
-       explicit way to stop it without first having to swipe/drag. */
-    .carousel-pause-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: .4rem;
-      font-size: .8rem;
-      color: var(--text-dim);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: .3rem .9rem;
-      transition: border-color var(--dur-fast), color var(--dur-fast);
-    }
-    .carousel-pause-btn:hover { border-color: var(--accent); color: var(--text); }
-  </style>
 {% endblock %}
 
 {% block content %}
+{% set categories = ['Video', 'Audio', 'Image', 'Document'] %}
 
-<!-- Hero Panel -->
-<div class="hero-panel mb-5" data-aos="fade-up">
-  <div class="row align-items-center g-4">
-    <div class="col-lg-6">
-      <div class="hero-index mb-2" data-aos="fade-down" data-aos-delay="50">{{ tools|length }} TOOLS · ONE ACCOUNT</div>
-      <h1 class="display-5 fw-bold mb-3" data-aos="fade-right" data-aos-delay="100">
-        A small media toolkit that does the boring work for you.
-      </h1>
-      <p class="text-body-secondary mb-4 hero-desc" data-aos="fade-right" data-aos-delay="200">
-        Download a video, transcribe a voice note, pull frames from a clip, turn a PDF into
-        something editable, cut a subject out of a photo, repair an old picture, strip or swap a
-        video's audio, sharpen up footage, print a QR code, or read text out loud —
-        from one dashboard, saved to your own account.
-      </p>
-      <div class="d-flex gap-2 flex-wrap mb-4" data-aos="fade-up" data-aos-delay="300">
-        <a href="{{ url_for('auth.register') }}" class="btn btn-accent btn-lg px-4">Create a free account</a>
-        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-snpro btn-lg px-4">Sign in</a>
+<!-- ============================= HERO ============================= -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="landing-container hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>{{ tools|length }} tools &middot; one account</p>
+      <h1 id="hero-title" class="hero-title">A small media toolkit that does the boring work for you.</h1>
+      <p class="hero-sub">Download, transcribe, restore, convert and edit media in one place, saved to your own private account.</p>
+      <div class="hero-cta">
+        <a class="btn btn-accent btn-lg" href="{{ url_for('auth.register') }}">Create a free account</a>
+        <a class="btn btn-ghost btn-lg" href="#tools">Browse all tools</a>
       </div>
+      <p class="hero-trust"><i class="bi bi-shield-check" aria-hidden="true"></i> No credit card. Your files stay private to your account.</p>
     </div>
-    <div class="col-lg-5">
-      <div id="hero3DContainer" class="rounded-4 overflow-hidden shadow-sm hero-3d-box" aria-label="Interactive 3D media pipeline visualization"></div>
-    </div>
-  </div>
 
-  <!-- Animated Stats - counts are computed from the real tool list below,
-       never hand-typed, so they can't silently drift out of date again as
-       more tools ship. -->
-  <div class="hero-stats mt-4" data-aos="fade-up" data-aos-delay="400">
-    <div>
-      <span class="stat-number" data-target="{{ tools|length }}">0</span>
-      <div class="stat-label">tools, one login</div>
-    </div>
-    <div>
-      <span class="stat-number" data-target="{{ tools|selectattr('ai', 'equalto', true)|list|length }}">0</span>
-      <div class="stat-label">AI-powered tools</div>
-    </div>
-    <div>
-      <span class="stat-number" data-target="0">0</span>
-      <div class="stat-label">files shared between accounts</div>
+    <div class="hero-visual" id="hero3DContainer" role="group" aria-label="The SNPro tool constellation: 16 tools arranged around a central core">
+      <div class="constellation" data-constellation>
+        <div class="constellation-core" aria-hidden="true">
+          <span class="core-halo"></span>
+          <span class="core-disc"><span class="core-mark">SN</span></span>
+        </div>
+        {% for ring in [tools[0:6], tools[6:12], tools[12:16]] %}
+        <ul class="orbit orbit-{{ loop.index }}">
+          {% for tool in ring %}
+          <li class="orbit-node">
+            <a class="orbit-link" href="{{ url_for('tools.tool_page', slug=tool.slug) if current_user.is_authenticated else url_for('auth.login', next=url_for('tools.tool_page', slug=tool.slug)) }}"
+               aria-label="{{ tool.name }}">
+              <span class="orbit-ico" aria-hidden="true"><i class="bi {{ tool.icon }}"></i></span>
+              <span class="orbit-label">{{ tool.name }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endfor %}
+      </div>
+      <p class="constellation-hint"><i class="bi bi-cursor" aria-hidden="true"></i> Hover or focus a node to preview a tool.</p>
     </div>
   </div>
-</div>
+</section>
 
-<!-- Value Trio -->
-<div class="value-trio mb-5" data-aos="fade-up" data-aos-delay="100">
-  <div>
-    <h4>Runs in the background</h4>
-    <p>Heavier jobs — video, audio, AI — queue up and process without tying up your browser tab. Come back when it's done.</p>
-  </div>
-  <div>
-    <h4>Private by default</h4>
-    <p>Every upload and output lives in your own storage folder. Nothing is shared across accounts, and you can delete any job's files at any time.</p>
-  </div>
-  <div>
-    <h4>No install, no setup</h4>
-    <p>Everything runs server-side — no codecs, no Python environments, no command line. Just a browser and an account.</p>
-  </div>
-</div>
+<!-- ========================= TOOL SHOWCASE ========================= -->
+<div id="all-tools" class="anchor-alias" aria-hidden="true"></div>
+<section id="tools" class="section tools-section" aria-labelledby="tools-title">
+  <div class="landing-container">
+    {{ section_head('01', 'The toolkit', 'Every media job, one place.', tools|length ~ ' focused tools across video, audio, images and documents - each one a short job, not a workflow project.', 'tools-title') }}
 
-<!-- Tool Carousel (Swiper) -->
-<div id="all-tools" class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h4 mb-0" data-aos="fade-right">What's inside</h2>
-  <button type="button" id="carouselPauseBtn" class="carousel-pause-btn" aria-pressed="false"
-          data-no-progress>
-    <i class="bi bi-pause-fill" aria-hidden="true"></i>
-    <span id="carouselPauseLabel">Pause auto-scroll</span>
-  </button>
-</div>
-<div class="swiper tools-swiper mb-4" data-aos="fade-up" data-aos-delay="100"
-     role="region" aria-label="Available tools, auto-scrolling carousel" aria-live="off">
-  <div class="swiper-wrapper">
-    {% for tool in tools %}
-    <div class="swiper-slide">
-      <div class="tool-tile h-100">
-        {% if tool.ai %}<span class="ai-badge">AI</span>{% endif %}
-        <div class="tool-icon"><i class="bi {{ tool.icon }}"></i></div>
-        <h3>{{ tool.name }}</h3>
-        <p>{{ tool.desc }}</p>
+    <div class="tools-controls">
+      <div class="filter-chips" role="group" aria-label="Filter tools by category">
+        <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All tools <span class="chip-count">{{ tools|length }}</span></button>
+        {% for cat in categories %}
+        <button type="button" class="chip" data-filter="{{ cat }}" aria-pressed="false">{{ cat }} <span class="chip-count">{{ tools|selectattr('category', 'equalto', cat)|list|length }}</span></button>
+        {% endfor %}
+      </div>
+      <label class="tool-search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" placeholder="Find a tool…" aria-label="Search tools" data-tool-search autocomplete="off">
+      </label>
+    </div>
+    <p class="filter-status" data-filter-status aria-live="polite"></p>
+    <p class="filter-empty" data-filter-empty hidden>No tool matches that. <button type="button" class="link-btn" data-filter-reset>Clear filters</button></p>
+
+    {% for cat in categories %}
+    <div class="tool-group" data-group="{{ cat }}">
+      <h3 class="group-title">{{ cat }} <span>{{ tools|selectattr('category', 'equalto', cat)|list|length }}</span></h3>
+      <div class="bento">
+        {% for tool in tools if tool.category == cat %}
+          {{ tool_tile(tool) }}
+        {% endfor %}
       </div>
     </div>
     {% endfor %}
   </div>
-  <div class="swiper-pagination"></div>
-</div>
+</section>
 
+<!-- ======================= WORKFLOW AUTOMATION ======================= -->
+<section id="workflow" class="section wf-section" aria-labelledby="workflow-title">
+  <div class="landing-container">
+    {{ section_head('02', 'Workflow automation', 'One upload in. A finished edit out.', 'Auto-Edit chains trimming, transitions, captions, colour grade, audio ducking and export into one background job. Pick one of the real templates to preview it.', 'workflow-title') }}
+
+    <div class="wf-lab" data-workflow>
+      <div class="wf-tabs" role="tablist" aria-label="Auto-Edit templates">
+        {% for t in workflow_templates %}
+        <button class="wf-tab{% if loop.first %} is-active{% endif %}" type="button" role="tab"
+                id="wf-tab-{{ t.key }}" aria-controls="wf-panel"
+                aria-selected="{{ 'true' if loop.first else 'false' }}"
+                tabindex="{{ '0' if loop.first else '-1' }}"
+                data-wf-template="{{ t.key }}"
+                data-name="{{ t.name }}"
+                data-aspect="{{ t.aspect }}"
+                data-resolution="{{ t.resolution }}"
+                data-transition="{{ t.transition }}"
+                data-duration="{{ t.transition_duration }}"
+                data-ducking="{{ t.ducking }}"
+                data-contrast="{{ t.contrast }}"
+                data-saturation="{{ t.saturation }}"
+                data-brightness="{{ t.brightness }}"
+                data-caption-size="{{ t.caption_size }}"
+                data-caption-position="{{ t.caption_position }}">{{ t.name }}</button>
+        {% endfor %}
+      </div>
+
+      <div class="wf-panel" id="wf-panel" role="tabpanel" aria-labelledby="wf-tab-cinematic" data-wf-panel>
+        <div class="wf-preview">
+          <div class="wf-screen" data-wf-screen data-aspect="16:9">
+            <span class="wf-scene wf-scene--1"></span>
+            <span class="wf-scene wf-scene--2"></span>
+            <span class="wf-scene wf-scene--3"></span>
+            <span class="wf-caption" data-wf-caption>Every frame, graded.</span>
+            <span class="wf-hud"><i class="bi bi-camera-video" aria-hidden="true"></i> <span data-wf-hud>1920×1080 · crossfade 1.0s</span></span>
+            <span class="wf-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="wf-mini" aria-hidden="true"><span data-wf-mini></span></span>
+          </div>
+          <p class="wf-note"><i class="bi bi-info-circle" aria-hidden="true"></i> Interactive preview - these are the same templates the Auto-Edit Video tool loads.</p>
+        </div>
+
+        <div class="wf-controls">
+          <dl class="wf-settings">
+            <div><dt>Aspect</dt><dd data-wf-out="aspect">16:9</dd></div>
+            <div><dt>Resolution</dt><dd data-wf-out="resolution">1920×1080</dd></div>
+            <div><dt>Transition</dt><dd data-wf-out="transition">crossfade 1.0s</dd></div>
+            <div><dt>Audio ducking</dt><dd data-wf-out="ducking">0.18</dd></div>
+            <div><dt>Colour grade</dt><dd data-wf-out="grade">C 1.15 · S 0.9</dd></div>
+            <div><dt>Captions</dt><dd data-wf-out="caption">54 px · bottom</dd></div>
+          </dl>
+
+          <div class="wf-run">
+            <button class="btn btn-accent" type="button" data-wf-run><i class="bi bi-play-fill" aria-hidden="true"></i> Run preview</button>
+            <span class="wf-status" role="status" aria-live="polite" data-wf-status>Ready</span>
+          </div>
+          <div class="wf-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Preview progress" data-wf-progress>
+            <span data-wf-fill></span>
+          </div>
+
+          <ol class="wf-steps">
+            <li data-wf-step="0"><span>1</span> Analyze clips</li>
+            <li data-wf-step="1"><span>2</span> Cut &amp; transition</li>
+            <li data-wf-step="2"><span>3</span> Caption speech</li>
+            <li data-wf-step="3"><span>4</span> Grade &amp; duck audio</li>
+            <li data-wf-step="4"><span>5</span> Export MP4</li>
+          </ol>
+
+          <a class="wf-link" href="{{ url_for('tools.tool_page', slug='auto-edit-video') if current_user.is_authenticated else url_for('auth.login', next=url_for('tools.tool_page', slug='auto-edit-video')) }}">
+            Open Auto-Edit Video <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= HOW IT WORKS ========================= -->
+<section id="how" class="section how-section" aria-labelledby="how-title">
+  <div class="landing-container">
+    {{ section_head('03', 'How it works', 'Three steps, every tool.', 'No install, no codecs, no command line. The same flow works for a QR code and a two-hour video.', 'how-title') }}
+    <ol class="steps">
+      <li class="step">
+        <span class="step-illo step-illo--upload" aria-hidden="true"><i class="bi bi-cloud-arrow-up"></i></span>
+        <span class="step-num">1</span>
+        <h3>Upload or paste</h3>
+        <p>Drop a file, or paste a link for the downloader. Each tool tells you what it accepts before you start.</p>
+      </li>
+      <li class="step">
+        <span class="step-illo step-illo--process" aria-hidden="true"><i class="bi bi-cpu"></i></span>
+        <span class="step-num">2</span>
+        <h3>We process it</h3>
+        <p>Heavy jobs queue in the background, so you can close the tab and come back when they are done.</p>
+      </li>
+      <li class="step">
+        <span class="step-illo step-illo--download" aria-hidden="true"><i class="bi bi-download"></i></span>
+        <span class="step-num">3</span>
+        <h3>Download</h3>
+        <p>Grab the result from the job page. It stays in your account until you delete it.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ========================== SEE IT WORK ========================== -->
+<section id="demo" class="section demo-section" aria-labelledby="demo-title">
+  <div class="landing-container">
+    {{ section_head('04', 'See it work', 'The result, before and after.', 'A short look at what comes out the other side.', 'demo-title') }}
+
+    <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="demo-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#31465f"/>
+          <stop offset="1" stop-color="#18222f"/>
+        </linearGradient>
+        <symbol id="demo-photo" viewBox="0 0 640 400">
+          <rect width="640" height="400" fill="url(#demo-sky)"/>
+          <circle cx="468" cy="116" r="54" fill="#e3a857" opacity=".92"/>
+          <path d="M0 306 L150 186 L292 306 Z" fill="#2c3b4d"/>
+          <path d="M176 316 L346 152 L534 316 Z" fill="#3d5168"/>
+          <path d="M404 322 L556 204 L700 322 Z" fill="#283646"/>
+          <rect y="302" width="640" height="98" fill="#131a24"/>
+          <path d="M0 336 Q160 304 320 336 T640 336" fill="none" stroke="#4fb3a9" stroke-width="3" opacity=".75"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <div class="demo-grid">
+      <figure class="demo-card compare-card">
+        <div class="compare" data-compare>
+          <span class="compare-layer compare-after" aria-hidden="true">
+            <svg viewBox="0 0 640 400"><use href="#demo-photo"/></svg>
+          </span>
+          <span class="compare-layer compare-before" aria-hidden="true">
+            <svg viewBox="0 0 640 400"><use href="#demo-photo"/></svg>
+          </span>
+          <span class="compare-handle" aria-hidden="true"><i class="bi bi-arrows-move"></i></span>
+          <span class="compare-tag compare-tag--before">Before</span>
+          <span class="compare-tag compare-tag--after">After</span>
+        </div>
+        <input class="compare-range" type="range" min="0" max="100" value="50"
+               aria-label="Compare the photo before and after repair">
+        <figcaption><strong>Photo Repair</strong> Drag the handle to compare an old, faded photo with the restored version.</figcaption>
+      </figure>
+
+      <figure class="demo-card frames-card">
+        <div class="film-strip" aria-hidden="true">
+          <div class="film-track">
+            {% for i in range(1, 7) %}
+            <span class="film-frame film-frame--{{ i }}"><span class="film-time">0:0{{ i }}</span></span>
+            {% endfor %}
+            {% for i in range(1, 7) %}
+            <span class="film-frame film-frame--{{ i }}"><span class="film-time">0:0{{ i }}</span></span>
+            {% endfor %}
+          </div>
+          <span class="film-playhead"></span>
+        </div>
+        <figcaption><strong>Video to Frames</strong> A clip becomes a frame strip, ready to download as a ZIP.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- =========================== PRIVACY =========================== -->
+<section id="privacy" class="section privacy-section" aria-labelledby="privacy-title">
+  <div class="landing-container">
+    <div class="privacy-card">
+      <span class="privacy-shield" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+      <div class="privacy-copy">
+        <p class="section-kicker"><span class="section-index" aria-hidden="true">05</span>Privacy &amp; trust</p>
+        <h2 id="privacy-title">Private by design.</h2>
+        <p>Your files are never shared between accounts. Every upload and every result lives in your own account storage, and you can delete a job's files at any time.</p>
+      </div>
+      <ul class="trust-stats">
+        <li><strong>{{ tools|length }}</strong><span>media tools</span></li>
+        <li><strong>{{ ai_tools_count }}</strong><span>AI-powered</span></li>
+        <li><strong>1</strong><span>account for it all</span></li>
+        <li><strong class="trust-stats-text">Private</strong><span>by design, not by policy</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= FAQ ============================= -->
+<section id="faq" class="section faq-section" aria-labelledby="faq-title">
+  <div class="landing-container faq-wrap">
+    {{ section_head('06', 'FAQ', 'Questions, answered.', 'Everything else lives in the docs or on each tool page.', 'faq-title') }}
+    <div class="faq-list">
+      {{ faq_item('Do I need an account to use SNPro?', 'Browsing is open to everyone. Running a tool needs a free account so jobs and files can be saved to you - no credit card required.', true) }}
+      {{ faq_item('What happens to my files?', "Uploads and results live in your own account storage. They are never shared between accounts, and you can delete a job's files at any time from its job page.") }}
+      {{ faq_item('Which tools use AI?', ai_tools_count ~ ' of the ' ~ tools|length ~ ' tools use AI models - background removal, photo repair, video enhancement, transcription and translation. Every AI tool carries an AI badge.') }}
+      {{ faq_item('How long does processing take?', 'Short jobs such as QR codes are instant. Video, audio and AI jobs run in the background queue and can take a few minutes depending on length and file size - you can leave the page and come back.') }}
+      {{ faq_item('Are there upload limits?', 'Each tool has its own input types and size limits, shown on the tool page before you upload. The server also enforces a global request cap.') }}
+      {{ faq_item('Is SNPro free?', 'You can create a free account and use the tools. Your account keeps your history and files in one place.') }}
+    </div>
+  </div>
+</section>
+
+<!-- =========================== FINAL CTA =========================== -->
+<section class="cta-band" aria-labelledby="cta-title">
+  <div class="landing-container cta-inner">
+    <p class="section-kicker">Ready when you are</p>
+    <h2 id="cta-title">One account. {{ tools|length }} media tools.</h2>
+    <p>Start with the job that is annoying you today.</p>
+    <a class="btn btn-accent btn-lg" href="{{ url_for('auth.register') }}">Create a free account</a>
+    <p class="hero-trust"><i class="bi bi-shield-check" aria-hidden="true"></i> No credit card. Your files stay private to your account.</p>
+  </div>
+</section>
 {% endblock %}
 
-{% block extra_scripts %}
-  {# AOS is already initialized once by base.html - nothing to add here. #}
-
-  {# Swiper JS #}
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script nonce="{{ csp_nonce }}">
-    const toolsSwiper = new Swiper('.tools-swiper', {
-      slidesPerView: 1,
-      spaceBetween: 20,
-      loop: true,
-      autoplay: {
-        delay: 4000,
-        disableOnInteraction: true,
-      },
-      pagination: {
-        el: '.swiper-pagination',
-        clickable: true,
-      },
-      breakpoints: {
-        768: { slidesPerView: 2 },
-        1024: { slidesPerView: 3 },
-      },
-      grabCursor: true,
-      touchEventsTarget: 'container',
-      a11y: {
-        enabled: true,
-        prevSlideMessage: 'Previous tool',
-        nextSlideMessage: 'Next tool',
-      },
-    });
-
-    // Explicit pause/resume control - WCAG 2.2.2 requires this for any
-    // auto-advancing content, and it's the only reliable way a
-    // keyboard-only or screen-reader user can stop the rotation.
-    (function() {
-      const btn = document.getElementById('carouselPauseBtn');
-      const label = document.getElementById('carouselPauseLabel');
-      const icon = btn.querySelector('i');
-      let paused = false;
-
-      btn.addEventListener('click', function() {
-        paused = !paused;
-        if (paused) {
-          toolsSwiper.autoplay.stop();
-          label.textContent = 'Resume auto-scroll';
-          icon.className = 'bi bi-play-fill';
-        } else {
-          toolsSwiper.autoplay.start();
-          label.textContent = 'Pause auto-scroll';
-          icon.className = 'bi bi-pause-fill';
-        }
-        btn.setAttribute('aria-pressed', String(paused));
-      });
-
-      // Respect the OS-level reduced-motion preference outright - don't
-      // even start the auto-rotation for users who've asked their system
-      // to minimize motion.
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        toolsSwiper.autoplay.stop();
-        paused = true;
-        label.textContent = 'Resume auto-scroll';
-        icon.className = 'bi bi-play-fill';
-        btn.setAttribute('aria-pressed', 'true');
-      }
-    })();
-  </script>
-
-  {# Animated Counters #}
-  <script nonce="{{ csp_nonce }}">
-    document.addEventListener('DOMContentLoaded', () => {
-      const counters = document.querySelectorAll('.stat-number');
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const target = parseInt(entry.target.dataset.target, 10);
-            animateCounter(entry.target, target);
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.5 });
-
-      counters.forEach(c => observer.observe(c));
-
-      function animateCounter(el, target) {
-        if (target === 0) { el.textContent = '0'; return; }
-        let current = 0;
-        const step = target / 30;
-        const timer = setInterval(() => {
-          current += step;
-          if (current >= target) {
-            el.textContent = target;
-            clearInterval(timer);
-          } else {
-            el.textContent = Math.floor(current);
-          }
-        }, 30);
-      }
-    });
-  </script>
-
-  {# 3D Hero Scene Progressive Enhancement (Deferred after first paint with Safari requestIdleCallback fallback) #}
-  <script nonce="{{ csp_nonce }}" type="module">
-    import { check3DCapability } from "{{ static_url('js/3d/quality.js') }}";
-    import { setupFallback } from "{{ static_url('js/3d/fallback.js') }}";
-    import { Hero3DScene } from "{{ static_url('vendor/three/hero.bundle.min.js' if not config.DEBUG else 'js/3d/hero.js') }}";
-
-    const initHero3D = () => {
-      const container = document.getElementById('hero3DContainer');
-      if (!container) return;
-
-      const capability = check3DCapability();
-      if (!capability.enabled) {
-        console.info('SNPro 3D skipped:', capability.reason);
-        setupFallback(container);
-        return;
-      }
-
-      let sceneInstance = null;
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            if (!sceneInstance) {
-              sceneInstance = new Hero3DScene(container);
-              sceneInstance.init();
-            } else {
-              sceneInstance.resume();
-            }
-          } else {
-            if (sceneInstance) {
-              sceneInstance.pause();
-            }
-          }
-        });
-      }, { threshold: 0.1 });
-
-      observer.observe(container);
-    };
-
-    const scheduleIdle = window.requestIdleCallback || function(cb) {
-      return setTimeout(() => cb({ didTimeout: false, timeRemaining: () => 50 }), 1);
-    };
-
-    scheduleIdle(initHero3D, { timeout: 2000 });
-  </script>
-{% endblock %}
+{% block extra_scripts %}{% endblock %}

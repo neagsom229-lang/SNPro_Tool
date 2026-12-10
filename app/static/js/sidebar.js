@@ -71,9 +71,27 @@
   });
 
   // mark current page (progressive enhancement)
-  var here = window.location.pathname.replace(/\/+$/, "") || "/";
-  document.querySelectorAll(".sidebar-link").forEach(function (a) {
-    var href = (a.getAttribute("href") || "").split("#")[0].split("?")[0].replace(/\/+$/, "") || "/";
-    if (href === here) a.setAttribute("aria-current", "page");
-  });
+  // Compare pathname AND anchor hash. Previously the hash was stripped before
+  // comparing, so on the guest landing page "/" both "Home" (href "/") and
+  // "All Tools" (href "/#all-tools") normalized to "/" and BOTH received
+  // aria-current="page" -> two active sidebar items on the home route.
+  function markCurrent() {
+    var herePath = window.location.pathname.replace(/\/+$/, "") || "/";
+    var hereHash = (window.location.hash || "").replace(/^#/, "");
+    document.querySelectorAll(".sidebar-link").forEach(function (a) {
+      var href = a.getAttribute("href") || "";
+      var hashIndex = href.indexOf("#");
+      var linkPath = (hashIndex >= 0 ? href.slice(0, hashIndex) : href).split("?")[0].replace(/\/+$/, "") || "/";
+      var linkHash = hashIndex >= 0 ? href.slice(hashIndex + 1) : "";
+      if (linkPath === herePath && linkHash === hereHash) {
+        a.setAttribute("aria-current", "page");
+      } else {
+        a.removeAttribute("aria-current");
+      }
+    });
+  }
+  markCurrent();
+  // In-page anchors ("All Tools" -> #all-tools) don't reload the document,
+  // so re-evaluate when the hash changes.
+  window.addEventListener("hashchange", markCurrent);
 })();

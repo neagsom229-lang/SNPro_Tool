@@ -1,11 +1,9 @@
 /* SNPro — luxury toolkit visual system
-   Type: Space Grotesk (display/headlines) + Inter (body/UI)
+   Type: system UI stack (no third-party font request)
    Palette: ink navy + signal amber, warm paper for light mode
    Enhanced with glassmorphism, gradient accents, refined motion,
    deeper responsiveness, and accessibility-focused polish.
 */
-
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
   --ink: #10131c;
@@ -22,8 +20,8 @@
   --radius-sm: 4px;
   --radius-md: 10px;
   --radius-lg: 20px;
-  --font-display: 'Space Grotesk', 'Inter', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
   --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
   --shadow-md: 0 8px 30px rgba(0,0,0,0.10);
   --shadow-lg: 0 20px 60px rgba(0,0,0,0.15);
@@ -43,8 +41,6 @@
   --surface: var(--ink-2);
   --surface-2: var(--ink-3);
   --border: var(--line);
-  --text: var(--text-dark);
-  --text-dim: var(--text-dark-dim);
   --accent: var(--amber);
   --accent-strong: var(--amber-strong);
   --shadow-sm: 0 2px 8px rgba(0,0,0,0.4);
@@ -64,8 +60,6 @@
   --surface: #fbf8f2;
   --surface-2: var(--paper-2);
   --border: var(--paper-line);
-  --text: var(--text-light);
-  --text-dim: var(--text-light-dim);
   --accent: var(--amber-strong);
   --accent-strong: #b9781f;
   --scrollbar-track: rgba(0,0,0,0.04);
@@ -150,11 +144,22 @@ p { color: var(--text); }
 p.lead, .text-dim { color: var(--text-dim); }
 
 a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
   transition: color var(--dur-fast) ease;
 }
-a:hover { color: var(--accent-strong); }
+a:hover { color: var(--accent-hover); }
+.link-primary,
+.btn-link { color: var(--accent-text); }
+.link-primary { color: var(--accent-text) !important; }
+.link-primary:hover,
+.btn-link:hover { color: var(--accent-hover); }
+.badge-soft {
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
 
 /* ----- Glassmorphism card (theme-tuned) ----- */
 .glass-card {
@@ -427,7 +432,7 @@ a:hover { color: var(--accent-strong); }
 .hero-index {
   font-family: var(--font-display);
   font-size: .8rem;
-  color: var(--accent);
+  color: var(--accent-text);
   border: 1px solid var(--border);
   display: inline-block;
   padding: .2rem .8rem;
@@ -551,20 +556,33 @@ a:hover { color: var(--accent-strong); }
   border: 1px solid var(--border);
 }
 .status-pill.pending, .status-pill.running {
-  color: var(--accent);
-  border-color: var(--accent);
+  color: var(--warn-text);
+  border-color: color-mix(in srgb, var(--warn-text) 55%, transparent);
+  background: color-mix(in srgb, var(--warn-text) 10%, transparent);
   animation: status-pulse 2s infinite;
 }
-.status-pill.success { color: var(--teal); border-color: var(--teal); }
-.status-pill.failure { color: var(--danger); border-color: var(--danger); }
-.status-pill.cancelled { color: var(--muted, #6c757d); border-color: var(--muted, #6c757d); }
-
+.status-pill.success {
+  color: var(--ok-text);
+  border-color: color-mix(in srgb, var(--ok-text) 55%, transparent);
+  background: color-mix(in srgb, var(--ok-text) 10%, transparent);
+}
+.status-pill.failure {
+  color: var(--bad-text);
+  border-color: color-mix(in srgb, var(--bad-text) 55%, transparent);
+  background: color-mix(in srgb, var(--bad-text) 10%, transparent);
+}
+.status-pill.cancelled {
+  color: var(--muted-text);
+  border-color: color-mix(in srgb, var(--muted-text) 55%, transparent);
+  background: color-mix(in srgb, var(--muted-text) 10%, transparent);
+}
+/* Keep status text fully opaque: fading the whole pill dropped contrast below AA. */
 @keyframes status-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn-text) 30%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn-text) 0%, transparent); }
 }
 
-/* ----- Job rows with subtle slide-in ----- */
+/* ----- Job rows ----- */
 .job-row {
   display: flex;
   flex-wrap: wrap;
@@ -574,13 +592,8 @@ a:hover { color: var(--accent-strong); }
   padding: .75rem 0;
   border-bottom: 1px solid var(--border);
   font-size: .9rem;
-  animation: slideUp 0.3s ease both;
 }
 .job-row:last-child { border-bottom: none; }
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 
 /* ----- Skeleton loading with shimmer sweep ----- */
 .skeleton-card {
@@ -746,33 +759,9 @@ footer.site-footer .footer-cols {
 .dropzone-label { font-size: .95rem; font-weight: 600; display: block; }
 .dropzone-hint { font-size: .78rem; color: var(--text-dim); margin-top: .3rem; }
 
-/* ----- Global page fade-in and staggered children ----- */
-main {
-  animation: pageFadeIn var(--dur-slow) ease both;
-}
-@keyframes pageFadeIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+/* ----- Page content needs no reveal animation; render instantly. ----- */
 
-/* Staggered children (add class .stagger to parent) */
-.stagger > * {
-  opacity: 0;
-  animation: staggerFade var(--dur-slow) ease forwards;
-}
-.stagger > *:nth-child(1) { animation-delay: 0.05s; }
-.stagger > *:nth-child(2) { animation-delay: 0.10s; }
-.stagger > *:nth-child(3) { animation-delay: 0.15s; }
-.stagger > *:nth-child(4) { animation-delay: 0.20s; }
-.stagger > *:nth-child(5) { animation-delay: 0.25s; }
-.stagger > *:nth-child(6) { animation-delay: 0.30s; }
-.stagger > *:nth-child(7) { animation-delay: 0.35s; }
-.stagger > *:nth-child(8) { animation-delay: 0.40s; }
-
-@keyframes staggerFade {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+/* No staggered reveal: content is shown at final state immediately. */
 
 /* ----- Floating accent decoration (optional) ----- */
 .floating {
@@ -877,18 +866,7 @@ main {
   opacity: 0.85;
 }
 
-/* ----- AOS Progressive Enhancement ----- */
-[data-aos] {
-  opacity: 1;
-  transform: none;
-}
-html.js [data-aos].aos-init:not(.aos-animate) {
-  opacity: 0;
-}
-html.js [data-aos].aos-init.aos-animate {
-  opacity: 1;
-  transform: none;
-}
+/* ----- Reveal animations intentionally omitted (no AOS/fade reveal) ----- */
 
 /* ----- Back-to-top button ----- */
 .back-to-top {

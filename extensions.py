@@ -77,6 +77,12 @@ def make_celery(app):
         broker_connection_retry_on_startup=True,
     )
 
+    # The "current" Celery app is thread-local. Flask serves requests in
+    # worker threads, which would otherwise fall back to Celery's default app
+    # (queue "celery") when a @shared_task calls .delay(). set_default() makes
+    # this app the global default for every thread.
+    celery.set_default()
+
     from celery.schedules import crontab
     retention_days = int(os.environ.get("JOB_RETENTION_DAYS", 7))
     celery.conf.beat_schedule = {

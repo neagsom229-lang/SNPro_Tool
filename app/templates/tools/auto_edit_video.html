@@ -13,7 +13,7 @@
   <small class="text-secondary">
     Supported: .mp4 .mov .avi .mkv – multiple clips are concatenated in order
   </small>
-  <input type="file" id="clips-input" name="clips" class="d-none" multiple accept=".mp4,.mov,.avi,.mkv" required>
+  <input type="file" id="clips-input" name="clips" class="d-none" multiple accept=".mp4,.mov,.avi,.mkv" required aria-label="Video clips">
 </div>
 
 <!-- Clips list with reorder and remove -->
@@ -21,8 +21,8 @@
 
 <!-- Optional background music -->
 <div class="mt-3">
-  <label class="form-label fw-semibold">Background music <span class="text-secondary small">(optional)</span></label>
-  <input type="file" name="music" class="form-control" accept=".mp3,.wav,.m4a,.ogg,.flac">
+  <label class="form-label fw-semibold" for="music-input">Background music <span class="text-secondary small">(optional)</span></label>
+  <input type="file" id="music-input" name="music" class="form-control" accept=".mp3,.wav,.m4a,.ogg,.flac">
   <div class="form-text">If provided, music will be synced and volume‑ducked during speech.</div>
 </div>
 
@@ -33,7 +33,18 @@
     {% for tpl in templates %}
     <div class="col-6 col-md-3">
       <label class="template-card {% if loop.first %}active{% endif %}">
-        <input type="radio" name="template" value="{{ tpl.slug }}" {% if loop.first %}checked{% endif %}>
+        <input type="radio" name="template" value="{{ tpl.slug }}" {% if loop.first %}checked{% endif %}
+               data-name="{{ tpl.name }}"
+               data-aspect="{{ tpl.aspect|default('16:9') }}"
+               data-resolution="{{ tpl.resolution|default('') }}"
+               data-transition="{{ tpl.transition|default('none') }}"
+               data-duration="{{ tpl.duration|default(0) }}"
+               data-ducking="{{ tpl.ducking|default(0) }}"
+               data-contrast="{{ tpl.contrast|default(1) }}"
+               data-saturation="{{ tpl.saturation|default(1) }}"
+               data-brightness="{{ tpl.brightness|default(0) }}"
+               data-caption-size="{{ tpl.caption_size|default(48) }}"
+               data-caption-position="{{ tpl.caption_position|default('bottom') }}">
         <span class="template-icon"><i class="bi {{ tpl.icon|default('bi-film') }}"></i></span>
         <span class="template-name">{{ tpl.name }}</span>
         <span class="template-desc small text-secondary">{{ tpl.desc|default('') }}</span>
@@ -43,23 +54,50 @@
     <!-- Custom template upload (hidden until "Custom" is selected) -->
     <div class="col-6 col-md-3">
       <label class="template-card">
-        <input type="radio" name="template" value="custom" id="template-custom">
+        <input type="radio" name="template" value="custom" id="template-custom"
+               data-name="Custom" data-aspect="16:9">
         <span class="template-icon"><i class="bi bi-upload"></i></span>
         <span class="template-name">Custom</span>
         <span class="template-desc small text-secondary">Upload your own JSON</span>
       </label>
     </div>
   </div>
+
+  <!-- Live preview of the selected template (same JSON as the landing page) -->
+  <div class="tpl-preview" data-template-preview>
+    <div class="tpl-preview-screen" data-tpl-screen data-aspect="16:9" data-caption-position="bottom">
+      <span class="tpl-scene tpl-scene--1" aria-hidden="true"></span>
+      <span class="tpl-scene tpl-scene--2" aria-hidden="true"></span>
+      <span class="tpl-caption" data-tpl-caption>Cinematic</span>
+      <span class="tpl-hud" data-tpl-hud></span>
+    </div>
+    <div class="tpl-preview-body">
+      <p class="tpl-preview-title">
+        <i class="bi bi-sliders2" aria-hidden="true"></i> Template preview
+        <span class="tpl-preview-note">live from the template JSON</span>
+      </p>
+      <dl class="tpl-preview-meta">
+        <div><dt>Aspect</dt><dd data-tpl-out="aspect">16:9</dd></div>
+        <div><dt>Resolution</dt><dd data-tpl-out="resolution">1920×1080</dd></div>
+        <div><dt>Transition</dt><dd data-tpl-out="transition">crossfade 1.0s</dd></div>
+        <div><dt>Audio ducking</dt><dd data-tpl-out="ducking">0.18</dd></div>
+        <div><dt>Colour grade</dt><dd data-tpl-out="grade">C 1.15 · S 0.9</dd></div>
+        <div><dt>Captions</dt><dd data-tpl-out="captions">54 px · bottom</dd></div>
+      </dl>
+      <p class="tpl-preview-hint">Type a title below to preview it on the frame.</p>
+    </div>
+  </div>
+
   <div id="custom-template-upload" class="mt-2 d-none">
-    <label class="form-label">Custom template JSON</label>
-    <input type="file" name="custom_template" class="form-control" accept=".json">
+    <label class="form-label" for="custom-template-input">Custom template JSON</label>
+    <input type="file" id="custom-template-input" name="custom_template" class="form-control" accept=".json">
     <div class="form-text">JSON must match the template schema (see documentation).</div>
   </div>
 </div>
 
 <!-- Options -->
 <div class="mt-4">
-  <h5 class="h6 fw-semibold">Editing options</h5>
+  <h2 class="h6 fw-semibold">Editing options</h2>
   <div class="row g-3">
     <div class="col-sm-6">
       <div class="form-check form-switch">
@@ -96,8 +134,8 @@
     </div>
 
     <div class="col-md-6">
-      <label class="form-label">Caption language</label>
-      <select name="caption_language" class="form-select">
+      <label class="form-label" for="captionLanguage">Caption language</label>
+      <select name="caption_language" id="captionLanguage" class="form-select">
         <option value="" selected>Auto-detect</option>
         {% for code, label in languages.items() %}
         <option value="{{ code }}">{{ label }}</option>
@@ -105,8 +143,8 @@
       </select>
     </div>
     <div class="col-md-6">
-      <label class="form-label">Title text <span class="text-secondary small">(optional)</span></label>
-      <input type="text" name="title_text" class="form-control" placeholder="e.g. Our Product Launch">
+      <label class="form-label" for="title-text-input">Title text <span class="text-secondary small">(optional)</span></label>
+      <input type="text" id="title-text-input" name="title_text" class="form-control" placeholder="e.g. Our Product Launch" data-ai-assist="title,clean">
     </div>
     <div class="col-12">
       <label class="form-label d-block">Export formats</label>
@@ -153,10 +191,10 @@
     align-items: center;
     text-align: center;
     padding: 0.75rem;
-    border: 1px solid var(--bs-border-color);
+    border: 1px solid var(--border);
     border-radius: 12px;
     cursor: pointer;
-    background: var(--bs-body-bg);
+    background: var(--surface);
     transition: all 0.2s ease;
     height: 100%;
   }
@@ -164,12 +202,12 @@
     display: none;
   }
   .template-card.active, .template-card:hover {
-    border-color: var(--bs-primary);
-    background: var(--bs-primary-bg-subtle);
+    border-color: var(--accent);
+    background: var(--accent-subtle);
   }
   .template-icon {
     font-size: 1.5rem;
-    color: var(--bs-primary);
+    color: var(--accent-text);
     margin-bottom: 0.25rem;
   }
   .template-name {
@@ -239,14 +277,57 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
+  const tplScreen = document.querySelector('[data-tpl-screen]');
+  const tplCaption = document.querySelector('[data-tpl-caption]');
+  const tplHud = document.querySelector('[data-tpl-hud]');
+  const tplOut = {};
+  document.querySelectorAll('[data-tpl-out]').forEach(el => { tplOut[el.dataset.tplOut] = el; });
+  const titleInput = document.getElementById('title-text-input');
+
+  function captionFor(radio) {
+    return (titleInput && titleInput.value.trim()) || radio.dataset.name || 'Your title';
+  }
+
+  function applyTemplate(radio, flash) {
+    if (!tplScreen || !radio) return;
+    const d = radio.dataset;
+    tplScreen.setAttribute('data-aspect', d.aspect || '16:9');
+    tplScreen.setAttribute('data-caption-position', d.captionPosition || 'bottom');
+    tplScreen.style.setProperty('--tpl-contrast', d.contrast || 1);
+    tplScreen.style.setProperty('--tpl-saturation', d.saturation || 1);
+    tplScreen.style.setProperty('--tpl-brightness', d.brightness || 0);
+    tplScreen.style.setProperty('--tpl-caption-size', (d.captionSize || 48) + 'px');
+    if (tplCaption) tplCaption.textContent = captionFor(radio);
+    if (tplHud) tplHud.textContent = (d.resolution || 'auto') + ' · ' + (d.transition || 'none') + ' ' + (d.duration || 0) + 's';
+    if (tplOut.aspect) tplOut.aspect.textContent = d.aspect || '16:9';
+    if (tplOut.resolution) tplOut.resolution.textContent = d.resolution || 'auto';
+    if (tplOut.transition) tplOut.transition.textContent = (d.transition || 'none') + ' ' + (d.duration || 0) + 's';
+    if (tplOut.ducking) tplOut.ducking.textContent = d.ducking || '0';
+    if (tplOut.grade) tplOut.grade.textContent = 'C ' + (d.contrast || 1) + ' · S ' + (d.saturation || 1);
+    if (tplOut.captions) tplOut.captions.textContent = (d.captionSize || 48) + ' px · ' + (d.captionPosition || 'bottom');
+    if (flash && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      tplScreen.classList.remove('is-flash');
+      void tplScreen.offsetWidth;
+      tplScreen.classList.add('is-flash');
+    }
+  }
+
   document.querySelectorAll('input[name="template"]').forEach(radio => {
     radio.addEventListener("change", () => {
       const show = document.getElementById("template-custom").checked;
-      customUpload.style.display = show ? "block" : "none";
+      customUpload.classList.toggle("d-none", !show);
       document.querySelectorAll('.template-card').forEach(card => card.classList.remove('active'));
       radio.closest('.template-card').classList.add('active');
+      applyTemplate(radio, true);
     });
   });
+  applyTemplate(document.querySelector('input[name="template"]:checked'), false);
+  if (titleInput) {
+    titleInput.addEventListener('input', () => {
+      const checked = document.querySelector('input[name="template"]:checked');
+      if (checked && tplCaption) tplCaption.textContent = captionFor(checked);
+    });
+  }
 
   const toggle = document.getElementById('auto-highlights');
   const wrap = document.getElementById('highlight-duration-wrap');

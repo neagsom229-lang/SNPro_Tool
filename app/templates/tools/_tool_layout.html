@@ -2,110 +2,166 @@
 
 {% block extra_head %}
   <link rel="stylesheet" href="{{ static_url('css/pages/tool.css') }}">
+  <link rel="stylesheet" href="{{ static_url('css/workflow.css') }}">
   {% block tool_extra_head %}{% endblock %}
 {% endblock %}
 
 {% block breadcrumb_items %}
+  <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}#all-tools">Tools</a></li>
   <li class="breadcrumb-item active" aria-current="page">{{ self.tool_title() }}</li>
 {% endblock %}
 
 {% block content %}
-<section class="tool-workspace" data-aos="fade-up">
+{% set meta = (current_tool.metadata if current_tool and current_tool.metadata else {}) %}
+{% set workflow = meta.workflow or ['Add your input', 'Run the tool', 'Download the result'] %}
+<section class="tool-shell" data-tool="{{ current_tool.slug if current_tool else '' }}">
 
-  <header class="tool-header">
-    <div class="tool-identity">
-      <div class="tool-icon-badge" aria-hidden="true">
-        {% block tool_icon %}<i class="bi bi-tools"></i>{% endblock %}
-      </div>
-      <div class="tool-heading">
-        <div class="tool-heading-row">
-          <h1 class="tool-title">{% block tool_title %}Tool{% endblock %}</h1>
-          {% block tool_category %}<span class="tool-cat-badge"></span>{% endblock %}
-        </div>
-        <p class="tool-description">{% block tool_description %}Tool description{% endblock %}</p>
-      </div>
+  <header class="tool-hero">
+    <div class="tool-hero-icon" aria-hidden="true">
+      {% block tool_icon %}<i class="bi bi-tools"></i>{% endblock %}
     </div>
-    <div class="tool-header-actions">
-      <a href="{{ url_for('tools.history') }}" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-clock-history me-1" aria-hidden="true"></i> My Jobs
-      </a>
+    <div class="tool-hero-copy">
+      <div class="tool-hero-kicker">
+        <span class="tool-cat-badge">{% block tool_category %}SNPro Tool{% endblock %}</span>
+        {% if current_tool and current_tool.ai %}
+          <span class="tool-ai-badge"><i class="bi bi-stars" aria-hidden="true"></i> AI-assisted</span>
+        {% endif %}
+      </div>
+      <h1 class="tool-title">{% block tool_title %}Tool{% endblock %}</h1>
+      <p class="tool-description">{% block tool_description %}Tool description{% endblock %}</p>
+      <ul class="tool-facts" aria-label="Tool summary">
+        <li><i class="bi bi-box-arrow-in-down" aria-hidden="true"></i><span>{{ meta.accepted_inputs or 'Your input' }}</span></li>
+        <li><i class="bi bi-box-arrow-up" aria-hidden="true"></i><span>{{ meta.output or 'Result file' }}</span></li>
+        <li><i class="bi bi-cpu" aria-hidden="true"></i><span>{{ meta.processing or 'Background job' }}</span></li>
+        <li><i class="bi bi-shield-check" aria-hidden="true"></i><span>Private to your account</span></li>
+      </ul>
+    </div>
+    <div class="tool-hero-actions">
+      <button type="submit" form="toolForm" class="btn btn-accent tool-submit tool-submit-top" aria-label="Run this tool now">
+        <i class="bi bi-play-fill" aria-hidden="true"></i>
+        <span class="tool-submit-top-label">{{ self.submit_label()|striptags|trim }}</span>
+      </button>
     </div>
   </header>
 
-  <div class="tool-grid-workspace">
-    <!-- MAIN / UPLOAD + CONFIGURATION -->
+  <div class="tool-layout">
     <div class="tool-main">
-      <div class="card tool-card" data-aos="fade-up" data-aos-delay="50">
-        <div class="card-body p-4">
-          <form method="post" enctype="{% block form_enctype %}multipart/form-data{% endblock %}" novalidate class="tool-form">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="tool-panel">
+        <form id="toolForm" method="post" enctype="{% block form_enctype %}multipart/form-data{% endblock %}" novalidate class="tool-form" data-max-bytes="{{ config.MAX_CONTENT_LENGTH }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            {% block form_content %}{% endblock %}
+          <ol class="wf-steps" aria-label="Workflow">
+            {% for step in workflow %}
+              <li class="wf-step">
+                <span class="wf-num" aria-hidden="true">{{ loop.index }}</span>
+                <span class="wf-label">{{ step }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+          <p class="wf-after">
+            <i class="bi bi-lightning-charge" aria-hidden="true"></i>
+            Runs in the background - follow it live on the job page, even if you close this tab.
+          </p>
 
-            <button type="submit" class="btn btn-accent tool-submit">
-              <i class="bi bi-play-circle me-1" aria-hidden="true"></i>
-              {% block submit_label %}Run Tool{% endblock %}
+          {% block form_content %}{% endblock %}
+
+          <div class="tool-actionbar">
+            <p class="tool-actionbar-note mb-0">
+              <i class="bi bi-lock" aria-hidden="true"></i>
+              <span>Files stay private to your account. Nothing is shared publicly.</span>
+            </p>
+            <button type="submit" class="btn btn-accent tool-submit" data-submit-label="{{ self.submit_label()|striptags|trim }}" title="Shortcut: Ctrl+Enter">
+              {% block submit_label %}<i class="bi bi-play-circle me-1" aria-hidden="true"></i>Run tool{% endblock %}
             </button>
-          </form>
-        </div>
+          </div>
+        </form>
       </div>
+      {% block below_form %}{% endblock %}
     </div>
 
-    <!-- SUPPORT / SIDE PANEL -->
-    <aside class="tool-aside" aria-label="Tool guidance">
-      <div class="card tool-rail" data-aos="fade-up" data-aos-delay="100">
-        <div class="card-body p-4">
-          <h2 class="tool-rail-h">How it works</h2>
-          <div class="small text-secondary tool-rail-body">
-            {% block how_it_works %}
-            <p>Your file is processed securely and efficiently. Only actual supported options are shown.</p>
-            {% endblock %}
-          </div>
-        </div>
-      </div>
+    <aside class="tool-side" aria-label="Tool guidance">
+      <section class="tool-side-card">
+        <h2>At a glance</h2>
+        <dl class="tool-spec">
+          <div><dt>Input</dt><dd>{{ meta.accepted_inputs or 'See the form' }}</dd></div>
+          <div><dt>Output</dt><dd>{{ meta.output or 'Result file' }}</dd></div>
+          <div><dt>Runs</dt><dd>{{ meta.processing or 'Background job' }}</dd></div>
+          <div><dt>Limits</dt><dd>{{ meta.max_upload_size or 'Global request cap applies' }}</dd></div>
+        </dl>
+      </section>
 
-      <div class="card tool-rail" data-aos="fade-up" data-aos-delay="120">
-        <div class="card-body p-4">
-          <h2 class="tool-rail-h">Supported formats</h2>
-          <div class="small text-secondary tool-rail-body">
-            {% block supported_formats %}
+      <section class="tool-side-card">
+        <h2>How it works</h2>
+        <div class="tool-side-body">
+          {% block how_it_works %}
+            <p class="mb-0">Add your input, run the tool, then download the result from the job page.</p>
+          {% endblock %}
+        </div>
+      </section>
+
+      <section class="tool-side-card">
+        <h2>Supported formats</h2>
+        <div class="tool-side-body">
+          {% block supported_formats %}
             {% if current_tool and current_tool.metadata %}
-            <p class="mb-0"><strong>Input:</strong> {{ current_tool.metadata.accepted_inputs }}<br>
-            <strong>Formats:</strong> {{ current_tool.metadata.formats }}</p>
-            {% else %}<p class="mb-0">See this page's upload controls for accepted types. Only formats the server validates are supported.</p>{% endif %}
-            {% endblock %}
-          </div>
+              <p class="mb-0"><strong>Input:</strong> {{ current_tool.metadata.accepted_inputs }}<br>
+              <strong>Formats:</strong> {{ current_tool.metadata.formats }}</p>
+            {% else %}
+              <p class="mb-0">See the upload control for accepted types.</p>
+            {% endif %}
+          {% endblock %}
         </div>
-      </div>
+      </section>
 
-      <div class="card tool-rail" data-aos="fade-up" data-aos-delay="140">
-        <div class="card-body p-4">
-          <h2 class="tool-rail-h">File limits</h2>
-          <div class="small text-secondary tool-rail-body">
-            {% block file_limits %}
-            <p class="mb-0"><strong>Per-tool limit:</strong> {% if current_tool and current_tool.metadata %}{{ current_tool.metadata.max_upload_size }}{% else %}unknown; global request cap applies{% endif %}<br>
-            Unsupported files are rejected. Separate from any per-tool limit, <strong>global request cap</strong> `MAX_CONTENT_LENGTH` default <strong>500&nbsp;MB</strong> (`MAX_CONTENT_LENGTH_MB`); <strong>not</strong> a per-tool 500&nbsp;MB guarantee. {{ current_tool.metadata.limitations if current_tool and current_tool.metadata and current_tool.metadata.limitations }}</p>
-            {% endblock %}
-          </div>
+      <section class="tool-side-card">
+        <h2>Tips &amp; limits</h2>
+        <div class="tool-side-body">
+          {% block tips %}
+            <p class="mb-0">Use a clear, well-formed file for the best result. Unsupported files are rejected.</p>
+          {% endblock %}
+          {% block file_limits %}
+            {% if current_tool and current_tool.metadata and current_tool.metadata.limitations %}
+              <p class="tool-limit-note mb-0">{{ current_tool.metadata.limitations }}</p>
+            {% endif %}
+          {% endblock %}
         </div>
-      </div>
+      </section>
 
-      <div class="card tool-rail" data-aos="fade-up" data-aos-delay="160">
-        <div class="card-body p-4">
-          <h2 class="tool-rail-h">Tips &amp; limits</h2>
-          <div class="small text-secondary tool-rail-body">
-            {% block tips %}
-            <p class="mb-0">Ensure files adhere to supported formats and size limits.</p>
-            {% endblock %}
-          </div>
-        </div>
-      </div>
+      <section class="tool-side-card tool-side-help">
+        <h2>Need a hand?</h2>
+        <p>Every run is saved as a job. Track progress, retry, or download past results.</p>
+        <a href="{{ url_for('tools.history') }}" class="btn btn-outline-snpro btn-sm w-100">
+          <i class="bi bi-clock-history me-1" aria-hidden="true"></i> View my jobs
+        </a>
+      </section>
+
+      {% if recent_tool_jobs %}
+      <section class="tool-side-card">
+        <h2>Recent runs</h2>
+        <ul class="recent-runs">
+          {% for job in recent_tool_jobs %}
+          <li>
+            <a class="recent-run" href="{{ url_for('tools.job_view', job_id=job.id) }}">
+              <span class="run-dot run-dot--{{ job.status }}" aria-hidden="true"></span>
+              <span class="run-main">
+                <span class="run-status">{{ job.status|capitalize }}</span>
+                <span class="run-date">{{ job.created_at.strftime('%b %d, %H:%M') if job.created_at else '' }}</span>
+              </span>
+              <span class="run-pct">{{ job.progress or 0 }}%</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
     </aside>
   </div>
 </section>
 {% endblock %}
 
 {% block extra_scripts %}
-{{ super() }}
-{% block tool_extra_scripts %}{% endblock %}
+  {{ super() }}
+  <script nonce="{{ csp_nonce }}" src="{{ static_url('js/workflow.js') }}" defer></script>
+  <script nonce="{{ csp_nonce }}" src="{{ static_url('js/ai-assist.js') }}" defer></script>
+  {% block tool_extra_scripts %}{% endblock %}
 {% endblock %}

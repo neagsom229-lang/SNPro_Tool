@@ -277,6 +277,13 @@
     "endpoint": "tools.job_events"
   },
   {
+    "rule": "/tools/job/<int:job_id>/preview",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "tools.job_preview"
+  },
+  {
     "rule": "/tools/job/<int:job_id>/status.json",
     "methods": [
       "GET"

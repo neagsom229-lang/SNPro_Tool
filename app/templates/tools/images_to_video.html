@@ -41,7 +41,7 @@
 <div id="voiceoverOptions" class="d-none">
   <div class="mb-3">
     <label class="form-label fw-semibold" for="script">Script for voiceover</label>
-    <textarea class="form-control" id="script" name="script" rows="4" placeholder="Write a script to narrate your slideshow..."></textarea>
+    <textarea class="form-control" id="script" name="script" rows="4" data-ai-assist="speak,clean,shorten" placeholder="Write a script to narrate your slideshow..."></textarea>
   </div>
   <div class="row g-3 mb-3">
     <div class="col-md-6">
@@ -80,7 +80,7 @@
 </div>
 {% endblock %}
 
-{% block submit_label %}Build AI Video{% endblock %}
+{% block submit_label %}<i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Build AI Video{% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">

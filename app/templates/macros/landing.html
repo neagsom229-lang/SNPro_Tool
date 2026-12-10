@@ -1,0 +1,59 @@
+{# Reusable marketing-page macros. Kept as Jinja macros (not includes) so
+   each piece stays a single source of truth with explicit parameters. #}
+
+{# SNPro signature mark: gold hexagon (toolkit) + play triangle (media) +
+   waveform dot. Inline SVG = no extra request, scales crisply. #}
+{% macro brand_mark(size=28, cls='') %}
+<svg class="sn-mark {{ cls }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 32 32"
+     fill="none" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="sn-gold-{{ size }}" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f0c36a"></stop>
+      <stop offset="1" stop-color="#b9781f"></stop>
+    </linearGradient>
+  </defs>
+  <path d="M16 1.8 28.2 8.9v14.2L16 30.2 3.8 23.1V8.9L16 1.8Z"
+        stroke="url(#sn-gold-{{ size }})" stroke-width="1.8" stroke-linejoin="round"></path>
+  <path d="M13.2 10.6v10.8L23 16 13.2 10.6Z" fill="url(#sn-gold-{{ size }})"></path>
+  <circle cx="9.2" cy="16" r="1.5" fill="url(#sn-gold-{{ size }})"></circle>
+</svg>
+{% endmacro %}
+
+{% macro tool_tile(tool) %}
+  {% if current_user.is_authenticated %}
+    {% set href = url_for('tools.tool_page', slug=tool.slug) %}
+  {% else %}
+    {% set href = url_for('auth.login', next=url_for('tools.tool_page', slug=tool.slug)) %}
+  {% endif %}
+  <a class="tool-card" href="{{ href }}" data-category="{{ tool.category }}"
+     data-search="{{ (tool.name ~ ' ' ~ tool.benefit ~ ' ' ~ tool.category)|lower }}">
+    <span class="tool-card-top">
+      <span class="tool-ico" aria-hidden="true"><i class="bi {{ tool.icon }}"></i></span>
+      {% if tool.ai %}<span class="tool-ai">AI</span>{% endif %}
+    </span>
+    <span class="tool-name">{{ tool.name }}</span>
+    <span class="tool-benefit">{{ tool.benefit }}</span>
+    <span class="tool-card-foot">
+      <span class="tool-cat">{{ tool.category }}</span>
+      <span class="tool-open" aria-hidden="true">Open <i class="bi bi-arrow-right"></i></span>
+    </span>
+  </a>
+{% endmacro %}
+
+{% macro faq_item(question, answer, open=false) %}
+  <details class="faq-item"{% if open %} open{% endif %}>
+    <summary>
+      <span>{{ question }}</span>
+      <i class="bi bi-plus-lg faq-marker" aria-hidden="true"></i>
+    </summary>
+    <div class="faq-answer"><p>{{ answer }}</p></div>
+  </details>
+{% endmacro %}
+
+{% macro section_head(index, kicker, title, lead, id=none) %}
+  <header class="section-head">
+    <p class="section-kicker"><span class="section-index" aria-hidden="true">{{ index }}</span>{{ kicker }}</p>
+    <h2 class="section-title"{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h2>
+    {% if lead %}<p class="section-lead">{{ lead }}</p>{% endif %}
+  </header>
+{% endmacro %}

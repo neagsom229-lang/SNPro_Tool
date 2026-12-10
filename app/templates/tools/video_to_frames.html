@@ -16,24 +16,40 @@
   </div>
 </div>
 
-<div class="mb-4">
-  <label class="form-label fw-semibold" for="frame_rate">Frames per second to extract</label>
-  <input type="number" class="form-control" id="frame_rate" name="frame_rate" value="1" min="0.1" step="0.1">
-  <div class="form-text">1 = one frame every second of footage. Use a decimal like 0.5 for one frame every 2 seconds.</div>
+<div class="mb-3">
+  <label class="form-label fw-semibold" for="mode">Capture mode</label>
+  <select class="form-select" id="mode" name="mode">
+    <option value="interval" selected>Every N seconds (interval)</option>
+    <option value="scene">Scene changes only</option>
+  </select>
+  <div class="form-text">Scene mode keeps a frame whenever the picture changes - ideal for long videos with static stretches.</div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <label class="form-label fw-semibold" for="frame_rate">Frames per second (interval mode)</label>
+    <input type="number" class="form-control" id="frame_rate" name="frame_rate" value="1" min="0.1" step="0.1">
+    <div class="form-text">1 = one frame every second. Use 0.5 for one frame every 2 seconds.</div>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label fw-semibold" for="scene_threshold">Scene sensitivity (scene mode)</label>
+    <input type="number" class="form-control" id="scene_threshold" name="scene_threshold" value="0.4" min="0.1" max="0.9" step="0.05">
+    <div class="form-text">0.1 catches small changes, 0.9 only hard cuts. 0.4 is a good start.</div>
+  </div>
 </div>
 {% endblock %}
 
-{% block submit_label %}Extract frames{% endblock %}
+{% block submit_label %}<i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Extract frames{% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">
-  <li class="mb-2">We read your video frame by frame using OpenCV.</li>
+  <li class="mb-2">Pick a mode: a fixed interval, or scene changes only.</li>
+  <li class="mb-2">FFmpeg extracts the matching frames (OpenCV is the fallback).</li>
   <li class="mb-2">Frames are saved as JPEG images.</li>
-  <li class="mb-2">All frames are packed into a ZIP file.</li>
-  <li>Download and extract – each frame is named sequentially.</li>
+  <li>Everything is packed into a ZIP - each frame is named sequentially.</li>
 </ol>
 {% endblock %}
 
 {% block tips %}
-<p class="mb-0">Ensure video files are well-formed and under size limits.</p>
+<p class="mb-0">Scene mode is best for long footage: it skips static stretches instead of producing thousands of near-identical frames. Raise the sensitivity value if you get too many frames.</p>
 {% endblock %}
