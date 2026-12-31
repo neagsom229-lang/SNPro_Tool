@@ -1,10 +1,14 @@
 from datetime import timedelta
+import base64
+import hashlib
 import secrets
-from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
+from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app, session
 from flask_login import login_user, logout_user, login_required, current_user
 from sqlalchemy import or_
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlencode
 from werkzeug.security import check_password_hash, generate_password_hash
+
+import requests
 
 from extensions import db, limiter
 from models import User
@@ -103,6 +107,128 @@ def verify_email(token):
 
     flash("Email verified successfully! You can now sign in.", "success")
     return redirect(url_for("auth.login"))
+
+
+def _supabase_config():
+    """Return (supabase_url, anon_key) or (None, None) when unconfigured."""
+    supabase_url = current_app.config.get("SUPABASE_URL")
+    supabase_key = current_app.config.get("SUPABASE_ANON_KEY")
+    if not supabase_url or not supabase_key:
+        return None, None
+    return supabase_url.rstrip("/"), supabase_key
+
+
+@auth_bp.route("/google")
+def google_login():
+    """Redirect to Supabase Auth's Google provider (PKCE flow)."""
+    if current_user.is_authenticated:
+        return redirect(url_for("main.dashboard"))
+    supabase_url, supabase_key = _supabase_config()
+    if not supabase_url or not supabase_key:
+        flash("Google sign-in is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.", "warning")
+        return redirect(url_for("auth.login"))
+    # PKCE: store the verifier in the session, send its S256 challenge.
+    code_verifier = secrets.token_urlsafe(32)
+    challenge = base64.urlsafe_b64encode(
+        hashlib.sha256(code_verifier.encode("utf-8")).digest()
+    ).rstrip(b"=").decode("ascii")
+    session["google_oauth_code_verifier"] = code_verifier
+    session["google_oauth_next"] = _safe_next_url(request.args.get("next"))
+    redirect_uri = url_for("auth.google_callback", _external=True)
+    params = {
+        "provider": "google",
+        "redirect_to": redirect_uri,
+        "response_type": "code",
+        "code_challenge": challenge,
+        "code_challenge_method": "S256",
+        "scope": "openid email profile",
+    }
+    query = urlencode(params)
+    return redirect(f"{supabase_url}/auth/v1/authorize?{query}")
+
+
+@auth_bp.route("/google/callback")
+def google_callback():
+    """Exchange the OAuth code for a Supabase session, then log the user in."""
+    if current_user.is_authenticated:
+        return redirect(url_for("main.dashboard"))
+    supabase_url, supabase_key = _supabase_config()
+    if not supabase_url or not supabase_key:
+        flash("Google sign-in is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.", "warning")
+        return redirect(url_for("auth.login"))
+    if request.args.get("error"):
+        flash("Google sign-in was cancelled.", "warning")
+        return redirect(url_for("auth.login"))
+    code = request.args.get("code")
+    if not code:
+        flash("Google sign-in was cancelled.", "warning")
+        return redirect(url_for("auth.login"))
+    code_verifier = session.pop("google_oauth_code_verifier", None)
+    if not code_verifier:
+        flash("Google sign-in failed (missing code verifier).", "danger")
+        return redirect(url_for("auth.login"))
+    try:
+        resp = requests.post(
+            f"{supabase_url}/auth/v1/token?grant_type=pkce",
+            json={
+                "auth_code": code,
+                "code_verifier": code_verifier,
+            },
+            headers={"apikey": supabase_key, "Content-Type": "application/json"},
+            timeout=15,
+        )
+    except requests.RequestException:
+        flash("Google sign-in failed (could not reach Supabase).", "danger")
+        return redirect(url_for("auth.login"))
+    if resp.status_code != 200:
+        current_app.logger.warning("Google OAuth token exchange failed: %s", resp.status_code)
+        flash("Google sign-in failed. Please try again.", "danger")
+        return redirect(url_for("auth.login"))
+    try:
+        data = resp.json()
+    except ValueError:
+        flash("Google sign-in failed. Please try again.", "danger")
+        return redirect(url_for("auth.login"))
+    user_info = data.get("user") or {}
+    email = user_info.get("email")
+    if not email:
+        flash("Google sign-in did not return an email.", "danger")
+        return redirect(url_for("auth.login"))
+    user = User.query.filter_by(email=email.lower()).first()
+    if not user:
+        base = (email.split("@")[0] or "user").strip()
+        # Keep usernames simple and compatible with existing rules.
+        base = "".join(ch for ch in base if ch.isalnum() or ch in "_-") or "user"
+        base = base[:48]
+        username = base
+        suffix = 1
+        while User.query.filter_by(username=username).first():
+            suffix += 1
+            username = f"{base[:40]}-{suffix}"
+        full_name = (
+            (user_info.get("user_metadata") or {}).get("full_name")
+            or (user_info.get("user_metadata") or {}).get("name")
+            or ""
+        )
+        user = User(
+            username=username,
+            email=email.lower(),
+            full_name=full_name[:120],
+            is_verified=True,
+        )
+        # Unusable random password: OAuth users sign in via Google.
+        user.set_password(secrets.token_urlsafe(24))
+        db.session.add(user)
+        db.session.commit()
+    else:
+        # A Google-verified email proves ownership; mark local account verified.
+        if not user.is_verified:
+            user.is_verified = True
+            db.session.commit()
+    login_user(user, remember=False)
+    flash("Signed in with Google.", "success")
+    next_page = session.pop("google_oauth_next", None)
+    return redirect(_safe_next_url(next_page))
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])

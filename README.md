@@ -1,5 +1,8 @@
 <div align="center">
 
+<img src="banner.gif" alt="SNPro: one private workspace for every media job" width="100%">
+
+
 <img src="docs/banner.gif" alt="SNPro: one private workspace for every media job" width="100%">
 
 

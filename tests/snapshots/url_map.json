@@ -64,6 +64,20 @@
     "endpoint": "auth.forgot_password"
   },
   {
+    "rule": "/auth/google",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "auth.google_login"
+  },
+  {
+    "rule": "/auth/google/callback",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "auth.google_callback"
+  },
+  {
     "rule": "/auth/login",
     "methods": [
       "GET",
