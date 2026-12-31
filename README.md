@@ -2,7 +2,6 @@
 
 <img src="docs/banner.gif" alt="SNPro: one private workspace for every media job" width="100%">
 
-# SNPro
 
 ![Status](https://img.shields.io/badge/status-release%20candidate-f5a524)
 ![Production](https://img.shields.io/badge/production-NO--GO-d9534f)
