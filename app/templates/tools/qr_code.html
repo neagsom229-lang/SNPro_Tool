@@ -1,7 +1,7 @@
 {% extends "tools/_tool_layout.html" %}
 
 {% block title %}QR Code Generator — SNPro{% endblock %}
-{% block tool_icon %}<i class="bi bi-qr-code"></i>{% endblock %}
+{% block tool_icon %}<i class="bi bi-qr-code" aria-hidden="true"></i>{% endblock %}
 {% block tool_title %}QR Code Generator{% endblock %}
 {% block tool_description %}Turn any text or URL into a downloadable QR code – instantly.{% endblock %}
 
@@ -16,7 +16,7 @@
 {% endblock %}
 
 {% block submit_label %}
-<i class="bi bi-qr-code me-2"></i>Generate QR code
+<i class="bi bi-qr-code me-2" aria-hidden="true"></i>Generate QR code
 {% endblock %}
 
 {% block how_it_works %}

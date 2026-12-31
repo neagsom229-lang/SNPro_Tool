@@ -25,7 +25,7 @@
 
     <header class="job-header">
       <div class="job-identity">
-        <div class="job-icon" aria-hidden="true"><i class="bi bi-activity"></i></div>
+        <div class="job-icon" aria-hidden="true"><i class="bi bi-activity" aria-hidden="true"></i></div>
         <div class="job-heading">
           <div class="hero-index">{{ tool_name }}</div>
           <h1 class="job-title">{{ job.input_label or 'Job #' ~ job.id }}</h1>
@@ -35,7 +35,13 @@
           </p>
         </div>
       </div>
-      <span id="jobStatusPill" class="status-pill job-pill {{ job.status }}" aria-live="polite">{{ status_label }}</span>
+      <div class="job-header-status">
+        <span id="jobConnection" class="job-connection {{ 'is-live' if active else 'is-idle' }}" role="status" aria-live="polite" {% if not active %}hidden{% endif %}>
+          <span class="connection-dot" aria-hidden="true"></span>
+          <span id="jobConnectionText">Connecting…</span>
+        </span>
+        <span id="jobStatusPill" class="status-pill job-pill {{ job.status }}" aria-live="polite">{{ status_label }}</span>
+      </div>
     </header>
 
     <div class="job-live" aria-label="Live job details">
@@ -65,7 +71,7 @@
         <span class="step-dot" aria-hidden="true"></span><span class="step-label">2. Processing</span>
       </li>
       <li class="step-item {{ 'done' if is_success else ('failed' if is_terminal_problem else '') }}" data-stage="done">
-        <span class="step-dot" aria-hidden="true"></span><span class="step-label">{{ '3. Cancelled' if is_cancelled else ('3. Failed' if is_failure else '3. Complete') }}</span>
+        <span class="step-dot" aria-hidden="true"></span><span id="jobStep3Label" class="step-label">{{ '3. Cancelled' if is_cancelled else ('3. Failed' if is_failure else '3. Complete') }}</span>
       </li>
     </ol>
 
@@ -82,11 +88,9 @@
       document.getElementById('jobProgressBar').style.width = '{{ job.progress or 0 }}%';
     </script>
 
-    {% if job.stage %}
-    <p class="job-stage small text-body-secondary">
-      <i class="bi bi-activity me-1" aria-hidden="true"></i>Stage: <span id="jobStage">{{ job.stage }}</span>
+    <p id="jobStageRow" class="job-stage small text-body-secondary" {% if not job.stage %}hidden{% endif %}>
+      <i class="bi bi-activity me-1" aria-hidden="true"></i>Stage: <span id="jobStage">{{ job.stage or '' }}</span>
     </p>
-    {% endif %}
 
     <div id="jobStaleBanner" class="job-stale-banner" role="status" hidden>
       <i class="bi bi-hourglass-split" aria-hidden="true"></i>
@@ -96,38 +100,23 @@
       </div>
     </div>
 
-    {% if is_pending %}
-    <div class="job-state queued" role="status">
-      <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+    {# Server-rendered state for no-JS; job-sse.js keeps this callout in sync
+       with live status so "Queued" never lingers after a job finishes. #}
+    {% set initial_state = {
+      'pending': ['queued', 'bi bi-hourglass-split', 'Queued', 'Waiting for a worker. It starts automatically — no action needed. If the worker is offline, this page will show it.'],
+      'running': ['processing', 'bi bi-arrow-repeat', 'Processing', "We're working on your file. Progress below is reported by the worker; it stays indeterminate when no percentage is available."],
+      'cancelling': ['processing', 'bi bi-x-circle', 'Cancelling', 'Stopping this job as requested. Any partial files are cleaned up.'],
+      'success': ['completed', 'bi bi-check2-circle', 'Completed', 'Your result is ready.'],
+      'cancelled': ['failed', 'bi bi-slash-circle', 'Cancelled', 'This job was cancelled. No further processing will run.'],
+      'failure': ['failed', 'bi bi-exclamation-octagon', 'Failed', 'See the error below.']
+    }.get(job.status, ['queued', 'bi bi-hourglass-split', status_label, job.message or '']) %}
+    <div id="jobStateBanner" class="job-state {{ initial_state[0] }}" role="{{ 'alert' if initial_state[0] == 'failed' else 'status' }}" aria-live="polite">
+      <i class="{{ initial_state[1] }}" aria-hidden="true"></i>
       <div>
-        <strong>Queued</strong>
-        <p class="small mb-0">Waiting for a worker. It starts automatically — no action needed. If the worker is offline, this page will show it.</p>
+        <strong>{{ initial_state[2] }}</strong>
+        <p class="small mb-0">{{ initial_state[3] }}</p>
       </div>
     </div>
-    {% elif is_running %}
-    <div class="job-state processing" role="status">
-      <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
-      <div>
-        <strong>Processing</strong>
-        <p class="small mb-0">We're working on your file. Progress below is reported by the worker; it stays indeterminate when no percentage is available.</p>
-      </div>
-    </div>
-    {% elif is_success %}
-    <div class="job-state completed" role="status">
-      <i class="bi bi-check2-circle" aria-hidden="true"></i>
-      <div><strong>Completed</strong><p class="small mb-0">Your result is ready.</p></div>
-    </div>
-    {% elif is_cancelled %}
-    <div class="job-state failed" role="status">
-      <i class="bi bi-slash-circle" aria-hidden="true"></i>
-      <div><strong>Cancelled</strong><p class="small mb-0">This job was cancelled. No further processing will run.</p></div>
-    </div>
-    {% elif is_failure %}
-    <div class="job-state failed" role="alert">
-      <i class="bi bi-exclamation-octagon" aria-hidden="true"></i>
-      <div><strong>Failed</strong><p class="small mb-0">See the error below.</p></div>
-    </div>
-    {% endif %}
 
     {% if is_success and preview_url %}
       {% if result_kind in ('audio', 'video', 'image', 'text') %}
@@ -139,6 +128,13 @@
         </a>
       </p>
       {% endif %}
+    {% endif %}
+
+    {% if is_success and job.result_path %}
+    <p class="job-result-file small text-body-secondary mt-3 mb-0">
+      <i class="bi bi-file-earmark-check me-1" aria-hidden="true"></i>
+      Result file: <strong>{{ (job.result_path | replace('\\', '/')).split('/') | last }}</strong>
+    </p>
     {% endif %}
 
     <div class="job-actions result-actions">
@@ -175,25 +171,19 @@
       </div>
     </div>
 
-    {% if is_cancelled %}
-    <div class="alert alert-secondary job-error mt-3 mb-0 small" role="status">
-      <strong>Cancelled:</strong> {{ job.message or 'Job cancelled by user.' }}
+    <div id="jobErrorBanner" class="alert {{ 'alert-secondary' if is_cancelled else 'alert-danger' }} job-error mt-3 mb-0 small {{ '' if is_terminal_problem else 'd-none' }}" role="{{ 'status' if is_cancelled else 'alert' }}" {% if not is_terminal_problem %}hidden{% endif %}>
+      <strong id="jobErrorTitle">{{ 'Cancelled:' if is_cancelled else 'Error:' }}</strong>
+      <span id="jobErrorText">{{ job.message or job.error_message or ('Job cancelled by user.' if is_cancelled else 'An unknown error occurred.') }}</span>
       <span class="d-block mt-1">Use <em>Start again</em> to run this tool with new input.</span>
     </div>
-    {% elif is_failure %}
-    <div class="alert alert-danger job-error mt-3 mb-0 small" role="alert">
-      <strong>Error:</strong> {{ job.message or job.error_message or 'An unknown error occurred.' }}
-      <span class="d-block mt-1">Use <em>Start again</em>, or return to the tool and re-check your input.</span>
-    </div>
-    {% endif %}
 
     <hr class="my-4">
     <div class="d-flex flex-wrap gap-3">
-      <a href="{{ url_for('tools.history') }}" class="text-body-secondary small">
-        <i class="bi bi-clock-history" aria-hidden="true"></i> All jobs
+      <a href="{{ url_for('tools.history') }}" class="text-body-secondary small text-link">
+        <i class="bi bi-clock-history me-1" aria-hidden="true"></i> All jobs
       </a>
-      <a href="{{ url_for('main.dashboard') }}" class="text-body-secondary small">
-        <i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard
+      <a href="{{ url_for('main.dashboard') }}" class="text-body-secondary small text-link">
+        <i class="bi bi-grid-1x2 me-1" aria-hidden="true"></i> Dashboard
       </a>
     </div>
   </div>

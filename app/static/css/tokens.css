@@ -171,3 +171,103 @@
   --surface-raised: color-mix(in srgb, var(--surface) 85%, var(--bg));
   --gold-glow: color-mix(in srgb, var(--accent) 26%, transparent);
 }
+
+/* ==================================================================
+ * V2 Design System — canonical tokens for SNPro SaaS workspace
+ * One source of truth; all other stylesheets alias or consume these.
+ * ================================================================== */
+:root {
+  /* Surface hierarchy */
+  --surface-inset: #f4efe5;
+  --surface-hover: #f0e8d9;
+
+  /* Deep-navy primary navigation (first-class brand identity in both themes) */
+  --nav-bg: #111827;
+  --nav-surface: #182133;
+  --nav-border: #283349;
+  --nav-text: #e8edf7;
+  --nav-text-dim: #a5b1c8;
+  --nav-hover-bg: #1e2a40;
+  --nav-active-bg: rgba(227, 168, 87, 0.14);
+  --nav-active-border: #e3a857;
+  --nav-accent: #f0c07a;
+  --nav-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+
+  /* Controls */
+  --control-bg: var(--surface);
+  --control-border: var(--border);
+  --control-text: var(--text);
+  --control-placeholder: var(--text-dim);
+  --control-hover-border: color-mix(in srgb, var(--accent) 55%, var(--border));
+  --btn-primary-bg: var(--accent);
+  --btn-primary-hover: var(--accent-strong);
+  --btn-primary-text: #17140c;
+  --btn-secondary-bg: var(--surface);
+  --btn-secondary-border: var(--border);
+  --btn-secondary-text: var(--text);
+
+  /* Semantic status tokens (text/border/fill) — no color-only meaning */
+  --status-pending-text: #7a4f00;
+  --status-pending-bg: rgba(214, 145, 47, 0.14);
+  --status-pending-border: rgba(122, 79, 0, 0.35);
+  --status-running-text: #1d4e9e;
+  --status-running-bg: rgba(29, 78, 158, 0.12);
+  --status-running-border: rgba(29, 78, 158, 0.35);
+  --status-success-text: #175c54;
+  --status-success-bg: rgba(23, 92, 84, 0.12);
+  --status-success-border: rgba(23, 92, 84, 0.35);
+  --status-failure-text: #8f2a24;
+  --status-failure-bg: rgba(143, 42, 36, 0.12);
+  --status-failure-border: rgba(143, 42, 36, 0.35);
+  --status-cancelled-text: #5a5346;
+  --status-cancelled-bg: rgba(90, 83, 70, 0.12);
+  --status-cancelled-border: rgba(90, 83, 70, 0.35);
+  --status-cancelling-text: #8f2a24;
+  --status-cancelling-bg: rgba(143, 42, 36, 0.10);
+  --status-cancelling-border: rgba(143, 42, 36, 0.30);
+
+  /* Focus & elevation consistency */
+  --focus-ring: 0 0 0 3px var(--accent-subtle), 0 0 0 1.5px var(--accent);
+  --elev-nav: 4px 0 24px -12px rgba(16, 19, 28, 0.35);
+  --dur-norm: var(--motion-ui);
+}
+
+[data-theme="dark"] {
+  --surface-inset: #131826;
+  --surface-hover: #20273a;
+
+  --nav-bg: #0b101a;
+  --nav-surface: #111827;
+  --nav-border: #222c40;
+  --nav-text: #e8edf7;
+  --nav-text-dim: #9aa7c0;
+  --nav-hover-bg: #1a2438;
+  --nav-active-bg: rgba(227, 168, 87, 0.16);
+  --nav-active-border: #e3a857;
+  --nav-accent: #f0c07a;
+  --nav-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+
+  --control-bg: var(--surface);
+  --control-border: var(--border);
+  --control-text: var(--text);
+  --control-placeholder: var(--text-dim);
+
+  --status-pending-text: #f0c07a;
+  --status-pending-bg: rgba(227, 168, 87, 0.16);
+  --status-pending-border: rgba(240, 192, 122, 0.40);
+  --status-running-text: #8fbcff;
+  --status-running-bg: rgba(143, 188, 255, 0.14);
+  --status-running-border: rgba(143, 188, 255, 0.38);
+  --status-success-text: #6fd3c6;
+  --status-success-bg: rgba(111, 211, 198, 0.14);
+  --status-success-border: rgba(111, 211, 198, 0.38);
+  --status-failure-text: #ff8a82;
+  --status-failure-bg: rgba(255, 138, 130, 0.14);
+  --status-failure-border: rgba(255, 138, 130, 0.38);
+  --status-cancelled-text: #b9c0d4;
+  --status-cancelled-bg: rgba(185, 192, 212, 0.12);
+  --status-cancelled-border: rgba(185, 192, 212, 0.34);
+  --status-cancelling-text: #ff8a82;
+  --status-cancelling-bg: rgba(255, 138, 130, 0.12);
+  --status-cancelling-border: rgba(255, 138, 130, 0.32);
+}

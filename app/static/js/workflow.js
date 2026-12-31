@@ -59,15 +59,164 @@
     });
   }
 
+  /* ---------------- Associate field hints with their controls ----------------
+   * Tool templates place help text in .form-text / small <small> near the
+   * control. Linking via aria-describedby makes every hint available to AT
+   * without editing 16 templates individually. */
+  function setupHintAssociations() {
+    document.querySelectorAll("form.tool-form").forEach(function (form) {
+      form.querySelectorAll(".upload-dropzone, .mb-3, .mb-4, .tool-field").forEach(function (wrap) {
+        var hint = wrap.querySelector(".form-text, small.text-secondary, small.text-dim, .dropzone-hint");
+        if (!hint) return;
+        if (!hint.id) hint.id = "hint-" + Math.random().toString(36).slice(2, 10);
+        var control = wrap.querySelector("input:not([type=hidden]), select, textarea") ||
+          (wrap.dataset.for ? document.getElementById(wrap.dataset.for) : null);
+        if (!control) return;
+        var ids = (control.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (ids.indexOf(hint.id) === -1) {
+          ids.push(hint.id);
+          control.setAttribute("aria-describedby", ids.join(" "));
+        }
+      });
+    });
+  }
+
+  /* ---------------- Review summary before submit ----------------
+   * Shows exactly what will be sent (files + changed options) so the user can
+   * confirm before the single primary action. Never invents state. */
+  function humanSize(bytes) {
+    var units = ["B", "KB", "MB", "GB"];
+    var i = 0, n = bytes;
+    while (n >= 1024 && i < units.length - 1) { n /= 1024; i += 1; }
+    return n.toFixed(n >= 10 || i === 0 ? 0 : 1) + " " + units[i];
+  }
+
+  function setupReviewSummary() {
+    var form = document.querySelector("form.tool-form");
+    var host = document.getElementById("toolReview");
+    if (!form || !host) return;
+
+    var controls = Array.prototype.slice.call(form.querySelectorAll("input, select, textarea"))
+      .filter(function (f) { return f.type !== "hidden" && f.type !== "submit" && f.type !== "button"; });
+
+    function labelFor(control) {
+      var label = control.id ? form.querySelector('label[for="' + control.id + '"]') : null;
+      if (!label) label = control.closest("label");
+      return label ? label.textContent.trim().replace(/\s+/g, " ").slice(0, 48) : control.name;
+    }
+
+    function render() {
+      var rows = [];
+      var files = Array.prototype.slice.call(form.querySelectorAll('input[type="file"]'));
+      files.forEach(function (f) {
+        if (f.files && f.files.length) {
+          var names = Array.prototype.slice.call(f.files).map(function (file) {
+            return file.name + " (" + humanSize(file.size) + ")";
+          });
+          var fl = labelFor(f) || "Files";
+          rows.push({ label: fl, value: names.join(", ").slice(0, 160) });
+        }
+      });
+      controls.forEach(function (f) {
+        if (f.type === "file" || f.disabled) return;
+        var label = labelFor(f);
+        var value = "";
+        if (f.type === "checkbox" || f.type === "radio") {
+          if (!f.checked) return;
+          value = f.value && f.value !== "on" ? f.value : "On";
+        } else {
+          value = String(f.value || "").trim();
+          if (!value) return;
+          if (f.tagName === "SELECT") {
+            var opt = f.selectedOptions && f.selectedOptions[0];
+            if (opt) value = opt.textContent.trim();
+          }
+          if (f.tagName === "TEXTAREA" || f.type === "text" || f.type === "url") {
+            value = value.length > 72 ? value.slice(0, 72) + "…" : value;
+          }
+        }
+        rows.push({ label: label, value: value.slice(0, 100) });
+      });
+
+      if (!rows.length) { host.hidden = true; host.textContent = ""; return; }
+      host.hidden = false;
+      host.textContent = "";
+      var title = document.createElement("p");
+      title.className = "tool-review-title";
+      title.innerHTML = '<i class="bi bi-clipboard-check" aria-hidden="true"></i> Ready to submit';
+      var list = document.createElement("dl");
+      list.className = "tool-review-list";
+      rows.slice(0, 8).forEach(function (row) {
+        var pair = document.createElement("div");
+        var dt = document.createElement("dt"); dt.textContent = row.label;
+        var dd = document.createElement("dd"); dd.textContent = row.value;
+        pair.appendChild(dt); pair.appendChild(dd); list.appendChild(pair);
+      });
+      host.appendChild(title);
+      host.appendChild(list);
+    }
+
+    form.addEventListener("input", render);
+    form.addEventListener("change", render);
+    render();
+  }
+
+  /* ---------------- Live workflow stepper ---------------- */
+  function setupWorkflowSteps() {
+    var steps = document.querySelectorAll("[data-wf-steps] .wf-step");
+    if (!steps.length) return;
+    var form = document.querySelector("form.tool-form");
+    if (!form) return;
+
+    function setState(current) {
+      steps.forEach(function (step, idx) {
+        var num = idx + 1;
+        step.classList.toggle("is-done", num < current);
+        step.classList.toggle("is-active", num === current);
+      });
+    }
+
+    // Compare against initial values so a select that already has a default
+    // option does not falsely mark step 1 complete before the user does anything.
+    var fields = Array.prototype.slice.call(form.querySelectorAll("input:not([type=file]):not([type=hidden]):not([type=submit]), textarea, select"));
+    var initial = fields.map(function (f) {
+      return (f.type === "checkbox" || f.type === "radio") ? f.checked : String(f.value || "").trim();
+    });
+    function currentValue(f) {
+      return (f.type === "checkbox" || f.type === "radio") ? f.checked : String(f.value || "").trim();
+    }
+    function hasInput() {
+      var files = Array.prototype.slice.call(form.querySelectorAll('input[type="file"]'));
+      if (files.some(function (f) { return f.files && f.files.length; })) return true;
+      return fields.some(function (f, i) { return !f.disabled && currentValue(f) !== initial[i]; });
+    }
+
+    function refresh() { setState(hasInput() ? 2 : 1); }
+    form.addEventListener("input", refresh);
+    form.addEventListener("change", refresh);
+    form.addEventListener("submit", function () { setState(3); });
+    refresh();
+  }
+
   /* ---------------- Required-field validation + single submit ---------------- */
   function setupForms() {
     document.querySelectorAll("form.tool-form").forEach(function (form) {
       form.addEventListener("submit", function (e) {
         if (!form.checkValidity()) {
+          var invalid = Array.prototype.slice.call(form.querySelectorAll(":invalid"));
+          invalid.forEach(function (field) {
+            field.classList.add("is-invalid");
+            field.setAttribute("aria-invalid", "true");
+          });
+          if (invalid[0]) invalid[0].focus();
           form.reportValidity();
           e.preventDefault();
           return;
         }
+        form.querySelectorAll(".is-invalid").forEach(function (field) {
+          field.classList.remove("is-invalid");
+          field.removeAttribute("aria-invalid");
+        });
         form.classList.add("is-submitting");
         var buttons = form.querySelectorAll('button[type="submit"], input[type="submit"]');
         buttons.forEach(function (btn) {
@@ -83,6 +232,16 @@
           target.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Processing…';
         }
       });
+
+      function clearInvalid(e) {
+        var field = e.target;
+        if (field && field.classList && field.classList.contains("is-invalid") && field.checkValidity()) {
+          field.classList.remove("is-invalid");
+          field.removeAttribute("aria-invalid");
+        }
+      }
+      form.addEventListener("input", clearInvalid);
+      form.addEventListener("change", clearInvalid);
 
       // Power-user shortcut: Ctrl/Cmd+Enter runs the tool from anywhere in
       // the form (requestSubmit keeps validation + the spinner above).
@@ -262,7 +421,10 @@
 
   onReady(function () {
     setupCounters();
+    setupHintAssociations();
+    setupReviewSummary();
     setupTtsPreview();
+    setupWorkflowSteps();
     setupForms();
     setupCopyButtons();
     setupJobPage();

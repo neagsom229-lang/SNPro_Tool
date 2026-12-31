@@ -82,13 +82,13 @@
         Whether you're editing videos, transcribing interviews, or creating content, SNPro helps you work smarter.
       </p>
       <ul class="list-unstyled mt-3">
-        <li class="mb-2"><i class="bi bi-check-circle-fill text-accent me-2"></i> Async processing – close your browser while jobs run</li>
-        <li class="mb-2"><i class="bi bi-check-circle-fill text-accent me-2"></i> Private storage – your files stay yours</li>
-        <li class="mb-2"><i class="bi bi-check-circle-fill text-accent me-2"></i> No downloads, no codecs – everything runs server‑side</li>
+        <li class="mb-2"><i class="bi bi-check-circle-fill text-accent me-2" aria-hidden="true"></i> Async processing – close your browser while jobs run</li>
+        <li class="mb-2"><i class="bi bi-check-circle-fill text-accent me-2" aria-hidden="true"></i> Private storage – your files stay yours</li>
+        <li class="mb-2"><i class="bi bi-check-circle-fill text-accent me-2" aria-hidden="true"></i> No downloads, no codecs – everything runs server‑side</li>
       </ul>
     </div>
     <div class="col-lg-6 text-center">
-      <i class="bi bi-tools display-1 text-accent opacity-80"></i>
+      <i class="bi bi-tools display-1 text-accent opacity-80" aria-hidden="true"></i>
       <p class="mt-3 text-secondary small">12 tools, one streamlined workflow.</p>
     </div>
   </div>
@@ -97,21 +97,21 @@
   <div class="row g-4 mb-5">
     <div class="col-md-4">
       <div class="card-snpro p-4 text-center h-100">
-        <div class="feature-icon"><i class="bi bi-cloud-arrow-down"></i></div>
+        <div class="feature-icon"><i class="bi bi-cloud-arrow-down" aria-hidden="true"></i></div>
         <h4 class="display-font h5">Background Processing</h4>
         <p class="text-secondary small">Heavy tasks run asynchronously – you can close your browser and come back later.</p>
       </div>
     </div>
     <div class="col-md-4">
       <div class="card-snpro p-4 text-center h-100">
-        <div class="feature-icon"><i class="bi bi-lock"></i></div>
+        <div class="feature-icon"><i class="bi bi-lock" aria-hidden="true"></i></div>
         <h4 class="display-font h5">Private by Default</h4>
         <p class="text-secondary small">Every file stays in your personal storage. Nothing is shared across accounts.</p>
       </div>
     </div>
     <div class="col-md-4">
       <div class="card-snpro p-4 text-center h-100">
-        <div class="feature-icon"><i class="bi bi-boxes"></i></div>
+        <div class="feature-icon"><i class="bi bi-boxes" aria-hidden="true"></i></div>
         <h4 class="display-font h5">No Install, No Setup</h4>
         <p class="text-secondary small">Everything runs server‑side – just a browser and an account. No terminals, no codecs.</p>
       </div>
@@ -124,7 +124,7 @@
     <div class="d-flex flex-wrap justify-content-center gap-2 gap-sm-3">
       {% for tool in tools %}
         <span class="tool-badge">
-          <i class="bi {{ tool.icon }}"></i>
+          <i class="bi {{ tool.icon }}" aria-hidden="true"></i>
           {{ tool.name }}
         </span>
       {% endfor %}

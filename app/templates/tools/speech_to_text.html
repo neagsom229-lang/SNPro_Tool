@@ -1,7 +1,7 @@
 {% extends "tools/_tool_layout.html" %}
 
 {% block title %}Speech to Text — SNPro{% endblock %}
-{% block tool_icon %}<i class="bi bi-mic"></i>{% endblock %}
+{% block tool_icon %}<i class="bi bi-mic" aria-hidden="true"></i>{% endblock %}
 {% block tool_title %}Speech to Text{% endblock %}
 {% block tool_description %}Upload an audio file (WAV, OGG, MP3, M4A, FLAC, MP4) to get a transcription.{% endblock %}
 
@@ -9,7 +9,7 @@
 <div class="mb-3">
   <label class="form-label fw-semibold" for="audio">Audio file</label>
   <div class="upload-dropzone" data-for="audio">
-    <i class="bi bi-file-earmark-music fs-1 text-primary"></i>
+    <i class="bi bi-file-earmark-music fs-1 text-primary" aria-hidden="true"></i>
     <p class="dropzone-label mb-1 mt-2">Drag an audio file here, or <span class="link-primary text-decoration-underline">browse</span></p>
     <small class="text-secondary">.wav, .ogg, .mp3, .m4a, .flac, .mp4</small>
     <input type="file" id="audio" name="audio" class="d-none" accept=".wav,.ogg,.mp3,.m4a,.flac,.mp4" required>

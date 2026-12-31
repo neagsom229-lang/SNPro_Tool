@@ -4,8 +4,12 @@
 
 {% block content %}
 <div class="account-workspace">
-  <header class="admin-header">
-    <div><div class="hero-index">ACCOUNT</div><h1 class="h3 mb-1">Your Profile</h1><p class="text-dim mb-0">Update your account details.</p></div>
+  <header class="page-header">
+    <div class="page-header-copy">
+      <p class="page-eyebrow">Account</p>
+      <h1 class="page-title">Your Profile</h1>
+      <p class="page-subtitle">Update your account details and password.</p>
+    </div>
   </header>
 
   <div class="row g-4">
@@ -16,11 +20,11 @@
         <dl class="admin-dl">
           <div><dt>Username</dt><dd>{{ user.username }}</dd></div>
           <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
-          <div><dt>Full name</dt><dd>{{ user.full_name or '' }}</dd></div>
+          <div><dt>Full name</dt><dd>{{ user.full_name or '—' }}</dd></div>
           <div><dt>Verified</dt><dd>{{ 'Yes' if user.is_verified else 'No' }}</dd></div>
           <div><dt>Admin</dt><dd>{{ 'Yes' if user.is_admin else 'No' }}</dd></div>
           <div><dt>Registered</dt><dd>{{ user.created_at.strftime('%Y-%m-%d') }}</dd></div>
-          <div><dt>Last login</dt><dd>{{ user.last_login_at.strftime('%Y-%m-%d %H:%M UTC') if user.last_login_at else '' }}</dd></div>
+          <div><dt>Last login</dt><dd>{{ user.last_login_at.strftime('%Y-%m-%d %H:%M UTC') if user.last_login_at else '—' }}</dd></div>
         </dl>
       </div>
     </div>

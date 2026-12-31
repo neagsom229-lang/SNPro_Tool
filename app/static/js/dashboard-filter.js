@@ -81,6 +81,21 @@ document.addEventListener('DOMContentLoaded', () => {
     searchInput.addEventListener('input', filterTools);
   }
 
+  const clearBtn = document.getElementById('clearToolSearch');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      categoryBtns.forEach(b => {
+        const isAll = b.dataset.category === 'all';
+        b.classList.toggle('active', isAll);
+        b.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+      });
+      currentCategory = 'all';
+      filterTools();
+      if (searchInput) searchInput.focus();
+    });
+  }
+
   categoryBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       categoryBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });

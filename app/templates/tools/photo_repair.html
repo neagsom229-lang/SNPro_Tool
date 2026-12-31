@@ -1,7 +1,7 @@
 {% extends "tools/_tool_layout.html" %}
 
 {% block title %}Photo Repair — SNPro{% endblock %}
-{% block tool_icon %}<i class="bi bi-image-alt"></i>{% endblock %}
+{% block tool_icon %}<i class="bi bi-image-alt" aria-hidden="true"></i>{% endblock %}
 {% block tool_title %}Photo Repair{% endblock %}
 {% block tool_description %}Clean up old or noisy photos – denoise, restore contrast, and sharpen while preserving colors.{% endblock %}
 
@@ -9,7 +9,7 @@
 <div class="mb-4">
   <label class="form-label fw-semibold" for="image">Photo</label>
   <div class="upload-dropzone" data-for="image">
-    <i class="bi bi-image-alt fs-1 text-primary"></i>
+    <i class="bi bi-image-alt fs-1 text-primary" aria-hidden="true"></i>
     <p class="dropzone-label mb-1 mt-2">Drag a photo here, or <span class="link-primary text-decoration-underline">browse</span></p>
     <small class="text-secondary">.png, .jpg, .jpeg, .webp, .bmp</small>
     <input type="file" id="image" name="image" class="d-none" accept=".png,.jpg,.jpeg,.webp,.bmp" required>

@@ -34,9 +34,9 @@
     el.className = `snpro-toast ${category}`;
     el.setAttribute("role", "status");
     el.innerHTML = `
-      <i class="bi ${ICONS[category] || ICONS.info}"></i>
+      <i class="bi ${ICONS[category] || ICONS.info}" aria-hidden="true"></i>
       <span class="snpro-toast-msg"></span>
-      <button type="button" class="snpro-toast-close" aria-label="Dismiss"><i class="bi bi-x"></i></button>
+      <button type="button" class="snpro-toast-close" aria-label="Dismiss"><i class="bi bi-x" aria-hidden="true"></i></button>
     `;
     el.querySelector(".snpro-toast-msg").textContent = message;
     container.appendChild(el);

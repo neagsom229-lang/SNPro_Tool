@@ -1,26 +1,24 @@
 {% extends "tools/_tool_layout.html" %}
 
 {% block title %}Auto‑Edit Video · SNPro{% endblock %}
-{% block tool_icon %}<i class="bi bi-scissors"></i>{% endblock %}
+{% block tool_icon %}<i class="bi bi-scissors" aria-hidden="true"></i>{% endblock %}
 {% block tool_title %}Automated Video Editing Pipeline{% endblock %}
 {% block tool_description %}Turn raw footage into a polished, ready‑to‑publish video – trimmed, transitioned, captioned, and exported in the formats you need.{% endblock %}
 
 {% block form_content %}
-<!-- Drag & drop for clips -->
-<div id="clips-dropzone" class="upload-dropzone mb-2">
-  <i class="bi bi-cloud-arrow-up fs-1 text-primary"></i>
-  <p class="dropzone-label mb-1 mt-2">Drag &amp; drop one or more video clips here, or <span class="link-primary text-decoration-underline">browse</span></p>
-  <small class="text-secondary">
-    Supported: .mp4 .mov .avi .mkv – multiple clips are concatenated in order
-  </small>
-  <input type="file" id="clips-input" name="clips" class="d-none" multiple accept=".mp4,.mov,.avi,.mkv" required aria-label="Video clips">
+<!-- Clips: shared dropzone with validation, reorder and remove -->
+<div class="mb-3">
+  <label class="form-label fw-semibold" for="clips-input">Video clips</label>
+  <div class="upload-dropzone" data-for="clips-input">
+    <i class="bi bi-cloud-arrow-up fs-1 text-primary" aria-hidden="true"></i>
+    <p class="dropzone-label mb-1 mt-2">Drag video clips here, or <span class="link-primary text-decoration-underline">browse</span></p>
+    <small class="text-secondary">.mp4, .mov, .avi, .mkv — multiple clips are concatenated in order</small>
+    <input type="file" id="clips-input" name="clips" class="d-none" multiple accept=".mp4,.mov,.avi,.mkv" required>
+  </div>
 </div>
 
-<!-- Clips list with reorder and remove -->
-<ul id="clips-list" class="file-list mt-3"></ul>
-
 <!-- Optional background music -->
-<div class="mt-3">
+<div class="mb-3">
   <label class="form-label fw-semibold" for="music-input">Background music <span class="text-secondary small">(optional)</span></label>
   <input type="file" id="music-input" name="music" class="form-control" accept=".mp3,.wav,.m4a,.ogg,.flac">
   <div class="form-text">If provided, music will be synced and volume‑ducked during speech.</div>
@@ -28,8 +26,9 @@
 
 <!-- Template picker (visual cards) -->
 <div class="mt-4">
-  <label class="form-label fw-semibold d-block">Choose a template</label>
-  <div class="row g-2">
+  <fieldset>
+    <legend class="form-label fw-semibold d-block">Choose a template</legend>
+    <div class="row g-2">
     {% for tpl in templates %}
     <div class="col-6 col-md-3">
       <label class="template-card {% if loop.first %}active{% endif %}">
@@ -45,7 +44,7 @@
                data-brightness="{{ tpl.brightness|default(0) }}"
                data-caption-size="{{ tpl.caption_size|default(48) }}"
                data-caption-position="{{ tpl.caption_position|default('bottom') }}">
-        <span class="template-icon"><i class="bi {{ tpl.icon|default('bi-film') }}"></i></span>
+        <span class="template-icon"><i class="bi {{ tpl.icon|default('bi-film') }}" aria-hidden="true"></i></span>
         <span class="template-name">{{ tpl.name }}</span>
         <span class="template-desc small text-secondary">{{ tpl.desc|default('') }}</span>
       </label>
@@ -56,12 +55,13 @@
       <label class="template-card">
         <input type="radio" name="template" value="custom" id="template-custom"
                data-name="Custom" data-aspect="16:9">
-        <span class="template-icon"><i class="bi bi-upload"></i></span>
+        <span class="template-icon"><i class="bi bi-upload" aria-hidden="true"></i></span>
         <span class="template-name">Custom</span>
         <span class="template-desc small text-secondary">Upload your own JSON</span>
       </label>
     </div>
-  </div>
+    </div>
+  </fieldset>
 
   <!-- Live preview of the selected template (same JSON as the landing page) -->
   <div class="tpl-preview" data-template-preview>
@@ -96,8 +96,9 @@
 </div>
 
 <!-- Options -->
-<div class="mt-4">
-  <h2 class="h6 fw-semibold">Editing options</h2>
+<details class="tool-advanced">
+  <summary>Editing options</summary>
+  <div class="tool-advanced-body">
   <div class="row g-3">
     <div class="col-sm-6">
       <div class="form-check form-switch">
@@ -114,9 +115,9 @@
 
     <div class="col-md-6">
       <div class="form-check form-switch">
-        <input class="form-check-input" type="checkbox" name="auto_highlights" id="auto-highlights">
+        <input class="form-check-input" type="checkbox" name="auto_highlights" id="auto-highlights" aria-controls="highlight-duration-wrap">
         <label class="form-check-label" for="auto-highlights">
-          <i class="bi bi-stars"></i> Auto-select the best moments
+          <i class="bi bi-stars" aria-hidden="true"></i> Auto-select the best moments
         </label>
       </div>
     </div>
@@ -147,28 +148,31 @@
       <input type="text" id="title-text-input" name="title_text" class="form-control" placeholder="e.g. Our Product Launch" data-ai-assist="title,clean">
     </div>
     <div class="col-12">
-      <label class="form-label d-block">Export formats</label>
-      <div class="d-flex flex-wrap gap-3">
-        <div class="form-check">
-          <input class="form-check-input" type="checkbox" name="output_formats" value="1080p" id="fmt-1080p" checked>
-          <label class="form-check-label" for="fmt-1080p">1080p</label>
+      <fieldset>
+        <legend class="form-label d-block">Export formats</legend>
+        <div class="d-flex flex-wrap gap-3">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="output_formats" value="1080p" id="fmt-1080p" checked>
+            <label class="form-check-label" for="fmt-1080p">1080p</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="output_formats" value="4k" id="fmt-4k">
+            <label class="form-check-label" for="fmt-4k">4K</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="output_formats" value="vertical" id="fmt-vertical">
+            <label class="form-check-label" for="fmt-vertical">Vertical (TikTok/Reels)</label>
+          </div>
         </div>
-        <div class="form-check">
-          <input class="form-check-input" type="checkbox" name="output_formats" value="4k" id="fmt-4k">
-          <label class="form-check-label" for="fmt-4k">4K</label>
-        </div>
-        <div class="form-check">
-          <input class="form-check-input" type="checkbox" name="output_formats" value="vertical" id="fmt-vertical">
-          <label class="form-check-label" for="fmt-vertical">Vertical (TikTok/Reels)</label>
-        </div>
-      </div>
+      </fieldset>
     </div>
   </div>
-</div>
+  </div>
+</details>
 {% endblock %}
 
 {% block submit_label %}
-<i class="bi bi-scissors me-2"></i>Start Automated Edit
+<i class="bi bi-scissors me-2" aria-hidden="true"></i>Start Automated Edit
 {% endblock %}
 
 {% block how_it_works %}
@@ -186,97 +190,38 @@
 {% block tool_extra_scripts %}
 <style nonce="{{ csp_nonce }}">
   .template-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
     padding: 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border: 1px solid var(--control-border);
+    border-radius: var(--r-md);
     cursor: pointer;
-    background: var(--surface);
-    transition: all 0.2s ease;
+    background: var(--control-bg);
+    transition: border-color var(--motion-fast), background-color var(--motion-fast);
     height: 100%;
   }
+  /* Keep radios keyboard-focusable while preserving the visual card design. */
   .template-card input[type="radio"] {
-    display: none;
+    position: absolute; width: 1px; height: 1px; opacity: 0;
   }
   .template-card.active, .template-card:hover {
     border-color: var(--accent);
     background: var(--accent-subtle);
   }
-  .template-icon {
-    font-size: 1.5rem;
-    color: var(--accent-text);
-    margin-bottom: 0.25rem;
+  .template-card:focus-within {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-color: var(--accent);
   }
-  .template-name {
-    font-weight: 600;
-    font-size: 0.85rem;
-  }
+  .template-icon { font-size: 1.5rem; color: var(--accent-text); margin-bottom: 0.25rem; }
+  .template-name { font-weight: 600; font-size: 0.85rem; }
 </style>
 <script nonce="{{ csp_nonce }}">
 document.addEventListener("DOMContentLoaded", function() {
-  const dropzone = document.getElementById("clips-dropzone");
-  const fileInput = document.getElementById("clips-input");
-  const listEl = document.getElementById("clips-list");
   const customUpload = document.getElementById("custom-template-upload");
-  const form = document.getElementById("auto-edit-form");
-
-  let clips = [];
-
-  function render() {
-    listEl.innerHTML = "";
-    clips.forEach((file, idx) => {
-      const li = document.createElement("li");
-      li.className = "file-list-item d-flex align-items-center justify-content-between bg-body p-2 rounded border mb-2";
-      li.innerHTML = `
-        <div class="d-flex align-items-center gap-2 text-truncate">
-          <i class="bi bi-file-earmark-play text-primary"></i>
-          <span class="fw-semibold small text-truncate">${file.name}</span>
-          <span class="text-secondary small">(${(file.size / (1024 * 1024)).toFixed(1)} MB)</span>
-        </div>
-        <div class="d-flex gap-1">
-          <button type="button" class="btn btn-sm btn-outline-secondary move-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><i class="bi bi-chevron-up"></i></button>
-          <button type="button" class="btn btn-sm btn-outline-secondary move-down" data-idx="${idx}" ${idx === clips.length-1 ? 'disabled' : ''}><i class="bi bi-chevron-down"></i></button>
-          <button type="button" class="btn btn-sm btn-outline-danger remove-clip" data-idx="${idx}"><i class="bi bi-x-lg"></i></button>
-        </div>
-      `;
-      listEl.appendChild(li);
-    });
-    const dt = new DataTransfer();
-    clips.forEach(f => dt.items.add(f));
-    fileInput.files = dt.files;
-  }
-
-  function addFiles(newFiles) {
-    clips = clips.concat(Array.from(newFiles));
-    render();
-  }
-
-  listEl.addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    const idx = parseInt(btn.dataset.idx, 10);
-    if (btn.classList.contains("move-up") && idx > 0) {
-      [clips[idx-1], clips[idx]] = [clips[idx], clips[idx-1]];
-      render();
-    } else if (btn.classList.contains("move-down") && idx < clips.length-1) {
-      [clips[idx+1], clips[idx]] = [clips[idx], clips[idx+1]];
-      render();
-    } else if (btn.classList.contains("remove-clip")) {
-      clips.splice(idx, 1);
-      render();
-    }
-  });
-
-  if (dropzone && fileInput) {
-    dropzone.addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", () => {
-      if (fileInput.files.length) addFiles(fileInput.files);
-    });
-  }
-
   const tplScreen = document.querySelector('[data-tpl-screen]');
   const tplCaption = document.querySelector('[data-tpl-caption]');
   const tplHud = document.querySelector('[data-tpl-hud]');
@@ -313,11 +258,12 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 
   document.querySelectorAll('input[name="template"]').forEach(radio => {
-    radio.addEventListener("change", () => {
-      const show = document.getElementById("template-custom").checked;
-      customUpload.classList.toggle("d-none", !show);
+    radio.addEventListener('change', () => {
+      const custom = document.getElementById("template-custom");
+      if (customUpload) customUpload.classList.toggle("d-none", !(custom && custom.checked));
       document.querySelectorAll('.template-card').forEach(card => card.classList.remove('active'));
-      radio.closest('.template-card').classList.add('active');
+      const card = radio.closest('.template-card');
+      if (card) card.classList.add('active');
       applyTemplate(radio, true);
     });
   });
@@ -333,14 +279,12 @@ document.addEventListener("DOMContentLoaded", function() {
   const wrap = document.getElementById('highlight-duration-wrap');
   const range = document.getElementById('highlight-duration');
   const valueLabel = document.getElementById('highlight-duration-value');
-
-  if (toggle && wrap && range && valueLabel) {
-    toggle.addEventListener('change', () => {
-      wrap.style.display = toggle.checked ? 'block' : 'none';
-    });
-    range.addEventListener('input', () => {
-      valueLabel.textContent = range.value + 's';
-    });
+  if (toggle && wrap) {
+    wrap.classList.toggle('d-none', !toggle.checked);
+    toggle.addEventListener('change', () => wrap.classList.toggle('d-none', !toggle.checked));
+  }
+  if (range && valueLabel) {
+    range.addEventListener('input', () => { valueLabel.textContent = range.value + 's'; });
   }
 });
 </script>

@@ -1,7 +1,7 @@
 {% extends "tools/_tool_layout.html" %}
 
 {% block title %}Images to Video — SNPro{% endblock %}
-{% block tool_icon %}<i class="bi bi-images"></i>{% endblock %}
+{% block tool_icon %}<i class="bi bi-images" aria-hidden="true"></i>{% endblock %}
 {% block tool_title %}Images to Video{% endblock %}
 {% block tool_description %}Turn your photos into a cinematic slideshow with AI motion and voiceover.{% endblock %}
 
@@ -9,7 +9,7 @@
 <div class="mb-3">
   <label class="form-label fw-semibold" for="images">Images (select multiple, in order)</label>
   <div class="upload-dropzone" data-for="images">
-    <i class="bi bi-images fs-1 text-primary"></i>
+    <i class="bi bi-images fs-1 text-primary" aria-hidden="true"></i>
     <p class="dropzone-label mb-1 mt-2">Drag photos here, or <span class="link-primary text-decoration-underline">browse</span></p>
     <small class="text-secondary">.png, .jpg, .jpeg, .webp, .bmp — select 2 or more</small>
     <input type="file" id="images" name="images" class="d-none" accept=".png,.jpg,.jpeg,.webp,.bmp" multiple required>
@@ -22,23 +22,23 @@
     <div class="form-check">
       <input class="form-check-input" type="checkbox" id="ken_burns" name="ken_burns">
       <label class="form-check-label" for="ken_burns">
-        <i class="bi bi-arrows-move me-1"></i> Ken Burns effect (zoom + pan)
+        <i class="bi bi-arrows-move me-1" aria-hidden="true"></i> Ken Burns effect (zoom + pan)
       </label>
       <div class="text-secondary small">Adds cinematic motion to each photo.</div>
     </div>
   </div>
   <div class="col-md-6">
     <div class="form-check">
-      <input class="form-check-input" type="checkbox" id="voiceover" name="voiceover">
+      <input class="form-check-input" type="checkbox" id="voiceover" name="voiceover" aria-controls="voiceoverOptions">
       <label class="form-check-label" for="voiceover">
-        <i class="bi bi-mic me-1"></i> AI Voiceover
+        <i class="bi bi-mic me-1" aria-hidden="true"></i> AI Voiceover
       </label>
       <div class="text-secondary small">Generate a natural‑sounding narration.</div>
     </div>
   </div>
 </div>
 
-<div id="voiceoverOptions" class="d-none">
+<div id="voiceoverOptions" class="d-none" role="region" aria-label="Voiceover options">
   <div class="mb-3">
     <label class="form-label fw-semibold" for="script">Script for voiceover</label>
     <textarea class="form-control" id="script" name="script" rows="4" data-ai-assist="speak,clean,shorten" placeholder="Write a script to narrate your slideshow..."></textarea>
@@ -66,7 +66,7 @@
 <div class="mb-3">
   <label class="form-label fw-semibold" for="audio">Background music (optional)</label>
   <div class="upload-dropzone" data-for="audio">
-    <i class="bi bi-music-note-beamed fs-1 text-primary"></i>
+    <i class="bi bi-music-note-beamed fs-1 text-primary" aria-hidden="true"></i>
     <p class="dropzone-label mb-1 mt-2">Drag an mp3/wav here, or <span class="link-primary text-decoration-underline">browse</span></p>
     <small class="text-secondary">.mp3, .wav, .m4a — optional, leave empty for silent slideshow</small>
     <input type="file" id="audio" name="audio" class="d-none" accept=".mp3,.wav,.m4a">
@@ -103,8 +103,13 @@ document.addEventListener('DOMContentLoaded', function() {
   const cb = document.getElementById('voiceover');
   const options = document.getElementById('voiceoverOptions');
   if (cb && options) {
+    var script = document.getElementById('script');
     cb.addEventListener('change', function() {
       options.classList.toggle('d-none', !cb.checked);
+      if (script) {
+        if (cb.checked) script.setAttribute('required', 'required');
+        else { script.removeAttribute('required'); script.classList.remove('is-invalid'); script.removeAttribute('aria-invalid'); }
+      }
     });
   }
 });

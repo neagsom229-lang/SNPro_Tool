@@ -9,14 +9,14 @@
 {% block content %}
 <div class="dashboard-workspace" id="dashboardRoot">
 
-  <!-- ============ HEADER ============ -->
-  <header class="dash-header">
-    <div>
-      <p class="hero-index">DASHBOARD</p>
-      <h1 class="dash-title">Welcome back, {{ current_user.username }}</h1>
-      <p class="dash-subtitle">Everything you need to create, convert, and manage your files.</p>
+  <!-- ============ PAGE HEADER ============ -->
+  <header class="page-header">
+    <div class="page-header-copy">
+      <p class="page-eyebrow">Workspace</p>
+      <h1 class="page-title">Welcome back, {{ current_user.username }}</h1>
+      <p class="page-subtitle">Choose a tool, add your file, and follow your job from start to download.</p>
     </div>
-    <div class="dash-header-actions">
+    <div class="page-actions">
       <a href="{{ url_for('tools.history') }}" class="btn btn-outline-snpro btn-sm">
         <i class="bi bi-clock-history me-1" aria-hidden="true"></i> History
       </a>
@@ -28,68 +28,86 @@
     </div>
   </header>
 
-  <!-- ============ QUICK ACTION: SEARCH-FIRST ============ -->
-  <section class="dash-quick" aria-label="Quick actions">
-    <label class="visually-hidden" for="toolSearch">Search tools</label>
-    <div class="dash-search">
-      <i class="bi bi-search" aria-hidden="true"></i>
-      <input type="text" id="toolSearch" class="form-control" placeholder="Search {{ tools_count }} tools (e.g. video, pdf, ai)…" aria-label="Search tools" autocomplete="off">
+  <!-- ============ ACTIVE JOBS (real in-flight work) ============ -->
+  {% if active_jobs %}
+  <section class="section-card dash-active" aria-labelledby="activeJobsTitle">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title" id="activeJobsTitle"><i class="bi bi-activity me-2" aria-hidden="true"></i>In progress</h2>
+        <p class="panel-hint">Follow live status and results on the job page.</p>
+      </div>
     </div>
-  </section>
-
-  <!-- ============ ANALYTICS OVERVIEW ============ -->
-  <section class="dash-stats" aria-label="Usage statistics">
-    <div class="stat-card card-snpro">
-      <div class="stat-ico" aria-hidden="true"><i class="bi bi-collection"></i></div>
-      <span class="stat-number" data-target="{{ stats.total_jobs }}">0</span>
-      <span class="stat-label">Total Jobs</span>
-    </div>
-    <div class="stat-card card-snpro">
-      <div class="stat-ico ok" aria-hidden="true"><i class="bi bi-check2-circle"></i></div>
-      <span class="stat-number" data-target="{{ stats.completed_jobs }}">0</span>
-      <span class="stat-label">Completed</span>
-    </div>
-    <div class="stat-card card-snpro">
-      <div class="stat-ico bad" aria-hidden="true"><i class="bi bi-exclamation-octagon"></i></div>
-      <span class="stat-number" data-target="{{ stats.failed_jobs }}">0</span>
-      <span class="stat-label">Failed</span>
-    </div>
-    <div class="stat-card card-snpro">
-      <div class="stat-ico" aria-hidden="true"><i class="bi bi-hdd"></i></div>
-      <span class="stat-number" data-target="{{ stats.storage_mb }}" data-suffix=" MB">0</span>
-      <span class="stat-label">Storage Used</span>
-    </div>
-  </section>
-
-  <!-- ============ FREQUENTLY USED TOOLS ============ -->
-  <section class="dash-section" aria-label="Frequently used tools">
-    <div class="dash-section-head">
-      <h2 class="dash-h2">Frequently used</h2>
-    </div>
-    <div class="tool-grid quick-grid">
-      {% for tool in frequent_tools %}
-      <a href="{{ url_for('tools.tool_page', slug=tool.slug) }}" class="tool-tile quick-tile">
-        {% if tool.ai %}<span class="ai-badge" title="AI-powered">AI</span>{% endif %}
-        <div class="tool-icon" aria-hidden="true"><i class="bi {{ tool.icon }}"></i></div>
-        <span class="tool-name">{{ tool.name }}</span>
-      </a>
+    <ul class="active-job-list">
+      {% for job in active_jobs %}
+      <li class="active-job-row">
+        <a href="{{ url_for('tools.job_view', job_id=job.id) }}" class="active-job-main">
+          <strong>{{ job.tool.replace('_', ' ').replace('-', ' ')|title }}</strong>
+          <span class="activity-sub">{{ job.input_label or 'Job #' ~ job.id }} · {{ job.progress or 0 }}%</span>
+        </a>
+        <span class="status-pill {{ job.status }}">
+          {% if job.status == 'running' %}Processing{% elif job.status == 'cancelling' %}Cancelling{% else %}Queued{% endif %}
+        </span>
+        <a href="{{ url_for('tools.job_view', job_id=job.id) }}" class="btn btn-outline-snpro btn-sm" aria-label="Open job {{ job.id }}">
+          Track <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+      </li>
       {% endfor %}
-    </div>
+    </ul>
   </section>
+  {% endif %}
 
-  <!-- ============ EXPLORE TOOLS ============ -->
-  <section class="dash-section" id="all-tools" aria-label="Explore tools">
-    <div class="dash-section-head">
-      <h2 class="dash-h2">Explore tools</h2>
+  <!-- ============ FIRST-RUN GUIDANCE (only for new users) ============ -->
+  {% if stats.total_jobs == 0 %}
+  <section class="section-card dash-onboarding" aria-labelledby="onboardingTitle">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title" id="onboardingTitle">Get started in three steps</h2>
+        <p class="panel-hint">Everything runs privately in your own workspace.</p>
+      </div>
+    </div>
+    <ol class="onboarding-steps">
+      <li>
+        <span class="onboarding-num" aria-hidden="true">1</span>
+        <div><strong>Pick a tool</strong><span>Browse by category or search for what you need.</span></div>
+        <a href="#all-tools" class="btn btn-outline-snpro btn-sm">Browse tools</a>
+      </li>
+      <li>
+        <span class="onboarding-num" aria-hidden="true">2</span>
+        <div><strong>Add your input</strong><span>Drop a file, paste a link, or type your text.</span></div>
+      </li>
+      <li>
+        <span class="onboarding-num" aria-hidden="true">3</span>
+        <div><strong>Track &amp; download</strong><span>Follow live progress, then save your result.</span></div>
+        <a href="{{ url_for('tools.history') }}" class="btn btn-outline-snpro btn-sm">View history</a>
+      </li>
+    </ol>
+  </section>
+  {% endif %}
+
+  <!-- ============ TOOL DISCOVERY ============ -->
+  <section class="dash-section" id="all-tools" aria-labelledby="exploreTitle">
+    <div class="dash-panel-head">
+      <div>
+        <p class="page-eyebrow">TOOL CATALOG</p>
+        <h2 class="dash-h2" id="exploreTitle">Find a tool</h2>
+      </div>
+    </div>
+
+    <div class="dash-quick" aria-label="Quick tool search">
+      <label class="visually-hidden" for="toolSearch">Search tools</label>
+      <div class="dash-search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" id="toolSearch" class="form-control" placeholder="Search {{ tools_count }} tools (e.g. video, pdf, ai)…" aria-label="Search tools" autocomplete="off">
+      </div>
     </div>
 
     <div class="tool-filters" role="group" aria-label="Tool categories">
       <button type="button" class="btn btn-sm category-btn active" data-category="all" aria-pressed="true">All Tools</button>
-      <button type="button" class="btn btn-sm category-btn" data-category="video">Video</button>
-      <button type="button" class="btn btn-sm category-btn" data-category="audio">Audio</button>
-      <button type="button" class="btn btn-sm category-btn" data-category="image">Images</button>
-      <button type="button" class="btn btn-sm category-btn" data-category="document">Documents</button>
-      <button type="button" class="btn btn-sm category-btn" data-category="ai">AI</button>
+      <button type="button" class="btn btn-sm category-btn" data-category="video" aria-pressed="false">Video</button>
+      <button type="button" class="btn btn-sm category-btn" data-category="audio" aria-pressed="false">Audio</button>
+      <button type="button" class="btn btn-sm category-btn" data-category="image" aria-pressed="false">Images</button>
+      <button type="button" class="btn btn-sm category-btn" data-category="document" aria-pressed="false">Documents</button>
+      <button type="button" class="btn btn-sm category-btn" data-category="ai" aria-pressed="false">AI</button>
     </div>
 
     <div id="toolsGrid" class="tool-grid">
@@ -101,7 +119,7 @@
            data-ai="{{ 'true' if tool.ai else 'false' }}">
         <a href="{{ url_for('tools.tool_page', slug=tool.slug) }}" class="tool-tile h-100">
           {% if tool.ai %}<span class="ai-badge" title="AI-powered">AI</span>{% endif %}
-          <div class="tool-icon" aria-hidden="true"><i class="bi {{ tool.icon }}"></i></div>
+          <div class="tool-icon" aria-hidden="true"><i class="bi {{ tool.icon }}" aria-hidden="true"></i></div>
           <div class="tool-meta">
             <span class="tool-name">{{ tool.name }}</span>
             <span class="tool-cat">{{ tool.category }}</span>
@@ -112,17 +130,67 @@
       </div>
       {% endfor %}
     </div>
-    <div id="noToolsFound" class="empty-state d-none">
+    <div id="noToolsFound" class="empty-state d-none" role="status">
       <i class="bi bi-search" aria-hidden="true"></i>
       <p>No tools match your search.</p>
+      <button type="button" class="btn btn-outline-snpro btn-sm" id="clearToolSearch">Clear search and filters</button>
+    </div>
+  </section>
+
+  <!-- ============ ACCOUNT USAGE (real metrics) ============ -->
+  <section class="dash-section" aria-label="Account usage">
+    <div class="dash-panel-head">
+      <h2 class="panel-title">Workspace at a glance</h2>
+    </div>
+    <div class="dash-stats" aria-label="Usage statistics">
+      <div class="stat-card card-snpro">
+        <div class="stat-ico" aria-hidden="true"><i class="bi bi-collection" aria-hidden="true"></i></div>
+        <span class="stat-number" data-target="{{ stats.total_jobs }}">0</span>
+        <span class="stat-label">Total Jobs</span>
+      </div>
+      <div class="stat-card card-snpro">
+        <div class="stat-ico ok" aria-hidden="true"><i class="bi bi-check2-circle" aria-hidden="true"></i></div>
+        <span class="stat-number" data-target="{{ stats.completed_jobs }}">0</span>
+        <span class="stat-label">Completed</span>
+      </div>
+      <div class="stat-card card-snpro">
+        <div class="stat-ico bad" aria-hidden="true"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i></div>
+        <span class="stat-number" data-target="{{ stats.failed_jobs }}">0</span>
+        <span class="stat-label">Failed</span>
+      </div>
+      <div class="stat-card card-snpro">
+        <div class="stat-ico" aria-hidden="true"><i class="bi bi-hdd" aria-hidden="true"></i></div>
+        <span class="stat-number" data-target="{{ stats.storage_mb }}" data-suffix=" MB">0</span>
+        <span class="stat-label">Storage Used</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FREQUENT / POPULAR TOOLS ============ -->
+  <section class="dash-section" aria-labelledby="frequentTitle">
+    <div class="dash-panel-head">
+      <h2 class="dash-h2" id="frequentTitle">{{ 'Frequently used' if frequent_is_usage else 'Popular tools' }}</h2>
+      {% if not frequent_is_usage %}<span class="panel-hint">Start with one of these</span>{% endif %}
+    </div>
+    <div class="tool-grid quick-grid">
+      {% for tool in frequent_tools %}
+      <a href="{{ url_for('tools.tool_page', slug=tool.slug) }}" class="tool-tile quick-tile">
+        {% if tool.ai %}<span class="ai-badge" title="AI-powered">AI</span>{% endif %}
+        <div class="tool-icon" aria-hidden="true"><i class="bi {{ tool.icon }}" aria-hidden="true"></i></div>
+        <span class="tool-name">{{ tool.name }}</span>
+      </a>
+      {% endfor %}
     </div>
   </section>
 
   <!-- ============ RECENT ACTIVITY ============ -->
-  <section class="dash-section card-snpro" id="recent-jobs" aria-label="Recent activity">
-    <div class="dash-section-head">
-      <h2 class="dash-h2">Recent activity</h2>
-      <a href="{{ url_for('tools.history') }}" class="small">View all →</a>
+  <section class="section-card" id="recent-jobs" aria-labelledby="recentTitle">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title" id="recentTitle">Recent activity</h2>
+        <p class="panel-hint">Your latest jobs and their current status.</p>
+      </div>
+      <a href="{{ url_for('tools.history') }}" class="small text-link">View all →</a>
     </div>
 
     {% if jobs %}
@@ -130,26 +198,26 @@
         {% for job in jobs %}
         <li class="activity-row">
           <a href="{{ url_for('tools.job_view', job_id=job.id) }}" class="activity-main">
-            <span class="activity-icon" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
+            <span class="activity-icon" aria-hidden="true"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
             <span>
               <strong>{{ job.tool.replace('_', ' ').replace('-', ' ')|title }}</strong>
-              <span class="activity-sub">{{ job.input_label or '—' }} · {{ job.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</span>
+              <span class="activity-sub">{{ job.input_label or 'Job #' ~ job.id }} · {{ job.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</span>
             </span>
           </a>
           <span class="status-pill {{ job.status }}">
-            {% if job.status == 'success' %}<i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Done
-            {% elif job.status == 'cancelled' %}<i class="bi bi-slash-circle me-1" aria-hidden="true"></i>Cancelled
-            {% elif job.status == 'failure' %}<i class="bi bi-exclamation-octagon-fill me-1" aria-hidden="true"></i>Failed
-            {% elif job.status == 'running' %}<i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Running
-            {% else %}<i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Pending{% endif %}
+            {% if job.status == 'success' %}Completed
+            {% elif job.status == 'cancelled' %}Cancelled
+            {% elif job.status == 'failure' %}Failed
+            {% elif job.status == 'running' %}Processing
+            {% elif job.status == 'cancelling' %}Cancelling
+            {% else %}Queued{% endif %}
           </span>
         </li>
         {% endfor %}
       </ul>
     {% else %}
-      <!-- First-time user / empty state -->
       <div class="empty-state onboarding">
-        <div class="empty-ico" aria-hidden="true"><i class="bi bi-stars"></i></div>
+        <div class="empty-ico" aria-hidden="true"><i class="bi bi-stars" aria-hidden="true"></i></div>
         <h3>No activity yet</h3>
         <p>You haven't run any conversions. Pick a tool above and upload your first file — your jobs will appear here.</p>
         <a href="#all-tools" class="btn btn-accent btn-sm"><i class="bi bi-tools me-1" aria-hidden="true"></i> Browse tools</a>

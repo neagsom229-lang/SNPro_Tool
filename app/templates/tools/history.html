@@ -7,11 +7,16 @@
 {% block content %}
 
 <div class="history-workspace">
-  <header class="hist-header">
-    <div>
-      <div class="hero-index">HISTORY</div>
-      <h1 class="h3 mb-1">Your jobs</h1>
-      <p class="small text-body-secondary mb-0">Track, download, and manage your conversion activity.</p>
+  <header class="page-header">
+    <div class="page-header-copy">
+      <p class="page-eyebrow">Activity</p>
+      <h1 class="page-title">Your jobs</h1>
+      <p class="page-subtitle">Track, download, and manage your conversion activity.</p>
+    </div>
+    <div class="page-actions">
+      <a href="{{ url_for('main.dashboard') }}#all-tools" class="btn btn-outline-snpro btn-sm">
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> New job
+      </a>
     </div>
   </header>
 
@@ -54,7 +59,7 @@
           </thead>
           <tbody>
             {% for job in pagination.items %}
-            <tr class="hist-row">
+            <tr class="hist-row" data-job-row="{{ job.id }}" data-live="{{ '1' if job.status in ('pending', 'running', 'cancelling') else '0' }}">
               <td class="hist-job">
                 <a href="{{ url_for('tools.job_view', job_id=job.id) }}" class="text-decoration-none">
                   <strong>{{ job.tool.replace('_',' ').replace('-',' ')|title }}</strong>
@@ -63,7 +68,7 @@
               </td>
               <td class="hist-date">{{ job.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</td>
               <td>
-                <span class="status-pill {{ job.status }}">{{ {'pending':'Queued','running':'Processing','success':'Completed','failure':'Failed','cancelled':'Cancelled','cancelling':'Cancelling'}.get(job.status, job.status) }}</span>
+                <span id="historyStatus-{{ job.id }}" class="status-pill {{ job.status }}">{{ {'pending':'Queued','running':'Processing','success':'Completed','failure':'Failed','cancelled':'Cancelled','cancelling':'Cancelling'}.get(job.status, job.status) }}</span>
               </td>
               <td class="text-end hist-actions">
                 {% if job.status == 'success' and job.result_path %}
@@ -109,6 +114,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script nonce="{{ csp_nonce }}" src="{{ static_url('js/history-live.js') }}" defer></script>
 <script nonce="{{ csp_nonce }}">
   var histTool = document.getElementById('histTool');
   if (histTool) { histTool.addEventListener('change', function() { histTool.form.submit(); }); }
