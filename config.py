@@ -27,6 +27,8 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_PROTECTION = "auto"
     FORCE_HTTPS = _force_https
+    # When deployed behind HTTPS (Render/production), generate https external URLs.
+    PREFERRED_URL_SCHEME = "https" if _force_https else "http"
     # Sessions marked permanent expire after this many days (default 30).
     # NOTE: only sessions explicitly marked permanent use this lifetime; the
     # default Flask session lifetime is browser-session (expires on close).
