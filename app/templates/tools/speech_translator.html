@@ -1,7 +1,7 @@
 {% extends "tools/_tool_layout.html" %}
 
 {% block title %}Speech Translator · SNPro{% endblock %}
-{% block tool_icon %}<i class="bi bi-translate"></i>{% endblock %}
+{% block tool_icon %}<i class="bi bi-translate" aria-hidden="true"></i>{% endblock %}
 {% block tool_title %}Speech Translator{% endblock %}
 {% block tool_description %}Upload spoken audio and get back natural-sounding speech in another language.{% endblock %}
 
@@ -9,7 +9,7 @@
 <div class="mb-3">
   <label class="form-label fw-semibold" for="audio_file">Audio file</label>
   <div class="upload-dropzone" data-for="audio_file">
-    <i class="bi bi-cloud-arrow-up fs-1 text-primary"></i>
+    <i class="bi bi-cloud-arrow-up fs-1 text-primary" aria-hidden="true"></i>
     <p class="dropzone-label mb-1 mt-2">Drag & drop an audio file here, or <span class="link-primary text-decoration-underline">browse</span></p>
     <small class="text-secondary">MP3, WAV, M4A, OGG, FLAC, MP4 · up to 50 MB</small>
     <input type="file" id="audio_file" name="audio_file" class="d-none" accept=".mp3,.wav,.m4a,.ogg,.flac,.mp4" required>
@@ -39,7 +39,7 @@
 {% endblock %}
 
 {% block submit_label %}
-<i class="bi bi-arrow-repeat me-1"></i> Translate speech
+<i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Translate speech
 {% endblock %}
 
 {% block how_it_works %}

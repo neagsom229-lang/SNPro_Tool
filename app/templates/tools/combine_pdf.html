@@ -1,7 +1,7 @@
 {% extends "tools/_tool_layout.html" %}
 
 {% block title %}Combine to PDF · SNPro{% endblock %}
-{% block tool_icon %}<i class="bi bi-file-pdf"></i>{% endblock %}
+{% block tool_icon %}<i class="bi bi-file-pdf" aria-hidden="true"></i>{% endblock %}
 {% block tool_title %}Combine to PDF{% endblock %}
 {% block tool_description %}Merge images, videos, text files, and existing PDFs into one clean, ordered PDF document.{% endblock %}
 
@@ -9,24 +9,23 @@
 <div class="mb-2">
   <label class="form-label fw-semibold" for="file-input">Files</label>
   <div class="upload-dropzone" data-for="file-input">
-    <i class="bi bi-cloud-arrow-up fs-1 text-primary"></i>
+    <i class="bi bi-cloud-arrow-up fs-1 text-primary" aria-hidden="true"></i>
     <p class="dropzone-label mb-1 mt-2">Drag &amp; drop files here, or <span class="link-primary text-decoration-underline">browse</span></p>
     <small class="text-secondary">
       Images (.png .jpg .jpeg .webp .bmp .gif) &middot;
       Videos (.mp4 .mov .avi .mkv) &middot;
       Text (.txt .md .csv .json) &middot; PDFs (.pdf)
     </small>
-    <input type="file" id="file-input" name="files" class="d-none" multiple
+    <input type="file" id="file-input" name="files" class="d-none" multiple required
            accept=".png,.jpg,.jpeg,.webp,.bmp,.gif,.mp4,.mov,.avi,.mkv,.txt,.md,.csv,.json,.pdf">
   </div>
 </div>
 
-<ul id="file-list" class="file-list mt-3 list-unstyled"></ul>
 <input type="hidden" name="file_order" id="file-order-input">
 
 <div class="mt-4">
-  <button class="btn btn-link p-0 mb-2 text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#combine-options">
-    <i class="bi bi-sliders me-1"></i> Options
+  <button class="btn btn-link p-0 mb-2 text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#combine-options" aria-expanded="true" aria-controls="combine-options">
+    <i class="bi bi-sliders me-1" aria-hidden="true"></i> Options
   </button>
   <div class="collapse show" id="combine-options">
     <div class="row g-3">
@@ -39,17 +38,19 @@
         </select>
       </div>
       <div class="col-md-4">
-        <label class="form-label fw-semibold">Orientation</label>
-        <div class="d-flex gap-3 pt-2">
-          <div class="form-check">
-            <input class="form-check-input" type="radio" name="orientation" value="portrait" id="orient-portrait" checked>
-            <label class="form-check-label" for="orient-portrait">Portrait</label>
+        <fieldset>
+          <legend class="form-label fw-semibold">Orientation</legend>
+          <div class="d-flex gap-3 pt-1">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="orientation" value="portrait" id="orient-portrait" checked>
+              <label class="form-check-label" for="orient-portrait">Portrait</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="orientation" value="landscape" id="orient-landscape">
+              <label class="form-check-label" for="orient-landscape">Landscape</label>
+            </div>
           </div>
-          <div class="form-check">
-            <input class="form-check-input" type="radio" name="orientation" value="landscape" id="orient-landscape">
-            <label class="form-check-label" for="orient-landscape">Landscape</label>
-          </div>
-        </div>
+        </fieldset>
       </div>
       <div class="col-md-4 d-flex align-items-end">
         <div class="form-check">
@@ -71,7 +72,7 @@
 {% endblock %}
 
 {% block submit_label %}
-<i class="bi bi-layers me-2"></i>Combine to PDF
+<i class="bi bi-layers me-2" aria-hidden="true"></i>Combine to PDF
 {% endblock %}
 
 {% block how_it_works %}

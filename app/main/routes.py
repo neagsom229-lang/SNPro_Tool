@@ -590,15 +590,20 @@ def dashboard():
     )
     _by_job_name = {t["job_tool"]: t for t in TOOLS}
     frequent_tools = [_by_job_name[name] for name, _count in usage_rows if name in _by_job_name][:4]
+    frequent_is_usage = bool(frequent_tools)
     if not frequent_tools:
         frequent_tools = TOOLS[:4]
+
+    active_jobs = [j for j in recent_jobs if j.status in ("pending", "running", "cancelling")]
 
     return render_template(
         "main/dashboard.html",
         tools=TOOLS,
         jobs=recent_jobs,
+        active_jobs=active_jobs,
         stats=stats,
         frequent_tools=frequent_tools,
+        frequent_is_usage=frequent_is_usage,
     )
 
 @main_bp.route("/_debug/redis-url")

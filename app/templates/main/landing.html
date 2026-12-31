@@ -48,7 +48,7 @@
           <li class="orbit-node">
             <a class="orbit-link" href="{{ url_for('tools.tool_page', slug=tool.slug) if current_user.is_authenticated else url_for('auth.login', next=url_for('tools.tool_page', slug=tool.slug)) }}"
                aria-label="{{ tool.name }}">
-              <span class="orbit-ico" aria-hidden="true"><i class="bi {{ tool.icon }}"></i></span>
+              <span class="orbit-ico" aria-hidden="true"><i class="bi {{ tool.icon }}" aria-hidden="true"></i></span>
               <span class="orbit-label">{{ tool.name }}</span>
             </a>
           </li>
@@ -177,19 +177,19 @@
     {{ section_head('03', 'How it works', 'Three steps, every tool.', 'No install, no codecs, no command line. The same flow works for a QR code and a two-hour video.', 'how-title') }}
     <ol class="steps">
       <li class="step">
-        <span class="step-illo step-illo--upload" aria-hidden="true"><i class="bi bi-cloud-arrow-up"></i></span>
+        <span class="step-illo step-illo--upload" aria-hidden="true"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i></span>
         <span class="step-num">1</span>
         <h3>Upload or paste</h3>
         <p>Drop a file, or paste a link for the downloader. Each tool tells you what it accepts before you start.</p>
       </li>
       <li class="step">
-        <span class="step-illo step-illo--process" aria-hidden="true"><i class="bi bi-cpu"></i></span>
+        <span class="step-illo step-illo--process" aria-hidden="true"><i class="bi bi-cpu" aria-hidden="true"></i></span>
         <span class="step-num">2</span>
         <h3>We process it</h3>
         <p>Heavy jobs queue in the background, so you can close the tab and come back when they are done.</p>
       </li>
       <li class="step">
-        <span class="step-illo step-illo--download" aria-hidden="true"><i class="bi bi-download"></i></span>
+        <span class="step-illo step-illo--download" aria-hidden="true"><i class="bi bi-download" aria-hidden="true"></i></span>
         <span class="step-num">3</span>
         <h3>Download</h3>
         <p>Grab the result from the job page. It stays in your account until you delete it.</p>
@@ -230,7 +230,7 @@
           <span class="compare-layer compare-before" aria-hidden="true">
             <svg viewBox="0 0 640 400"><use href="#demo-photo"/></svg>
           </span>
-          <span class="compare-handle" aria-hidden="true"><i class="bi bi-arrows-move"></i></span>
+          <span class="compare-handle" aria-hidden="true"><i class="bi bi-arrows-move" aria-hidden="true"></i></span>
           <span class="compare-tag compare-tag--before">Before</span>
           <span class="compare-tag compare-tag--after">After</span>
         </div>
@@ -261,7 +261,7 @@
 <section id="privacy" class="section privacy-section" aria-labelledby="privacy-title">
   <div class="landing-container">
     <div class="privacy-card">
-      <span class="privacy-shield" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+      <span class="privacy-shield" aria-hidden="true"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
       <div class="privacy-copy">
         <p class="section-kicker"><span class="section-index" aria-hidden="true">05</span>Privacy &amp; trust</p>
         <h2 id="privacy-title">Private by design.</h2>

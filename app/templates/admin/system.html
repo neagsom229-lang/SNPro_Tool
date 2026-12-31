@@ -28,7 +28,7 @@
             <div><dt>Memory</dt><dd>{{ psutil_stats.mem_used_gb }} / {{ psutil_stats.mem_total_gb }} GB ({{ psutil_stats.mem_percent }}%)</dd></div>
           </dl>
         {% else %}
-          <p class="text-body-secondary small">psutil isn't installed  live CPU/RAM stats unavailable (not fabricated).</p>
+          <p class="text-body-secondary small">psutil isn't installed — live CPU/RAM stats unavailable (not fabricated).</p>
         {% endif %}
         <dl class="admin-dl">
           <div><dt>Storage disk</dt><dd>{{ disk.used_gb }} / {{ disk.total_gb }} GB ({{ disk.percent }}%)</dd></div>

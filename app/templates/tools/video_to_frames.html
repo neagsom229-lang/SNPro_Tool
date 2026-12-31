@@ -1,7 +1,7 @@
 {% extends "tools/_tool_layout.html" %}
 
 {% block title %}Video to Frames — SNPro{% endblock %}
-{% block tool_icon %}<i class="bi bi-film"></i>{% endblock %}
+{% block tool_icon %}<i class="bi bi-film" aria-hidden="true"></i>{% endblock %}
 {% block tool_title %}Video to Frames{% endblock %}
 {% block tool_description %}Extract still frames from a video and download them as a ZIP.{% endblock %}
 
@@ -9,7 +9,7 @@
 <div class="mb-3">
   <label class="form-label fw-semibold" for="video">Video file</label>
   <div class="upload-dropzone" data-for="video">
-    <i class="bi bi-file-earmark-play fs-1 text-primary"></i>
+    <i class="bi bi-file-earmark-play fs-1 text-primary" aria-hidden="true"></i>
     <p class="dropzone-label mb-1 mt-2">Drag a video here, or <span class="link-primary text-decoration-underline">browse</span></p>
     <small class="text-secondary">.mp4, .mov, .mkv, .avi, .webm</small>
     <input type="file" id="video" name="video" class="d-none" accept=".mp4,.mov,.mkv,.avi,.webm" required>
@@ -26,17 +26,33 @@
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-md-6">
-    <label class="form-label fw-semibold" for="frame_rate">Frames per second (interval mode)</label>
+  <div class="col-md-6" data-mode-field="interval">
+    <label class="form-label fw-semibold" for="frame_rate">Frames per second</label>
     <input type="number" class="form-control" id="frame_rate" name="frame_rate" value="1" min="0.1" step="0.1">
     <div class="form-text">1 = one frame every second. Use 0.5 for one frame every 2 seconds.</div>
   </div>
-  <div class="col-md-6">
-    <label class="form-label fw-semibold" for="scene_threshold">Scene sensitivity (scene mode)</label>
+  <div class="col-md-6 d-none" data-mode-field="scene">
+    <label class="form-label fw-semibold" for="scene_threshold">Scene sensitivity</label>
     <input type="number" class="form-control" id="scene_threshold" name="scene_threshold" value="0.4" min="0.1" max="0.9" step="0.05">
     <div class="form-text">0.1 catches small changes, 0.9 only hard cuts. 0.4 is a good start.</div>
   </div>
 </div>
+{% endblock %}
+
+{% block tool_extra_scripts %}
+<script nonce="{{ csp_nonce }}">
+document.addEventListener('DOMContentLoaded', function() {
+  var mode = document.getElementById('mode');
+  if (!mode) return;
+  function sync() {
+    document.querySelectorAll('[data-mode-field]').forEach(function(el) {
+      el.classList.toggle('d-none', el.dataset.modeField !== mode.value);
+    });
+  }
+  mode.addEventListener('change', sync);
+  sync();
+});
+</script>
 {% endblock %}
 
 {% block submit_label %}<i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Extract frames{% endblock %}

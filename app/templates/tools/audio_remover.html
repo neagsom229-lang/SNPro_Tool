@@ -1,7 +1,7 @@
 {% extends "tools/_tool_layout.html" %}
 
 {% block title %}Remove / Replace Audio — SNPro{% endblock %}
-{% block tool_icon %}<i class="bi bi-mic-mute"></i>{% endblock %}
+{% block tool_icon %}<i class="bi bi-mic-mute" aria-hidden="true"></i>{% endblock %}
 {% block tool_title %}Remove / Replace Video Audio{% endblock %}
 {% block tool_description %}Strip a video's original audio track, or swap it out for your own MP3/WAV.{% endblock %}
 
@@ -9,7 +9,7 @@
 <div class="mb-3">
   <label class="form-label fw-semibold" for="video">Video file</label>
   <div class="upload-dropzone" data-for="video">
-    <i class="bi bi-file-earmark-play fs-1 text-primary"></i>
+    <i class="bi bi-file-earmark-play fs-1 text-primary" aria-hidden="true"></i>
     <p class="dropzone-label mb-1 mt-2">Drag a video here, or <span class="link-primary text-decoration-underline">browse</span></p>
     <small class="text-secondary">.mp4, .mov, .mkv, .avi, .webm</small>
     <input type="file" id="video" name="video" class="d-none" accept=".mp4,.mov,.mkv,.avi,.webm" required>
@@ -19,7 +19,7 @@
 <div class="mb-4">
   <label class="form-label fw-semibold" for="audio">Replacement audio (optional)</label>
   <div class="upload-dropzone" data-for="audio">
-    <i class="bi bi-music-note-beamed fs-1 text-primary"></i>
+    <i class="bi bi-music-note-beamed fs-1 text-primary" aria-hidden="true"></i>
     <p class="dropzone-label mb-1 mt-2">Drag an mp3/wav here, or <span class="link-primary text-decoration-underline">browse</span></p>
     <small class="text-secondary">.mp3, .wav, .m4a, .ogg, .flac — leave empty to just remove audio</small>
     <input type="file" id="audio" name="audio" class="d-none" accept=".mp3,.wav,.m4a,.ogg,.flac">

@@ -151,7 +151,10 @@ def test_smoke_flow_and_tools(live_server, monitor_page):
             page.set_viewport_size({"width": width, "height": 800})
             for theme in ["light", "dark"]:
                 try:
-                    page.evaluate(f"document.documentElement.setAttribute('data-theme', '{theme}')")
+                    # Persist the theme BEFORE navigating: setting data-theme on
+                    # the current document was undone by the reload, so the
+                    # "dark" screenshots were captured in light mode.
+                    page.evaluate(f"localStorage.setItem('snpro-theme', '{theme}')")
                     page.goto(base_url + route, wait_until="networkidle")
                     page.screenshot(path=f"qa-screenshots/{name}_{width}px_{theme}.png")
                 except Exception:

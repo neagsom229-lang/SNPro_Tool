@@ -3,13 +3,13 @@
 {% block extra_head %}<link rel="stylesheet" href="{{ static_url('css/pages/dashboard.css') }}">{% endblock %}
 {% block content %}
 <div class="admin-workspace">
-  <header class="admin-header">
-    <div>
-      <div class="hero-index">ADMIN</div>
-      <h1 class="h3 mb-1">Administration</h1>
-      <p class="small text-body-secondary mb-0">Platform overview &amp; monitoring. Admins only.</p>
+  <header class="page-header">
+    <div class="page-header-copy">
+      <p class="page-eyebrow">Admin</p>
+      <h1 class="page-title">Administration</h1>
+      <p class="page-subtitle">Platform overview &amp; monitoring. Admins only.</p>
     </div>
-    <div class="dash-header-actions">
+    <div class="page-actions">
       <a href="{{ url_for('admin.system_info') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-hdd-stack" aria-hidden="true"></i> System info</a>
       <a href="{{ url_for('admin.users') }}" class="btn btn-outline-snpro btn-sm"><i class="bi bi-people" aria-hidden="true"></i> Users</a>
       <a href="{{ url_for('admin.jobs') }}" class="btn btn-outline-snpro btn-sm"><i class="bi bi-briefcase" aria-hidden="true"></i> Jobs</a>
@@ -18,11 +18,11 @@
 
   <!-- analytics (real DB) -->
   <div class="dash-stats admin-stats">
-    <div class="stat-card card-snpro"><div class="stat-ico" aria-hidden="true"><i class="bi bi-people"></i></div><span class="stat-number">{{ total_users }}</span><span class="stat-label">Total Users</span></div>
-    <div class="stat-card card-snpro"><div class="stat-ico" aria-hidden="true"><i class="bi bi-collection"></i></div><span class="stat-number">{{ total_jobs }}</span><span class="stat-label">Total Jobs</span></div>
-    <div class="stat-card card-snpro"><div class="stat-ico ok" aria-hidden="true"><i class="bi bi-check2-circle"></i></div><span class="stat-number">{{ jobs_by_status.success }}</span><span class="stat-label">Completed</span></div>
-    <div class="stat-card card-snpro"><div class="stat-ico bad" aria-hidden="true"><i class="bi bi-exclamation-octagon"></i></div><span class="stat-number">{{ jobs_by_status.failure }}</span><span class="stat-label">Failed</span></div>
-    <div class="stat-card card-snpro"><div class="stat-ico" aria-hidden="true"><i class="bi bi-slash-circle"></i></div><span class="stat-number">{{ jobs_by_status.get('cancelled', 0) }}</span><span class="stat-label">Cancelled</span></div>
+    <div class="stat-card card-snpro"><div class="stat-ico" aria-hidden="true"><i class="bi bi-people" aria-hidden="true"></i></div><span class="stat-number">{{ total_users }}</span><span class="stat-label">Total Users</span></div>
+    <div class="stat-card card-snpro"><div class="stat-ico" aria-hidden="true"><i class="bi bi-collection" aria-hidden="true"></i></div><span class="stat-number">{{ total_jobs }}</span><span class="stat-label">Total Jobs</span></div>
+    <div class="stat-card card-snpro"><div class="stat-ico ok" aria-hidden="true"><i class="bi bi-check2-circle" aria-hidden="true"></i></div><span class="stat-number">{{ jobs_by_status.success }}</span><span class="stat-label">Completed</span></div>
+    <div class="stat-card card-snpro"><div class="stat-ico bad" aria-hidden="true"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i></div><span class="stat-number">{{ jobs_by_status.failure }}</span><span class="stat-label">Failed</span></div>
+    <div class="stat-card card-snpro"><div class="stat-ico" aria-hidden="true"><i class="bi bi-slash-circle" aria-hidden="true"></i></div><span class="stat-number">{{ jobs_by_status.get('cancelled', 0) }}</span><span class="stat-label">Cancelled</span></div>
   </div>
 
   <div class="row g-3">
@@ -52,7 +52,7 @@
             </tbody></table>
           </div>
         {% else %}<p class="text-body-secondary small mb-0">No jobs yet.</p>{% endif %}
-        <a href="{{ url_for('admin.jobs') }}" class="small d-inline-block mt-3">View all jobs ?</a>
+        <a href="{{ url_for('admin.jobs') }}" class="small text-link d-inline-block mt-3">View all jobs →</a>
       </div>
     </div>
   </div>
@@ -72,7 +72,7 @@
     </div>
     <div class="col-lg-6">
       <div class="card-snpro p-4">
-        <div class="dash-section-head"><h2 class="h5 mb-3">Newest users</h2><a href="{{ url_for('admin.users') }}" class="small">Manage users ?</a></div>
+        <div class="dash-section-head"><h2 class="h5 mb-3">Newest users</h2><a href="{{ url_for('admin.users') }}" class="small text-link">Manage users →</a></div>
         {% if recent_users %}
           <ul class="activity-list">
           {% for u in recent_users %}

@@ -13,6 +13,12 @@ def create_app(config_class=Config):
     app.config.from_object(config_class)
     config_class.check_production_secrets()
 
+    # Postgres pool options (pool_size/max_overflow) are invalid for SQLite's
+    # StaticPool. If the active URI is SQLite (e.g. a test override of a
+    # Postgres-backed .env), drop them so the engine builds cleanly.
+    if str(app.config.get("SQLALCHEMY_DATABASE_URI", "")).startswith("sqlite"):
+        app.config.pop("SQLALCHEMY_ENGINE_OPTIONS", None)
+
     # Trust reverse proxy headers
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 

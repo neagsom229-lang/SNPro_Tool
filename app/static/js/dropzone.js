@@ -166,6 +166,25 @@
       maxSize = parseInt(form.dataset.maxBytes, 10) || 0;
     }
     var label = zone.querySelector(".dropzone-label") || zone.querySelector("p");
+    // Use the visible field label as the dropzone's accessible name, so
+    // keyboard and screen-reader users know which input the zone controls.
+    var fieldWrap = zone.closest(".mb-3, .mb-4, .tool-field") || zone.parentElement;
+    var fieldLabel = fieldWrap ? fieldWrap.querySelector('label[for="' + input.id + '"]') : null;
+    if (fieldLabel && !zone.getAttribute("aria-label")) {
+      zone.setAttribute("aria-label", "Choose " + (multiple ? "files" : "a file") + " for " + fieldLabel.textContent.trim());
+    }
+    var hint = fieldWrap ? fieldWrap.querySelector(".form-text, small") : null;
+    if (hint) {
+      if (!hint.id) hint.id = "dz-hint-" + Math.random().toString(36).slice(2, 10);
+      var described = (zone.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+      if (described.indexOf(hint.id) === -1) {
+        described.push(hint.id);
+        zone.setAttribute("aria-describedby", described.join(" "));
+      }
+    }
+    zone.querySelectorAll("i[class*='bi-']").forEach(function (icon) {
+      if (!icon.hasAttribute("aria-hidden")) icon.setAttribute("aria-hidden", "true");
+    });
 
     // Tell people the cap before they pick a file, instead of failing after
     // the upload finishes. The server still enforces per-tool limits.
@@ -197,6 +216,10 @@
     }
 
     var files = [];
+    // Original input index for each current row position. The combine_pdf
+    // backend expects file_order to be a permutation of the original
+    // input indices, so reorders must keep each file's original index.
+    var order = [];
 
     function reportError(message) {
       error.textContent = message || "";
@@ -216,12 +239,18 @@
       if (label) label.style.display = files.length ? "none" : "";
       var orderInput = document.getElementById("file-order-input");
       if (orderInput) {
-        orderInput.value = JSON.stringify(files.map(function (f) { return f.name; }));
+        // Backend (combine_pdf) expects comma-separated original indices so
+        // drag/reorder buttons actually control output page order.
+        orderInput.value = order.join(",");
       }
+      // Notify form-level listeners (e.g. the live workflow stepper) that the
+      // file selection changed, since input.files is updated programmatically.
+      input.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
     function removeAt(index) {
       files.splice(index, 1);
+      order.splice(index, 1);
       reportError("");
       commit();
     }
@@ -232,6 +261,9 @@
       var tmp = files[index];
       files[index] = files[next];
       files[next] = tmp;
+      var t = order[index];
+      order[index] = order[next];
+      order[next] = t;
       commit();
     }
 
@@ -254,14 +286,19 @@
         }
         added.push(file);
       }
-      files = multiple ? files.concat(added) : added;
+      for (var i = 0; i < added.length; i++) {
+        files.push(added[i]);
+        order.push(files.length - 1);
+      }
       commit();
     }
 
     // Click / keyboard
     zone.setAttribute("tabindex", "0");
     zone.setAttribute("role", "button");
-    zone.setAttribute("aria-label", "Choose " + (multiple ? "files" : "a file"));
+    if (!zone.getAttribute("aria-label")) {
+      zone.setAttribute("aria-label", "Choose " + (multiple ? "files" : "a file"));
+    }
     zone.addEventListener("click", function (e) {
       if (e.target.closest("button")) return;
       input.click();

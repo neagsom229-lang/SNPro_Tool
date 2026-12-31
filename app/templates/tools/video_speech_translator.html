@@ -1,7 +1,7 @@
 {% extends "tools/_tool_layout.html" %}
 
 {% block title %}Video Speech Translator · SNPro{% endblock %}
-{% block tool_icon %}<i class="bi bi-file-play"></i>{% endblock %}
+{% block tool_icon %}<i class="bi bi-file-play" aria-hidden="true"></i>{% endblock %}
 {% block tool_title %}Video Speech Translator{% endblock %}
 {% block tool_description %}Translate the spoken audio of a video into another language with dubbed speech and optional subtitles.{% endblock %}
 
@@ -9,7 +9,7 @@
 <div class="mb-3">
   <label class="form-label fw-semibold" for="video-input">Video file</label>
   <div class="upload-dropzone" data-for="video-input">
-    <i class="bi bi-cloud-arrow-up fs-1 text-primary"></i>
+    <i class="bi bi-cloud-arrow-up fs-1 text-primary" aria-hidden="true"></i>
     <p class="dropzone-label mb-1 mt-2">Drag &amp; drop a video here, or <span class="link-primary text-decoration-underline">browse</span></p>
     <small class="text-secondary">Supported formats: .mp4 .mov .avi .mkv</small>
     <input type="file" id="video-input" name="video" class="d-none" accept=".mp4,.mov,.avi,.mkv" required>
@@ -48,7 +48,7 @@
 {% endblock %}
 
 {% block submit_label %}
-<i class="bi bi-translate me-2"></i>Translate Video
+<i class="bi bi-translate me-2" aria-hidden="true"></i>Translate Video
 {% endblock %}
 
 {% block how_it_works %}

@@ -406,7 +406,7 @@ export class Hero3DScene {
     this.container.innerHTML = `
       <div class="hero-3d-box d-flex align-items-center justify-content-center h-100 rounded-4 p-4">
         <div class="text-center">
-          <div class="mb-3 text-accent fs-1"><i class="bi bi-box-seam"></i></div>
+          <div class="mb-3 text-accent fs-1"><i class="bi bi-box-seam" aria-hidden="true"></i></div>
           <h5 class="display-font mb-1">SNPro 3D Hero Scene</h5>
           <p class="text-dim small mb-0">Static presentation (Reduced motion or WebGL fallback active)</p>
         </div>

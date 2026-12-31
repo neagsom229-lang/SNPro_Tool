@@ -1,7 +1,7 @@
 {% extends "tools/_tool_layout.html" %}
 
 {% block title %}Video Enhancer — SNPro{% endblock %}
-{% block tool_icon %}<i class="bi bi-magic"></i>{% endblock %}
+{% block tool_icon %}<i class="bi bi-magic" aria-hidden="true"></i>{% endblock %}
 {% block tool_title %}Video Enhancer{% endblock %}
 {% block tool_description %}Denoise, sharpen, upscale, and smooth motion — up to 4K at 120fps.{% endblock %}
 
@@ -9,7 +9,7 @@
 <div class="mb-3">
   <label class="form-label fw-semibold" for="video">Video file</label>
   <div class="upload-dropzone" data-for="video">
-    <i class="bi bi-file-earmark-play fs-1 text-primary"></i>
+    <i class="bi bi-file-earmark-play fs-1 text-primary" aria-hidden="true"></i>
     <p class="dropzone-label mb-1 mt-2">Drag a video here, or <span class="link-primary text-decoration-underline">browse</span></p>
     <small class="text-secondary">.mp4, .mov, .mkv, .avi, .webm — up to 15 minutes</small>
     <input type="file" id="video" name="video" class="d-none" accept=".mp4,.mov,.mkv,.avi,.webm" required>
@@ -35,44 +35,51 @@
       <option value="120">120 fps</option>
     </select>
   </div>
-  <div class="col-sm-6">
-    <label class="form-label fw-semibold" for="denoise">Denoise</label>
-    <select class="form-select" id="denoise" name="denoise">
-      <option value="off" selected>Off</option>
-      <option value="light">Light (fast)</option>
-      <option value="medium">Medium</option>
-      <option value="strong">Strong (slower)</option>
-    </select>
-  </div>
-  <div class="col-sm-6">
-    <label class="form-label fw-semibold" for="sharpen">Sharpen</label>
-    <select class="form-select" id="sharpen" name="sharpen">
-      <option value="off">Off</option>
-      <option value="light" selected>Light</option>
-      <option value="strong">Strong</option>
-    </select>
-  </div>
-  <div class="col-sm-6 d-flex align-items-end">
-    <div class="form-check">
-      <input class="form-check-input" type="checkbox" id="smooth_fps" name="smooth_fps">
-      <label class="form-check-label" for="smooth_fps">Smooth motion (used if no fps chosen above)</label>
+</div>
+
+<details class="tool-advanced">
+  <summary>Fine-tuning options</summary>
+  <div class="tool-advanced-body">
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <label class="form-label fw-semibold" for="denoise">Denoise</label>
+        <select class="form-select" id="denoise" name="denoise">
+          <option value="off" selected>Off</option>
+          <option value="light">Light (fast)</option>
+          <option value="medium">Medium</option>
+          <option value="strong">Strong (slower)</option>
+        </select>
+      </div>
+      <div class="col-sm-6">
+        <label class="form-label fw-semibold" for="sharpen">Sharpen</label>
+        <select class="form-select" id="sharpen" name="sharpen">
+          <option value="off">Off</option>
+          <option value="light" selected>Light</option>
+          <option value="strong">Strong</option>
+        </select>
+      </div>
+      <div class="col-sm-6">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="smooth_fps" name="smooth_fps">
+          <label class="form-check-label" for="smooth_fps">Smooth motion (used if no fps chosen above)</label>
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="color_enhance" name="color_enhance">
+          <label class="form-check-label" for="color_enhance">Auto color enhance (contrast/saturation)</label>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="col-sm-6 d-flex align-items-end">
-    <div class="form-check">
-      <input class="form-check-input" type="checkbox" id="color_enhance" name="color_enhance">
-      <label class="form-check-label" for="color_enhance">Auto color enhance (contrast/saturation)</label>
-    </div>
-  </div>
-  <div class="col-12">
-    <div class="form-check form-switch">
-      <input class="form-check-input" type="checkbox" id="use_ai" name="use_ai" checked>
-      <label class="form-check-label" for="use_ai">
-        Use AI enhancement when available <span class="badge badge-soft ms-1">Real-ESRGAN + RIFE</span>
-      </label>
-      <div class="form-text">Falls back automatically to FFmpeg if AI is unavailable or fails.</div>
-    </div>
-  </div>
+</details>
+
+<div class="form-check form-switch mt-3">
+  <input class="form-check-input" type="checkbox" id="use_ai" name="use_ai" checked>
+  <label class="form-check-label" for="use_ai">
+    Use AI enhancement when available <span class="badge badge-soft ms-1">Real-ESRGAN + RIFE</span>
+  </label>
+  <div class="form-text">Falls back automatically to FFmpeg if AI is unavailable or fails.</div>
 </div>
 {% endblock %}
 

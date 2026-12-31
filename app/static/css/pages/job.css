@@ -40,7 +40,7 @@
 .job-step.active .job-step-circle {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--ink-900);
+  color: var(--btn-primary-text);
   box-shadow: 0 0 12px var(--accent-subtle);
 }
 

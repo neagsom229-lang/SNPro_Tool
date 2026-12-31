@@ -28,14 +28,14 @@
   <a class="tool-card" href="{{ href }}" data-category="{{ tool.category }}"
      data-search="{{ (tool.name ~ ' ' ~ tool.benefit ~ ' ' ~ tool.category)|lower }}">
     <span class="tool-card-top">
-      <span class="tool-ico" aria-hidden="true"><i class="bi {{ tool.icon }}"></i></span>
+      <span class="tool-ico" aria-hidden="true"><i class="bi {{ tool.icon }}" aria-hidden="true"></i></span>
       {% if tool.ai %}<span class="tool-ai">AI</span>{% endif %}
     </span>
     <span class="tool-name">{{ tool.name }}</span>
     <span class="tool-benefit">{{ tool.benefit }}</span>
     <span class="tool-card-foot">
       <span class="tool-cat">{{ tool.category }}</span>
-      <span class="tool-open" aria-hidden="true">Open <i class="bi bi-arrow-right"></i></span>
+      <span class="tool-open" aria-hidden="true">Open <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
     </span>
   </a>
 {% endmacro %}

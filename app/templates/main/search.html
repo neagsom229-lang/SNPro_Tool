@@ -10,7 +10,7 @@
             {% for tool in results %}
                 <div class="col">
                     <a href="{{ url_for('tools.tool_page', slug=tool.slug) }}" class="tool-tile">
-                        <div class="tool-icon"><i class="bi {{ tool.icon }}"></i></div>
+                        <div class="tool-icon"><i class="bi {{ tool.icon }}" aria-hidden="true"></i></div>
                         <h3>{{ tool.name }}</h3>
                         <p>{{ tool.desc }}</p>
                     </a>

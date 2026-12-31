@@ -18,7 +18,7 @@
 
   <header class="tool-hero">
     <div class="tool-hero-icon" aria-hidden="true">
-      {% block tool_icon %}<i class="bi bi-tools"></i>{% endblock %}
+      {% block tool_icon %}<i class="bi bi-tools" aria-hidden="true"></i>{% endblock %}
     </div>
     <div class="tool-hero-copy">
       <div class="tool-hero-kicker">
@@ -37,10 +37,10 @@
       </ul>
     </div>
     <div class="tool-hero-actions">
-      <button type="submit" form="toolForm" class="btn btn-accent tool-submit tool-submit-top" aria-label="Run this tool now">
-        <i class="bi bi-play-fill" aria-hidden="true"></i>
-        <span class="tool-submit-top-label">{{ self.submit_label()|striptags|trim }}</span>
-      </button>
+      <a href="#toolForm" class="btn btn-outline-snpro tool-submit-top" aria-label="Jump to tool configuration">
+        <i class="bi bi-arrow-down" aria-hidden="true"></i>
+        <span>Configure</span>
+      </a>
     </div>
   </header>
 
@@ -50,9 +50,9 @@
         <form id="toolForm" method="post" enctype="{% block form_enctype %}multipart/form-data{% endblock %}" novalidate class="tool-form" data-max-bytes="{{ config.MAX_CONTENT_LENGTH }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-          <ol class="wf-steps" aria-label="Workflow">
+          <ol class="wf-steps" data-wf-steps aria-label="Workflow">
             {% for step in workflow %}
-              <li class="wf-step">
+              <li class="wf-step" data-step="{{ loop.index }}">
                 <span class="wf-num" aria-hidden="true">{{ loop.index }}</span>
                 <span class="wf-label">{{ step }}</span>
               </li>
@@ -64,6 +64,8 @@
           </p>
 
           {% block form_content %}{% endblock %}
+
+          <div id="toolReview" class="tool-review" hidden aria-live="polite" aria-label="Submission summary"></div>
 
           <div class="tool-actionbar">
             <p class="tool-actionbar-note mb-0">
