@@ -1,4 +1,3 @@
-import os
 
 import pytest
 
@@ -232,36 +231,17 @@ def test_explicit_envs_configure_isolated_celery_before_init(monkeypatch, tmp_pa
     monkeypatch.setenv("SNPRO_TEST_CELERY_RESULT_BACKEND", backend)
     monkeypatch.setenv("CELERY_BROKER_URL", broker)
     monkeypatch.setenv("CELERY_RESULT_BACKEND", backend)
-    monkeypatch.setenv("FLASK_SKIP_DOTENV", "1")
-    monkeypatch.setenv("DATABASE_URL", "sqlite:///" + str(tmp_path / "iso.db").replace("\\", "/"))
-    monkeypatch.setenv("STORAGE_ROOT", str(tmp_path / "storage"))
 
-    import config as config_module
-    old_broker = config_module.Config.CELERY_BROKER_URL
-    old_backend = config_module.Config.CELERY_RESULT_BACKEND
-    old_db = config_module.Config.SQLALCHEMY_DATABASE_URI
-    old_storage = config_module.Config.STORAGE_ROOT
-    try:
-        config_module.Config.CELERY_BROKER_URL = broker
-        config_module.Config.CELERY_RESULT_BACKEND = backend
-        config_module.Config.SQLALCHEMY_DATABASE_URI = os.environ["DATABASE_URL"]
-        config_module.Config.STORAGE_ROOT = os.environ["STORAGE_ROOT"]
+    from tests.isolated_app import create_isolated_test_app
+    from extensions import make_celery
 
-        from app import create_app
-        from extensions import make_celery
+    app, _db, _limiter, _ = create_isolated_test_app(tmp_path, name="iso.db")
+    app.config["CELERY_BROKER_URL"] = broker
+    app.config["CELERY_RESULT_BACKEND"] = backend
+    celery_app = make_celery(app)
 
-        app = create_app()
-        app.config["CELERY_BROKER_URL"] = broker
-        app.config["CELERY_RESULT_BACKEND"] = backend
-        celery_app = make_celery(app)
-
-        assert app.config["CELERY_BROKER_URL"] == broker
-        assert app.config["CELERY_RESULT_BACKEND"] == backend
-        assert celery_app.conf.broker_url == broker
-        assert celery_app.conf.result_backend == backend
-        assert_isolated_celery_broker(celery_app.conf.broker_url, celery_app.conf.result_backend)
-    finally:
-        config_module.Config.CELERY_BROKER_URL = old_broker
-        config_module.Config.CELERY_RESULT_BACKEND = old_backend
-        config_module.Config.SQLALCHEMY_DATABASE_URI = old_db
-        config_module.Config.STORAGE_ROOT = old_storage
+    assert app.config["CELERY_BROKER_URL"] == broker
+    assert app.config["CELERY_RESULT_BACKEND"] == backend
+    assert celery_app.conf.broker_url == broker
+    assert celery_app.conf.result_backend == backend
+    assert_isolated_celery_broker(celery_app.conf.broker_url, celery_app.conf.result_backend)

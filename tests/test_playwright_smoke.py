@@ -3,8 +3,7 @@ import socket
 import threading
 import time
 import pytest
-from app import create_app
-from extensions import db, limiter
+from tests.isolated_app import create_isolated_test_app
 from models import User, Job
 
 def get_free_port():
@@ -15,16 +14,12 @@ def get_free_port():
     return port
 
 @pytest.fixture(scope="session")
-def live_server():
+def live_server(tmp_path_factory):
     port = get_free_port()
-    db_path = os.path.abspath("test_playwright.db")
-    if os.path.exists(db_path):
-        os.remove(db_path)
-
-    app = create_app()
+    tmp = tmp_path_factory.mktemp("playwright")
+    app, db, limiter, db_path = create_isolated_test_app(tmp, name="test_playwright.db")
     app.config["TESTING"] = True
     app.config["WTF_CSRF_ENABLED"] = False
-    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
     app.config["RATELIMIT_ENABLED"] = False
     limiter.enabled = False
 
@@ -37,7 +32,7 @@ def live_server():
             db.session.add(user)
         else:
             user.is_verified = True
-        
+
         job = Job.query.filter_by(id=1).first()
         if not job:
             job = Job(id=1, user_id=1, tool="qr_code", status="pending", progress=0, message="Queued")
@@ -52,19 +47,19 @@ def live_server():
     time.sleep(1.5)
     yield f"http://127.0.0.1:{port}"
 
-    if os.path.exists(db_path):
-        try:
+    try:
+        if db_path.exists():
             os.remove(db_path)
-        except OSError:
-            pass
+    except OSError:
+        pass
 
 @pytest.fixture
 def monitor_page(page):
     errors = []
-    
+
     page.on("console", lambda msg: errors.append(f"Console {msg.type}: {msg.text}") if msg.type == "error" else None)
     page.on("pageerror", lambda err: errors.append(f"PageError: {err}"))
-    
+
     page.add_init_script("""
         document.addEventListener('securitypolicyviolation', (e) => {
             window.__csp_violations = window.__csp_violations || [];

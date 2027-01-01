@@ -1,0 +1,18 @@
+{
+  "overall": "PARTIAL",
+  "release_pass": false,
+  "stages": {
+    "3.3.1": "PASS",
+    "3.4": "PARTIAL",
+    "4": "PARTIAL",
+    "5": "BLOCKED_PARTIAL",
+    "6": "BLOCKED",
+    "7": "PARTIAL"
+  },
+  "critical_security_blocker": false,
+  "tool_real_execution_complete_16_16": false,
+  "live_integrations_verified": false,
+  "tier_a_functional_green": true,
+  "tier_a_hygiene_failure_due_artifacts": true,
+  "accessibility_full": false
+}

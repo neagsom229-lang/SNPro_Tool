@@ -3,7 +3,7 @@ import time
 import itertools
 import pytest
 from datetime import datetime, timedelta, timezone
-from app import create_app
+from tests.isolated_app import create_isolated_test_app
 from extensions import db
 from models import Job
 from app.tools.tasks import cleanup_old_jobs
@@ -12,13 +12,21 @@ _rl_bp_counter = itertools.count()
 
 @pytest.fixture
 def app(tmp_path):
-    app = create_app()
+    app, _db, _limiter, _ = create_isolated_test_app(tmp_path, name='cleanup.db')
     app.config.update({
-        "TESTING": True,
-        "WTF_CSRF_ENABLED": False,
         "STORAGE_ROOT": str(tmp_path / "storage"),
         "PER_USER_STORAGE_QUOTA_MB": 1,
+        "RATELIMIT_ENABLED": True,
+        "RATELIMIT_STORAGE_URI": "memory://",
     })
+    from extensions import limiter
+    limiter.enabled = True
+    # ensure limiter storage is initialized for tests that manipulate it
+    try:
+        limiter._storage = None
+        limiter.init_app(app)
+    except Exception:
+        pass
     os.makedirs(app.config["STORAGE_ROOT"], exist_ok=True)
     with app.app_context():
         db.create_all()
@@ -34,6 +42,7 @@ def app(tmp_path):
             "user1_id": u1.id,
             "user2_id": u2.id,
         }
+        db.session.remove()
         db.drop_all()
 
 @pytest.fixture

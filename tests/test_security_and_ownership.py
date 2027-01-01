@@ -1,40 +1,27 @@
 import os
 import pytest
 from flask import url_for
-from app import create_app
+from tests.isolated_app import create_isolated_test_app
 from extensions import db
 from models import User, Job
 
 
 @pytest.fixture
-def app():
+def app(tmp_path):
     os.environ["FLASK_ENV"] = "testing"
     os.environ["CELERY_BROKER_URL"] = "memory://"
     os.environ["CELERY_RESULT_BACKEND"] = "rpc://"
-
-    db_path = os.path.abspath("test_security.db")
-    if os.path.exists(db_path):
-        os.remove(db_path)
-
-    app = create_app()
+    app, _db, _limiter, _ = create_isolated_test_app(tmp_path, name='security.db')
     app.config.update({
-        "TESTING": True,
-        "SQLALCHEMY_DATABASE_URI": f"sqlite:///{db_path}",
         "WTF_CSRF_ENABLED": False,
         "CELERY_ALWAYS_EAGER": True,
         "TASK_ALWAYS_EAGER": True,
     })
-
     with app.app_context():
         db.create_all()
         yield app
+        db.session.remove()
         db.drop_all()
-
-    if os.path.exists(db_path):
-        try:
-            os.remove(db_path)
-        except OSError:
-            pass
 
 
 @pytest.fixture
@@ -77,7 +64,7 @@ def test_security_headers_and_csp_nonce(client):
     assert res.headers.get("X-Content-Type-Options") == "nosniff"
     assert res.headers.get("X-Frame-Options") == "SAMEORIGIN"
     assert res.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
-    
+
     csp = res.headers.get("Content-Security-Policy", "")
     m = re.search(r"nonce-([a-zA-Z0-9]+)", csp)
     assert m, "CSP missing nonce"

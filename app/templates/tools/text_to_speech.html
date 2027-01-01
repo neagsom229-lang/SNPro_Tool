@@ -35,8 +35,19 @@
         <option value="{{ code }}" {{ 'selected' if code == 'com' }}>{{ name }}</option>
       {% endfor %}
     </select>
-    <div class="form-text">Accent variants are provided by Google Text-to-Speech.</div>
+    <div class="form-text">Accent variants apply to Google gTTS mode. Offline Windows SAPI uses installed system voices.</div>
   </div>
+</div>
+
+<div class="mb-3">
+  <label for="provider" class="form-label fw-semibold">Voice engine</label>
+  <select class="form-select" id="provider" name="provider">
+    <option value="auto" selected>Auto (prefer local offline Windows SAPI when supported)</option>
+    <option value="local_sapi">Local offline (Windows SAPI)</option>
+    <option value="gtts">Google gTTS (requires network)</option>
+    <option value="elevenlabs">ElevenLabs (requires API key/quota)</option>
+  </select>
+  <div class="form-text">Provider used is recorded in job details. Local SAPI currently supports installed Windows voices (English on this machine).</div>
 </div>
 
 <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-2">

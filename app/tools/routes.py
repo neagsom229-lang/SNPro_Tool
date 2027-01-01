@@ -6,7 +6,7 @@ import json
 import time
 import contextlib
 import threading
-from datetime import datetime
+from datetime import datetime, timezone
 from PIL import Image
 from flask import (
     Blueprint, render_template, request, redirect, url_for, flash,
@@ -681,27 +681,50 @@ def text_to_speech():
         if tld not in TTS_ACCENTS:
             tld = "com"
 
-        from gtts import gTTS
+        from app.tools.speech_helpers import synthesize_speech, _select_sapi_voice
+
+        requested_provider = (request.form.get("provider") or "auto").strip().lower()
+        if requested_provider not in {"auto", "local_sapi", "gtts", "elevenlabs"}:
+            requested_provider = "auto"
 
         job = _new_job("text_to_speech", label=text[:120])
         job.stage = "synthesizing"
-        job.result_meta = {"lang": lang, "tld": tld, "slow": slow, "chars": len(text)}
+        job.result_meta = {"lang": lang, "tld": tld, "slow": slow, "chars": len(text), "provider_requested": requested_provider}
         out_dir = user_dir(current_app.config["STORAGE_ROOT"], current_user.id, "outputs", "text_to_speech", str(job.id))
         out_file = os.path.join(out_dir, "speech.mp3")
 
         try:
-            tts = gTTS(text=text, lang=lang, slow=slow, tld=tld)
-            tts.save(out_file)
+            provider = None if requested_provider == "auto" else requested_provider
+            # Auto: prefer local offline SAPI when voice exists for language.
+            if provider is None and _select_sapi_voice(lang) is not None:
+                provider = "local_sapi"
+            # If auto and no local voice, try gTTS (network) as fallback unless unavailable.
+            if provider is None:
+                provider = "gtts"
+
+            if provider == "local_sapi" and slow:
+                # SAPI path doesn't expose slow toggle; record honest metadata.
+                pass
+
+            tts_result = synthesize_speech(
+                text=text,
+                lang_code=lang,
+                output_path=out_file,
+                provider=provider,
+            )
+            engine_used = tts_result.get("engine_used", provider)
 
             job.status = "success"
             job.progress = 100
-            job.message = "Done"
+            job.message = f"Done ({engine_used})"
             job.stage = ""
             job.result_path = os.path.relpath(out_file, current_app.config["STORAGE_ROOT"])
+            job.result_meta = {**(job.result_meta or {}), "engine_used": engine_used, "provider": engine_used}
         except Exception as e:
             job.status = "failure"
             job.message = f"Error: {e}"
             job.error_message = str(e)
+            job.result_meta = {**(job.result_meta or {}), "provider": requested_provider, "error": str(e)}
         db.session.commit()
 
         return redirect(url_for("tools.job_view", job_id=job.id))
@@ -892,7 +915,7 @@ def video_enhancer():
             denoise=denoise,
             sharpen=sharpen,
             smooth_fps=smooth_fps,
-        )   
+        )
         job.task_id = result.id
         db.session.commit()
         return redirect(url_for("tools.job_view", job_id=job.id))
@@ -1037,7 +1060,11 @@ def _job_age_seconds(job):
     if not job.created_at:
         return 0
     terminal = job.status in ("success", "failure", "cancelled")
-    end = job.updated_at if terminal and job.updated_at else datetime.utcnow()
+    if terminal and job.updated_at:
+        end = job.updated_at
+    else:
+        # Naive UTC to match DB timestamp storage convention.
+        end = datetime.now(timezone.utc).replace(tzinfo=None)
     return max(0, int((end - job.created_at).total_seconds()))
 
 
@@ -1250,6 +1277,50 @@ def job_preview(job_id):
 
     directory, filename = os.path.split(full_path)
     return send_from_directory(directory, filename, as_attachment=False)
+
+
+# ---------------------------------------------------------------------------
+# Active jobs (current work + attention-needed)
+# ---------------------------------------------------------------------------
+@tools_bp.route("/active")
+@login_required
+def active_jobs():
+    status_filter = request.args.get("status", "active").strip().lower()
+    base = Job.query.filter_by(user_id=current_user.id)
+    active_statuses = ("pending", "running", "cancelling")
+    attention_statuses = ("failure",)
+
+    if status_filter == "attention":
+        q = base.filter(Job.status.in_(attention_statuses))
+        title = "Needs attention"
+    elif status_filter == "completed":
+        q = base.filter(Job.status == "success")
+        title = "Completed jobs"
+    elif status_filter == "all":
+        q = base
+        title = "All jobs"
+    else:
+        status_filter = "active"
+        q = base.filter(Job.status.in_(active_statuses))
+        title = "Active jobs"
+
+    jobs = q.order_by(Job.updated_at.desc()).limit(100).all()
+    counts = dict(
+        base.with_entities(Job.status, db.func.count(Job.id)).group_by(Job.status).all()
+    )
+    summary = {
+        "active": sum(counts.get(s, 0) for s in active_statuses),
+        "attention": sum(counts.get(s, 0) for s in attention_statuses),
+        "completed": counts.get("success", 0),
+        "cancelled": counts.get("cancelled", 0),
+    }
+    return render_template(
+        "tools/active_jobs.html",
+        jobs=jobs,
+        status_filter=status_filter,
+        title=title,
+        summary=summary,
+    )
 
 
 # ---------------------------------------------------------------------------

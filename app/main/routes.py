@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app
+from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app, jsonify
 from flask_login import login_required, current_user
 from sqlalchemy import func
 from app.auth.forms import MIN_PASSWORD_LENGTH
@@ -53,7 +53,7 @@ def load_workflow_templates():
         })
     return templates
 
- 
+
 TOOLS = [
     {
         "slug": "video-downloader",
@@ -436,16 +436,93 @@ for _t in TOOLS:
         "timeout_seconds": TOOL_TIMEOUTS.get(_t["slug"], 900),
     }
 
- 
+
 # ----- Search -----
 @main_bp.route('/search')
 def search():
     query = request.args.get('q', '').strip()
-    results = []
+    category = request.args.get('category', 'All').strip() or 'All'
+    categories = ['All'] + sorted({t.get('category', 'Other') for t in TOOLS})
+    if category not in categories:
+        category = 'All'
+
+    results = list(TOOLS)
+    if category != 'All':
+        results = [t for t in results if t.get('category') == category]
     if query:
         lower_q = query.lower()
-        results = [t for t in TOOLS if lower_q in t['name'].lower() or lower_q in t['desc'].lower()]
-    return render_template('main/search.html', query=query, results=results)
+        results = [t for t in results if lower_q in t['name'].lower() or lower_q in t['desc'].lower() or lower_q in t.get('category','').lower()]
+
+    return render_template(
+        'main/search.html',
+        query=query,
+        results=results,
+        categories=categories,
+        active_category=category,
+        total_tools=len(TOOLS),
+    )
+
+
+@main_bp.route('/api/command-search')
+@login_required
+def command_search():
+    q = (request.args.get('q') or '').strip().lower()[:80]
+    items = []
+
+    def add(item):
+        if len(items) < 20:
+            items.append(item)
+
+    pages = [
+        {"label": "Overview", "kind": "Page", "url": url_for('main.dashboard'), "desc": "Workspace dashboard", "icon": "bi-grid-1x2"},
+        {"label": "All Tools", "kind": "Page", "url": url_for('main.search'), "desc": "Browse the full tool catalog", "icon": "bi-tools"},
+        {"label": "Active Jobs", "kind": "Page", "url": url_for('tools.active_jobs'), "desc": "Monitor running and queued jobs", "icon": "bi-activity"},
+        {"label": "Job History", "kind": "Page", "url": url_for('tools.history'), "desc": "View completed and past jobs", "icon": "bi-clock-history"},
+        {"label": "Profile", "kind": "Page", "url": url_for('main.profile'), "desc": "Manage your account", "icon": "bi-person"},
+        {"label": "Settings", "kind": "Page", "url": url_for('main.settings'), "desc": "Workspace preferences", "icon": "bi-gear"},
+    ]
+    if current_user.is_admin:
+        pages.extend([
+            {"label": "Admin Dashboard", "kind": "Admin", "url": url_for('admin.dashboard'), "desc": "System overview", "icon": "bi-speedometer2"},
+            {"label": "Admin Users", "kind": "Admin", "url": url_for('admin.users'), "desc": "Manage users", "icon": "bi-people"},
+            {"label": "Admin Jobs", "kind": "Admin", "url": url_for('admin.jobs'), "desc": "All system jobs", "icon": "bi-briefcase"},
+            {"label": "System Info", "kind": "Admin", "url": url_for('admin.system_info'), "desc": "Runtime and system details", "icon": "bi-hdd-network"},
+        ])
+
+    for p in pages:
+        hay = (p['label'] + ' ' + p['desc'] + ' ' + p['kind']).lower()
+        if not q or q in hay:
+            add(p)
+
+    for t in TOOLS:
+        hay = (t['name'] + ' ' + t['desc'] + ' ' + t.get('category','') + ' ' + t['slug']).lower()
+        if not q or q in hay:
+            add({
+                "label": t['name'],
+                "kind": "Tool",
+                "url": url_for('tools.tool_page', slug=t['slug']),
+                "desc": t['desc'],
+                "icon": t.get('icon', 'bi-tools'),
+                "meta": t.get('category', ''),
+            })
+
+    if q:
+        like = f"%{q}%"
+        jobs = (Job.query.filter_by(user_id=current_user.id)
+                .filter((Job.input_label.ilike(like)) | (Job.tool.ilike(like)) | (Job.status.ilike(like)))
+                .order_by(Job.created_at.desc()).limit(6).all())
+        for j in jobs:
+            name = (j.tool or 'job').replace('_', ' ').replace('-', ' ').title()
+            add({
+                "label": f"{name} #{j.id}",
+                "kind": "Job",
+                "url": url_for('tools.job_view', job_id=j.id),
+                "desc": (j.input_label or 'No input label')[:80],
+                "icon": "bi-clock-history",
+                "meta": j.status,
+            })
+
+    return jsonify({"items": items})
 
 # ----- Static pages -----
 @main_bp.route("/about")
@@ -538,6 +615,45 @@ def index():
         return redirect(url_for("main.dashboard"))
     return render_template("main/landing.html", tools=TOOLS, workflow_templates=load_workflow_templates())
 
+def _dashboard_metrics(user_id):
+    """Real workspace metrics for the V3 dashboard.
+
+    Definitions (kept explicit so the UI is truthful):
+    - available_tools: registered tools in the TOOLS catalog.
+    - completed_today: jobs with status=success whose updated_at falls on the
+      current UTC calendar day (timestamps are stored as UTC).
+    - active_jobs: jobs currently pending/running/cancelling.
+    - needs_attention: failed jobs (actionable: can be retried/re-run).
+    """
+    from datetime import datetime, timedelta, timezone
+
+    now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+    day_start = datetime(now_utc.year, now_utc.month, now_utc.day)
+    day_end = day_start + timedelta(days=1)
+
+    status_counts = dict(
+        db.session.query(Job.status, func.count(Job.id))
+        .filter_by(user_id=user_id)
+        .group_by(Job.status)
+        .all()
+    )
+    active_statuses = ("pending", "running", "cancelling")
+    active_jobs_count = sum(status_counts.get(s, 0) for s in active_statuses)
+    completed_today = (
+        Job.query.filter_by(user_id=user_id, status="success")
+        .filter(Job.updated_at >= day_start, Job.updated_at < day_end)
+        .count()
+    )
+    needs_attention = status_counts.get("failure", 0)
+    return {
+        "available_tools": len(TOOLS),
+        "completed_today": completed_today,
+        "active_jobs": active_jobs_count,
+        "needs_attention": needs_attention,
+        "completed_today_label": "Completed today (UTC)",
+    }
+
+
 @main_bp.route("/dashboard")
 @login_required
 def dashboard():
@@ -561,8 +677,7 @@ def dashboard():
     completed_jobs = job_counts.get("success", 0)
     failed_jobs = job_counts.get("failure", 0)
 
-    # Storage usage – currently O(number of files) per request.
-    # For batch processing, consider caching this value (e.g., in Redis or as a User field).
+    # Storage usage (real on-disk) - O(number of files) per request.
     storage_bytes = 0
     user_root = user_dir(current_app.config["STORAGE_ROOT"], current_user.id)
     for dirpath, _dirnames, filenames in os.walk(user_root):
@@ -580,7 +695,6 @@ def dashboard():
     }
 
     # Frequently used tools: real usage counts mapped back to the tool registry.
-    # No invented personalization; fall back to the first tools when no history.
     usage_rows = (
         db.session.query(Job.tool, func.count(Job.id))
         .filter_by(user_id=current_user.id)
@@ -594,14 +708,26 @@ def dashboard():
     if not frequent_tools:
         frequent_tools = TOOLS[:4]
 
-    active_jobs = [j for j in recent_jobs if j.status in ("pending", "running", "cancelling")]
+    active_jobs = (
+        Job.query.filter_by(user_id=current_user.id)
+        .filter(Job.status.in_(("pending", "running", "cancelling")))
+        .order_by(Job.updated_at.desc())
+        .limit(8)
+        .all()
+    )
+    recent_completed = [
+        j for j in recent_jobs if j.status in ("success", "failure", "cancelled")
+    ][:6]
+    metrics = _dashboard_metrics(current_user.id)
 
     return render_template(
         "main/dashboard.html",
         tools=TOOLS,
         jobs=recent_jobs,
         active_jobs=active_jobs,
+        recent_completed=recent_completed,
         stats=stats,
+        metrics=metrics,
         frequent_tools=frequent_tools,
         frequent_is_usage=frequent_is_usage,
     )

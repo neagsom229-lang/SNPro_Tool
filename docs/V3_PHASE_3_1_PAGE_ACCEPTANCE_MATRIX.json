@@ -1,0 +1,50 @@
+{
+  "phase": "3.1",
+  "date": "2027-01-01",
+  "branch": "feature/snpro-v3-workspace",
+  "head": "dcf45a051630e527c52cb0a4603c001929eacbea",
+  "decision": "PARTIAL",
+  "pages": {
+    "all_tools": {
+      "route": "/search",
+      "status": "PARTIAL",
+      "functional": "PASS",
+      "visual": "PENDING_HUMAN_REVIEW",
+      "notes": "Real TOOLS registry rendered (16). Search/category/empty state verified. All 16 destinations 200+H1."
+    },
+    "active_jobs": {
+      "route": "/tools/active",
+      "status": "PARTIAL",
+      "functional": "PASS",
+      "visual": "PENDING_HUMAN_REVIEW",
+      "notes": "Real user-scoped jobs/filters/status/progress. No cross-user leak. Actions limited to supported routes."
+    },
+    "job_history": {
+      "route": "/tools/history",
+      "status": "PARTIAL",
+      "functional": "PASS",
+      "visual": "PENDING_HUMAN_REVIEW",
+      "notes": "Real pagination/search/filter/download/delete/ownership preserved. 403 on cross-user job view."
+    }
+  },
+  "shared_shell": {
+    "status": "ACCEPTED_WITH_LIMITATION",
+    "notes": "Base shell reused; All Tools nav updated to /search; command search updated. Dashboard not regressed by targeted evidence."
+  },
+  "evidence": {
+    "manifest": "qa-screenshots/v3/workspace-phase-3-1/final/phase3_1_manifest.json",
+    "interaction_report": "qa-screenshots/v3/workspace-phase-3-1/final/phase3_1_interaction_report.json",
+    "browser_errors": "qa-screenshots/v3/workspace-phase-3-1/final/phase3_1_browser_errors.json",
+    "destinations": "qa-screenshots/v3/workspace-phase-3-1/final/all_tools_destinations.json"
+  },
+  "regression": {
+    "targeted": "48 passed in 10.31s",
+    "tier_a": "187 passed, 2 skipped, 0 failed, 2095 warnings in 184.76s"
+  },
+  "limitations": [
+    "Pre-modification baseline screenshots not captured (process miss)",
+    "No visual pixel inspection",
+    "200% resize/screen reader/full WCAG not fully tested",
+    "Only QR/Combine PDF have prior real local execution/output evidence"
+  ]
+}

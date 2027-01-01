@@ -2,7 +2,6 @@ import json
 
 import pytest
 
-from app import create_app
 
 
 class _FakeRedis:
@@ -53,19 +52,10 @@ class _FakeCelery:
 
 
 @pytest.fixture
-def app(monkeypatch):
-    monkeypatch.setenv("FLASK_SKIP_DOTENV", "1")
-    monkeypatch.setenv("DATABASE_URL", "sqlite:///:memory:")
-    import config as config_module
-    old_db = config_module.Config.SQLALCHEMY_DATABASE_URI
-    config_module.Config.SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
-    flask_app = create_app()
-    flask_app.config["TESTING"] = True
-    flask_app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
-    try:
-        yield flask_app
-    finally:
-        config_module.Config.SQLALCHEMY_DATABASE_URI = old_db
+def app(tmp_path):
+    from tests.isolated_app import create_isolated_test_app
+    flask_app, _db, _limiter, _ = create_isolated_test_app(tmp_path, name='health.db')
+    return flask_app
 
 
 @pytest.fixture

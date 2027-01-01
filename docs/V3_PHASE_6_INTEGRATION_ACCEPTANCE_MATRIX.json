@@ -1,0 +1,11 @@
+{
+  "phase": "6",
+  "decision": "BLOCKED",
+  "integrations": [
+    {"name":"Redis/Celery","local_isolated":"PARTIAL (memory broker in tests)","live":"NOT_TESTED"},
+    {"name":"SMTP","local_isolated":"NOT_TESTED","live":"BLOCKED"},
+    {"name":"Google OAuth","local_isolated":"CONFIG_GATED_ONLY","live":"BLOCKED"},
+    {"name":"External AI/media providers","local_isolated":"MOCKED_ONLY","live":"BLOCKED"}
+  ],
+  "notes": "No credentials used. No real external calls. No billable actions."
+}

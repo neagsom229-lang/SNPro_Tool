@@ -1,0 +1,56 @@
+{
+  "phase": "3.3",
+  "date": "2027-01-01",
+  "branch": "feature/snpro-v3-workspace",
+  "head": "dcf45a051630e527c52cb0a4603c001929eacbea",
+  "decision": "PASS",
+  "scope": "READ_ONLY_ADMIN_WORKSPACE",
+  "checks": {
+    "anonymous_denied": {
+      "dashboard": "302->login",
+      "users": "302->login",
+      "jobs": "302->login",
+      "system": "302->login",
+      "status": "PASS"
+    },
+    "ordinary_user_denied": {
+      "dashboard": 403,
+      "users": 403,
+      "jobs": 403,
+      "system": 403,
+      "status": "PASS"
+    },
+    "admin_access": {
+      "dashboard": 200,
+      "users": 200,
+      "jobs": 200,
+      "system": 200,
+      "status": "PASS"
+    },
+    "cross_user_privilege_tamper": {
+      "toggle_admin_as_user": 403,
+      "profile_is_admin_injection": "no escalation",
+      "status": "PASS"
+    },
+    "data_exposure": {
+      "password_hash_exposed": false,
+      "storage_path_exposed": false,
+      "status": "PASS"
+    },
+    "ui_read_only": {
+      "toggle_admin_control_removed_from_users_template": true,
+      "mutating_route_still_exists_protected": true,
+      "status": "PASS_WITH_NOTE"
+    },
+    "responsive_screenshots": {
+      "count": 15,
+      "manifest": "qa-screenshots/v3/workspace-phase-3-3/manifest.json",
+      "status": "CAPTURED_VISUAL_REVIEW_PENDING"
+    }
+  },
+  "tests": {
+    "targeted": "67 passed, 8 deselected, 1 warning in 31.81s",
+    "tier_a_full": "187 passed, 2 skipped, 0 failed, 2191 warnings in 214.76s (0:03:34)"
+  },
+  "warnings_note": "Phase 3.3.1 corrected arithmetic: 2191-2143 = +48 (increase), not -52."
+}

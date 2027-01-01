@@ -5,17 +5,15 @@ import threading
 
 import pytest
 
-from app import create_app
+from tests.isolated_app import create_isolated_test_app
 from extensions import db
 from models import Job, User
 
 
 @pytest.fixture
 def app(tmp_path):
-    flask_app = create_app()
+    flask_app, _db, _limiter, _ = create_isolated_test_app(tmp_path, name='phase77.db')
     flask_app.config.update({
-        "TESTING": True,
-        "WTF_CSRF_ENABLED": False,
         "STORAGE_ROOT": str(tmp_path / "storage"),
         "PER_USER_STORAGE_QUOTA_MB": 10,
     })
@@ -27,6 +25,7 @@ def app(tmp_path):
         db.session.add(u1)
         db.session.commit()
         yield {"app": flask_app, "user1_id": u1.id}
+        db.session.remove()
         db.drop_all()
 
 

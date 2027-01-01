@@ -1,37 +1,37 @@
 {% extends "base.html" %}
-{% block title %}Users · Admin{% endblock %}
+{% block title %}Users - Admin | SNPro{% endblock %}
 {% block content %}
 <div class="admin-workspace">
-  <div class="hero-index">ADMIN</div>
-  <h1 class="h3 mb-3">Users</h1>
+  <header class="page-header">
+    <div class="page-header-copy">
+      <p class="page-eyebrow">Admin</p>
+      <h1 class="page-title">Users</h1>
+      <p class="page-subtitle">Read-only user directory. Role changes are out of scope for this phase.</p>
+    </div>
+  </header>
 
   <form method="get" action="{{ url_for('admin.users') }}" class="hist-search admin-search" role="search">
     <i class="bi bi-search" aria-hidden="true"></i>
     <label class="visually-hidden" for="adminUserQ">Search users</label>
-    <input type="search" id="adminUserQ" name="q" class="form-control" placeholder="Search username or email" value="{{ search_q }}">
+    <input type="search" id="adminUserQ" name="q" class="form-control" placeholder="Search username or email..." value="{{ search_q }}">
   </form>
 
   <div class="card-snpro p-4">
     {% if pagination.items %}
       <div class="hist-table-wrap">
       <table class="hist-table admin-users-table">
-        <thead><tr><th scope="col">User</th><th scope="col">Status</th><th scope="col">Joined</th><th scope="col" class="text-end">Admin</th></tr></thead>
+        <thead><tr><th scope="col">User</th><th scope="col">Status</th><th scope="col">Joined</th><th scope="col" class="text-end">Role</th></tr></thead>
         <tbody>
         {% for u in pagination.items %}
           <tr>
             <td><strong>{{ u.username }}</strong><span class="hist-filename">{{ u.email }}</span></td>
             <td>
               <span class="status-pill {{ 'success' if u.is_verified else 'pending' }}">{{ 'verified' if u.is_verified else 'unverified' }}</span>
-              {% if u.is_admin %}<span class="badge text-bg-dark">admin</span>{% endif %}
             </td>
             <td class="hist-date">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
             <td class="text-end">
-              <form method="post" action="{{ url_for('admin.toggle_admin', user_id=u.id) }}" class="admin-toggle" data-confirm="Change admin status for {{ u.username }}?">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <label class="form-check-label small"><input class="form-check-input" type="checkbox" name="confirm" value="yes" required> Confirm</label>
-                <button type="submit" class="btn btn-sm btn-outline-secondary" {{ 'disabled' if u.id == current_user.id }}>{{ 'Revoke' if u.is_admin else 'Make admin' }}</button>
-                {% if u.id == current_user.id %}<span class="small text-body-secondary">you</span>{% endif %}
-              </form>
+              {% if u.is_admin %}<span class="badge text-bg-dark">Admin</span>{% else %}<span class="text-body-secondary small">User</span>{% endif %}
+              {% if u.id == current_user.id %}<span class="small text-body-secondary ms-1">(you)</span>{% endif %}
             </td>
           </tr>
         {% endfor %}
@@ -51,11 +51,4 @@
     {% endif %}
   </div>
 </div>
-{% endblock %}
-{% block extra_scripts %}
-<script nonce="{{ csp_nonce }}">
-  document.addEventListener('submit', function(e){
-    var f=e.target; if(f && f.dataset && f.dataset.confirm){ if(!window.confirm(f.dataset.confirm)){ e.preventDefault(); } }
-  });
-</script>
 {% endblock %}

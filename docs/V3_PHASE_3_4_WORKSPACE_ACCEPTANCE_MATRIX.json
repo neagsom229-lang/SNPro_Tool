@@ -1,0 +1,22 @@
+{
+  "phase": "3.4",
+  "decision": "PARTIAL",
+  "checks": {
+    "admin_pytest_coverage_added": true,
+    "admin_anon_denied": "PASS",
+    "admin_ordinary_denied": "PASS",
+    "admin_admin_allowed": "PASS",
+    "admin_toggle_authz": "PASS",
+    "admin_toggle_csrf_when_enabled": "PASS",
+    "profile_role_injection": "PASS (existing evidence)",
+    "job_owner_csrf": "PASS (existing evidence/tests)",
+    "workspace_navigation_full_browser_journey": "NOT_RE_RUN",
+    "responsive_200pct": "NOT_TESTED",
+    "screen_reader": "NOT_TESTED",
+    "human_visual_review": "NOT_PERFORMED"
+  },
+  "tests": {
+    "admin_security": "7 passed",
+    "tier_a_full": "193 passed, 2 skipped, 1 failed (untracked-files hygiene due to mission artifacts), 2239 warnings, 190.92s"
+  }
+}

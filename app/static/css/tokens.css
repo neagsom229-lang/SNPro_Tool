@@ -271,3 +271,24 @@
   --status-cancelling-bg: rgba(255, 138, 130, 0.12);
   --status-cancelling-border: rgba(255, 138, 130, 0.32);
 }
+
+/* V3 workspace additions */
+:root {
+  --info: #2f6fed;
+  --info-text: #1f56c5;
+  --info-bg: rgba(47, 111, 237, 0.10);
+  --info-border: rgba(47, 111, 237, 0.28);
+  --surface-glass: rgba(251, 248, 242, 0.82);
+  --page-max: 1480px;
+  --shadow-card: 0 1px 2px rgba(16,19,28,0.04), 0 10px 28px -18px rgba(16,19,28,0.18);
+  --shadow-card-hover: 0 2px 4px rgba(16,19,28,0.05), 0 18px 40px -20px rgba(16,19,28,0.24);
+}
+[data-theme="dark"] {
+  --info: #8fbcff;
+  --info-text: #a9ccff;
+  --info-bg: rgba(143, 188, 255, 0.12);
+  --info-border: rgba(143, 188, 255, 0.30);
+  --surface-glass: rgba(23, 27, 40, 0.82);
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.25), 0 10px 28px -18px rgba(0,0,0,0.45);
+  --shadow-card-hover: 0 2px 4px rgba(0,0,0,0.3), 0 18px 40px -20px rgba(0,0,0,0.55);
+}

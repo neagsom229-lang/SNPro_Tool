@@ -1,0 +1,106 @@
+{
+  "db_isolation": {
+    "engine_url": "sqlite:///D:/Project/from Github/Sn_System/SNPro_System/qa-screenshots/v3/workspace-phase-3-1-2/_tmp/sec.db",
+    "db_file": "D:\\Project\\from Github\\Sn_System\\SNPro_System\\qa-screenshots\\v3\\workspace-phase-3-1-2\\_tmp\\sec.db",
+    "inside_tmp": true
+  },
+  "users": {
+    "owner_id": 1,
+    "other_id": 2
+  },
+  "jobs": {
+    "cancel_job_id": 1,
+    "delete_job_id": 2,
+    "owner_cancel_job_id": 3
+  },
+  "before": {
+    "cancel": {
+      "id": 1,
+      "exists": true,
+      "status": "pending",
+      "user_id": 1,
+      "result_path": "1/outputs/qr_code/1/result.txt",
+      "file_exists": true
+    },
+    "delete": {
+      "id": 2,
+      "exists": true,
+      "status": "success",
+      "user_id": 1,
+      "result_path": "1/outputs/qr_code/2/result.txt",
+      "file_exists": true
+    },
+    "owner_cancel": {
+      "id": 3,
+      "exists": true,
+      "status": "pending",
+      "user_id": 1,
+      "result_path": "1/outputs/qr_code/3/result.txt",
+      "file_exists": true
+    }
+  },
+  "sessions": {
+    "owner_login_status": 302,
+    "owner_redirect": "/dashboard",
+    "other_login_status": 302,
+    "other_redirect": "/dashboard",
+    "owner_csrf_present": true,
+    "other_csrf_present": true
+  },
+  "search_policy": {
+    "anon_status": 200,
+    "auth_status": 200,
+    "anon_query_status": 200,
+    "auth_query_status": 200,
+    "anon_contains_owner_username": false,
+    "anon_contains_other_username": false,
+    "anon_contains_secret": false,
+    "anon_contains_storage_root": false,
+    "anon_contains_job_id_marker": false,
+    "anon_contains_tools": true,
+    "anon_tool_destination_status": 302,
+    "anon_tool_destination_location": "/auth/login?next=%2Ftools%2Fqr-code"
+  },
+  "cross_user_cancel": {
+    "status": 403,
+    "location": null
+  },
+  "cross_user_delete": {
+    "status": 403,
+    "location": null
+  },
+  "owner_cancel": {
+    "status": 302,
+    "location": "/tools/job/3"
+  },
+  "after": {
+    "cancel": {
+      "id": 1,
+      "exists": true,
+      "status": "pending",
+      "user_id": 1,
+      "result_path": "1/outputs/qr_code/1/result.txt",
+      "file_exists": true
+    },
+    "delete": {
+      "id": 2,
+      "exists": true,
+      "status": "success",
+      "user_id": 1,
+      "result_path": "1/outputs/qr_code/2/result.txt",
+      "file_exists": true
+    },
+    "owner_cancel": {
+      "id": 3,
+      "exists": true,
+      "status": "cancelled",
+      "user_id": 1,
+      "result_path": "1/outputs/qr_code/3/result.txt",
+      "file_exists": false
+    }
+  },
+  "job_counts": {
+    "total": 3,
+    "owner_jobs": 3
+  }
+}

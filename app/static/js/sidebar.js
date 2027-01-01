@@ -23,17 +23,33 @@
   }
 
   /* ---- Mobile drawer ---- */
+  function focusFirstInDrawer() {
+    var sidebar = shell.querySelector('.sidebar');
+    if (!sidebar) return;
+    var focusable = sidebar.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
+    for (var i = 0; i < focusable.length; i++) {
+      if (focusable[i].offsetParent !== null) { focusable[i].focus(); return; }
+    }
+  }
+
   function openDrawer() {
     shell.classList.add("drawer-open");
     if (backdrop) backdrop.hidden = false;
     if (toggle) toggle.setAttribute("aria-expanded", "true");
     document.body.classList.add("drawer-open-body");
+    // Move keyboard focus into the drawer for mobile keyboard/screen-reader users.
+    focusFirstInDrawer();
   }
   function closeDrawer() {
+    var wasOpen = shell.classList.contains("drawer-open");
     shell.classList.remove("drawer-open");
     if (backdrop) backdrop.hidden = true;
     if (toggle) toggle.setAttribute("aria-expanded", "false");
     document.body.classList.remove("drawer-open-body");
+    // Return focus to the toggle when closing an open mobile drawer.
+    if (wasOpen && toggle && isMobile()) {
+      try { toggle.focus(); } catch (e) {}
+    }
   }
 
   function isMobile() { return !mqDesktop.matches; }
@@ -52,7 +68,9 @@
   if (backdrop) backdrop.addEventListener("click", closeDrawer);
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeDrawer();
+    if (e.key === "Escape" && shell.classList.contains("drawer-open")) {
+      closeDrawer();
+    }
   });
 
   // close drawer after navigation on mobile

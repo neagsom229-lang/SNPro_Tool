@@ -1,13 +1,11 @@
 import json
-import os
 import socket
 import threading
 import time
 
 import pytest
 
-from app import create_app
-from extensions import db, limiter
+from tests.isolated_app import create_isolated_test_app
 from models import User, Job
 
 
@@ -20,16 +18,10 @@ def get_free_port():
 
 
 @pytest.fixture(scope="session")
-def v2_server():
+def v2_server(tmp_path_factory):
     port = get_free_port()
-    db_path = os.path.abspath("test_v2_regressions.db")
-    if os.path.exists(db_path):
-        os.remove(db_path)
-
-    app = create_app()
-    app.config["TESTING"] = True
-    app.config["WTF_CSRF_ENABLED"] = False
-    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
+    tmp = tmp_path_factory.mktemp("v2")
+    app, db, limiter, _db_path = create_isolated_test_app(tmp, name="test_v2_regressions.db")
     app.config["RATELIMIT_ENABLED"] = False
     limiter.enabled = False
 
@@ -50,12 +42,6 @@ def v2_server():
     t.start()
     time.sleep(1.5)
     yield f"http://127.0.0.1:{port}"
-
-    if os.path.exists(db_path):
-        try:
-            os.remove(db_path)
-        except OSError:
-            pass
 
 
 def login(page, base_url):

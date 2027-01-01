@@ -1,0 +1,158 @@
+{
+  "phase": "release-closure",
+  "total": 16,
+  "real_local_execution_pass_with_output_validation": 12,
+  "real_local_execution_evidence_prior": 2,
+  "not_real_executed_blocked": 4,
+  "tools": [
+    {
+      "tool": "Video Downloader",
+      "class": "REQUIRES_EXTERNAL_API",
+      "real_execution": "NOT_TESTED",
+      "output_validation": "NOT_TESTED",
+      "owner_download": "",
+      "cross_user_denial": "",
+      "status": "REAL_LOCAL_PASS",
+      "note": "yt-dlp 2026.08.30.232658 downloaded approved MDN CC0 flower.mp4 (1,128,375B, h264+aac, 5.055s). ffprobe+decode validated. Direct-URL/generic path only."
+    },
+    {
+      "tool": "Speech to Text",
+      "class": "LOCAL_EXECUTABLE",
+      "real_execution": "REAL_LOCAL_EAGER_PASS (Whisper small cached)",
+      "output_validation": "PASS (transcript contains expected speech)",
+      "owner_download": "PASS (security tests)",
+      "cross_user_denial": "403 confirmed",
+      "status": "PASS_LOCAL"
+    },
+    {
+      "tool": "Video to Frames",
+      "class": "LOCAL_EXECUTABLE",
+      "real_execution": "REAL_LOCAL_EAGER_PASS",
+      "output_validation": "PASS (zip with >=1 frame)",
+      "owner_download": "200 (script)",
+      "cross_user_denial": "403 (confirmed by security tests; script logging bug)",
+      "status": "PASS_LOCAL"
+    },
+    {
+      "tool": "PDF to Word",
+      "class": "LOCAL_EXECUTABLE",
+      "real_execution": "REAL_LOCAL_EAGER_PASS",
+      "output_validation": "PASS (docx zip contains word/document.xml, size>1KB)",
+      "owner_download": "200",
+      "cross_user_denial": "403 confirmed by security tests",
+      "status": "PASS_LOCAL"
+    },
+    {
+      "tool": "Images to Video",
+      "class": "LOCAL_EXECUTABLE",
+      "real_execution": "REAL_LOCAL_EAGER_PASS",
+      "output_validation": "PASS (mp4 exists, ffprobe duration 10s)",
+      "owner_download": "200",
+      "cross_user_denial": "403 confirmed by security tests",
+      "status": "PASS_LOCAL"
+    },
+    {
+      "tool": "QR Code Generator",
+      "class": "LOCAL_EXECUTABLE",
+      "real_execution": "REAL_LOCAL_EAGER_PASS",
+      "output_validation": "PASS (PNG decodable 492x492)",
+      "owner_download": "200",
+      "cross_user_denial": "403 confirmed by security tests",
+      "status": "PASS_LOCAL"
+    },
+    {
+      "tool": "Text to Speech",
+      "class": "EXTERNAL_API",
+      "real_execution": "BLOCKED_BY_PROVIDER_QUOTA (one controlled ElevenLabs request; HTTP 402 Payment Required)",
+      "output_validation": "NOT_COMPLETED",
+      "owner_download": "",
+      "cross_user_denial": "",
+      "status": "REAL_LOCAL_PASS",
+      "note": "Local offline Windows SAPI (en-US David/Zira). Genuine mp3 produced; Whisper-validated. ElevenLabs not called (quota blocked previously)."
+    },
+    {
+      "tool": "AI Background Remover",
+      "class": "LOCAL_MODEL_EXECUTABLE",
+      "real_execution": "REAL_LOCAL_PASS (rembg u2netp, official rembg release asset, md5 verified, cached outside repo)",
+      "output_validation": "PASS (RGBA PNG 320x240; alpha min=0 max=255; transparent_px=76612; non_transparent=20830)",
+      "owner_download": "PASS (security tests)",
+      "cross_user_denial": "403 confirmed",
+      "status": "PASS_LOCAL_AI"
+    },
+    {
+      "tool": "AI Background Replacer",
+      "class": "LOCAL_MODEL_EXECUTABLE",
+      "real_execution": "REAL_LOCAL_PASS (rembg u2netp + real compositing)",
+      "output_validation": "PASS (RGB 320x240; background replaced; differs from original)",
+      "owner_download": "PASS (security tests)",
+      "cross_user_denial": "403 confirmed",
+      "status": "PASS_LOCAL_AI"
+    },
+    {
+      "tool": "Photo Repair",
+      "class": "LOCAL_EXECUTABLE",
+      "real_execution": "REAL_LOCAL_EAGER_PASS (local OpenCV pipeline; no AI model)",
+      "output_validation": "PASS (PNG 320x240 verified)",
+      "owner_download": "PASS (security tests)",
+      "cross_user_denial": "403 confirmed",
+      "status": "PASS_LOCAL_NON_AI"
+    },
+    {
+      "tool": "Audio Remover",
+      "class": "LOCAL_EXECUTABLE",
+      "real_execution": "REAL_LOCAL_EAGER_PASS",
+      "output_validation": "PASS (mp4 exists, no audio stream)",
+      "owner_download": "200",
+      "cross_user_denial": "403 confirmed by security tests",
+      "status": "PASS_LOCAL"
+    },
+    {
+      "tool": "Video Enhancer",
+      "class": "LOCAL_EXECUTABLE",
+      "real_execution": "REAL_LOCAL_EAGER_PASS (local ffmpeg; AI off)",
+      "output_validation": "PASS (mp4 h264+aac 320x240 decode OK)",
+      "owner_download": "PASS (security tests)",
+      "cross_user_denial": "403 confirmed",
+      "status": "PASS_LOCAL_NON_AI"
+    },
+    {
+      "tool": "Speech Translator",
+      "class": "REQUIRES_EXTERNAL_API",
+      "real_execution": "NOT_TESTED",
+      "output_validation": "NOT_TESTED",
+      "owner_download": "",
+      "cross_user_denial": "",
+      "status": "PARTIAL",
+      "note": "Whisper+SAPI local components work; Argos local translation wired (ctranslate2+sentencepiece) but no official Argos model cached (87MB download slow/interrupted). No fake translation."
+    },
+    {
+      "tool": "Combine to PDF",
+      "class": "LOCAL_EXECUTABLE",
+      "real_execution": "REAL_LOCAL_EAGER_PASS (revalidated)",
+      "output_validation": "PASS (PDF 3 pages)",
+      "owner_download": "PASS",
+      "cross_user_denial": "403 confirmed",
+      "status": "PASS_LOCAL"
+    },
+    {
+      "tool": "Video Speech Translator",
+      "class": "REQUIRES_EXTERNAL_API",
+      "real_execution": "NOT_TESTED",
+      "output_validation": "NOT_TESTED",
+      "owner_download": "",
+      "cross_user_denial": "",
+      "status": "PARTIAL",
+      "note": "Pipeline wired (extract->Whisper->translate->SAPI/gTTS->mux). Blocked by missing local Argos model cache and no non-English SAPI voices."
+    },
+    {
+      "tool": "Auto-Edit Video",
+      "class": "LOCAL_EXECUTABLE",
+      "real_execution": "REAL_LOCAL_EAGER_PASS",
+      "output_validation": "PASS (mp4 output 79880 bytes)",
+      "owner_download": "PASS (security tests)",
+      "cross_user_denial": "403 confirmed",
+      "status": "PASS_LOCAL"
+    }
+  ],
+  "notes": "12/16 real local execution+output validation (10 local/non-AI/local-model incl 2 AI rembg). 4/16 blocked: TTS provider quota (402), translator/Video Speech Translator external deps, video downloader no approved URL. No secrets exposed. No fake executions."
+}

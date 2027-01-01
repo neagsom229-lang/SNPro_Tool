@@ -1,31 +1,24 @@
 
 import pytest
 
-from app import create_app
-from extensions import db, limiter
+from tests.isolated_app import create_isolated_test_app
+from extensions import db
 from models import User
 
 
 @pytest.fixture()
 def app(tmp_path):
-    db_path = tmp_path / "google_oauth.db"
-    app = create_app()
+    app, db, limiter, _ = create_isolated_test_app(tmp_path, name='google_oauth.db')
     app.config.update(
-        TESTING=True,
-        WTF_CSRF_ENABLED=False,
-        SQLALCHEMY_DATABASE_URI=f"sqlite:///{db_path}",
-        RATELIMIT_ENABLED=False,
         SUPABASE_URL="https://example-project.supabase.co",
         SUPABASE_ANON_KEY="test-anon-key",
         SERVER_NAME="localhost",
     )
-    limiter.enabled = False
     with app.app_context():
         db.create_all()
         yield app
         db.session.remove()
         db.drop_all()
-    limiter.enabled = True
 
 
 @pytest.fixture()
@@ -64,17 +57,12 @@ def test_google_login_redirects_to_supabase_authorize(client, app):
 
 
 def test_google_login_unconfigured_redirects_to_login(tmp_path):
-    app = create_app()
+    app, db, limiter, _ = create_isolated_test_app(tmp_path, name='noauth.db')
     app.config.update(
-        TESTING=True,
-        WTF_CSRF_ENABLED=False,
-        SQLALCHEMY_DATABASE_URI=f"sqlite:///{tmp_path / 'noauth.db'}",
-        RATELIMIT_ENABLED=False,
         SUPABASE_URL="",
         SUPABASE_ANON_KEY="",
         SERVER_NAME="localhost",
     )
-    limiter.enabled = False
     with app.app_context():
         db.create_all()
         c = app.test_client()

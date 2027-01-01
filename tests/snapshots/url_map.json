@@ -56,6 +56,13 @@
     "endpoint": "admin.toggle_admin"
   },
   {
+    "rule": "/api/command-search",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "main.command_search"
+  },
+  {
     "rule": "/auth/forgot-password",
     "methods": [
       "GET",
@@ -199,6 +206,13 @@
       "GET"
     ],
     "endpoint": "tools.tool_page"
+  },
+  {
+    "rule": "/tools/active",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "tools.active_jobs"
   },
   {
     "rule": "/tools/audio-remover",

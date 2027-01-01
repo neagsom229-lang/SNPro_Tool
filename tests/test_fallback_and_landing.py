@@ -1,10 +1,9 @@
 import pytest
-from app import create_app
+from tests.isolated_app import create_isolated_test_app
 
 @pytest.fixture
-def client():
-    app = create_app()
-    app.config["TESTING"] = True
+def client(tmp_path):
+    app, _db, _limiter, _ = create_isolated_test_app(tmp_path, name='landing.db')
     with app.test_client() as client:
         yield client
 

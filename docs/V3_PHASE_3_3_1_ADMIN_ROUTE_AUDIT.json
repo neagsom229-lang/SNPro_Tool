@@ -1,0 +1,21 @@
+{
+  "phase": "3.3.1",
+  "type": "READ_ONLY_AUDIT",
+  "routes": [
+    {"method": "GET", "route": "/admin/", "endpoint": "admin.dashboard", "auth": "login_required+admin_required", "csrf": "n/a (GET)", "data_scope": "global admin aggregates", "side_effects": "none", "status": "VERIFIED"},
+    {"method": "GET", "route": "/admin/jobs", "endpoint": "admin.jobs", "auth": "login_required+admin_required", "csrf": "n/a", "data_scope": "global jobs (paginated, filterable)", "side_effects": "none", "status": "VERIFIED"},
+    {"method": "GET", "route": "/admin/users", "endpoint": "admin.users", "auth": "login_required+admin_required", "csrf": "n/a", "data_scope": "global users (paginated, searchable)", "side_effects": "none", "status": "VERIFIED"},
+    {"method": "POST", "route": "/admin/users/<int:user_id>/toggle-admin", "endpoint": "admin.toggle_admin", "auth": "login_required+admin_required", "csrf": "WTForms/global CSRF + confirm=yes required", "data_scope": "target user role mutation", "side_effects": "mutates user.is_admin (existing pre-Phase3.3 route)", "status": "EXISTS_PROTECTED_NOT_USED"},
+    {"method": "GET", "route": "/admin/system", "endpoint": "admin.system_info", "auth": "login_required+admin_required", "csrf": "n/a", "data_scope": "system/runtime/disk/broker reachability", "side_effects": "reads psutil/disk; attempts redis ping to configured CELERY_BROKER_URL (network attempt)", "status": "VERIFIED_WITH_NOTE"}
+  ],
+  "decorator": {
+    "name": "admin_required",
+    "checks": ["current_user.is_authenticated", "current_user.is_admin"],
+    "failure": "abort(403)",
+    "applies_to_all_admin_routes": true
+  },
+  "notes": [
+    "toggle_admin is mutating but protected; UI control removed in Phase 3.3 read-only scope.",
+    "system_info attempts redis.from_url(...).ping() against configured CELERY_BROKER_URL; in isolated tests config was memory:// so no shared Redis was contacted, but code path is a real connection attempt by design."
+  ]
+}

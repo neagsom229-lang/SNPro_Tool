@@ -1,7 +1,7 @@
 import pytest
 import os
 from flask import current_app
-from app import create_app
+from tests.isolated_app import create_isolated_test_app
 from extensions import db
 from models import User, Job
 from celery import shared_task
@@ -11,11 +11,9 @@ from app.tools.tasks import (
 )
 
 @pytest.fixture
-def app():
-    app = create_app()
+def app(tmp_path):
+    app, _db, _limiter, _ = create_isolated_test_app(tmp_path, name='celery_timeout.db')
     app.config.update({
-        "TESTING": True,
-        "WTF_CSRF_ENABLED": False,
         "CELERY_ALWAYS_EAGER": True,
     })
     with app.app_context():
@@ -25,6 +23,7 @@ def app():
         db.session.add(user)
         db.session.commit()
         yield app
+        db.session.remove()
         db.drop_all()
 
 def test_task_timeout_handling(app):

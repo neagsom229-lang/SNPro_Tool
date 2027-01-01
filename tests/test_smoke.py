@@ -2,28 +2,22 @@ import os
 import ast
 import inspect
 import pytest
-from app import create_app
 from extensions import db
 import extensions
 from models import User
 from app.tools import tasks
+from tests.isolated_app import create_isolated_test_app
 
 
 @pytest.fixture
-def app():
+def app(tmp_path):
     os.environ["FLASK_ENV"] = "testing"
     os.environ["WTF_CSRF_ENABLED"] = "true"
     os.environ["CELERY_BROKER_URL"] = "memory://"
     os.environ["CELERY_RESULT_BACKEND"] = "rpc://"
-    
-    db_path = os.path.abspath("test_temp.db")
-    if os.path.exists(db_path):
-        os.remove(db_path)
 
-    app = create_app()
+    app, _db, _limiter, _ = create_isolated_test_app(tmp_path, name="smoke.db")
     app.config.update({
-        "TESTING": True,
-        "SQLALCHEMY_DATABASE_URI": f"sqlite:///{db_path}",
         "WTF_CSRF_ENABLED": True,
         "CELERY_ALWAYS_EAGER": True,
         "TASK_ALWAYS_EAGER": True,
@@ -40,13 +34,8 @@ def app():
     with app.app_context():
         db.create_all()
         yield app
+        db.session.remove()
         db.drop_all()
-
-    if os.path.exists(db_path):
-        try:
-            os.remove(db_path)
-        except OSError:
-            pass
 
 
 @pytest.fixture
@@ -62,13 +51,10 @@ def auth_client(client, app):
         db.session.add(user)
         db.session.commit()
         user_id = user.id
-
     with client.session_transaction() as sess:
         sess["_user_id"] = str(user_id)
         sess["_fresh"] = True
     return client
-
-
 def test_healthz(client):
     res = client.get("/healthz")
     assert res.status_code in (200, 503)
@@ -200,14 +186,14 @@ def test_beat_schedule_signatures(app):
         # Celery tasks are accessible via celery.tasks
         assert task_path in celery.tasks, f"Task {task_path} not found in celery.tasks"
         task_func = celery.tasks[task_path]
-        
+
         # task_func is a Celery task object, the actual function is task_func.run
         # or we can use inspect.signature(task_func.run)
         sig = inspect.signature(task_func.run)
-        
+
         args = entry.get("args", ())
         kwargs = entry.get("kwargs", {})
-        
+
         try:
             sig.bind(*args, **kwargs)
         except TypeError as e:

@@ -68,10 +68,10 @@
           <div id="toolReview" class="tool-review" hidden aria-live="polite" aria-label="Submission summary"></div>
 
           <div class="tool-actionbar">
-            <p class="tool-actionbar-note mb-0">
-              <i class="bi bi-lock" aria-hidden="true"></i>
-              <span>Files stay private to your account. Nothing is shared publicly.</span>
-            </p>
+            <div class="tool-actionbar-note">
+              <p class="mb-0"><i class="bi bi-lock" aria-hidden="true"></i> <span>Files stay private to your account. Nothing is shared publicly.</span></p>
+              <p class="tool-actionbar-sub mb-0">Review your input and settings, then run the job. You can track progress on the job page.</p>
+            </div>
             <button type="submit" class="btn btn-accent tool-submit" data-submit-label="{{ self.submit_label()|striptags|trim }}" title="Shortcut: Ctrl+Enter">
               {% block submit_label %}<i class="bi bi-play-circle me-1" aria-hidden="true"></i>Run tool{% endblock %}
             </button>
