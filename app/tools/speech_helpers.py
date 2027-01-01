@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import os
 import logging
+import shutil
+import subprocess
 from dataclasses import dataclass
 from typing import Optional
 
@@ -494,7 +496,8 @@ _SAPI_LANG_TO_CULTURE = {
 def list_windows_sapi_voices():
     """Return installed Windows SAPI voices via .NET System.Speech (offline, no deps)."""
     import json
-    import subprocess
+    if os.name != "nt":
+        return []
     ps = r"""
 Add-Type -AssemblyName System.Speech
 $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
@@ -521,10 +524,14 @@ $s.GetInstalledVoices() | ForEach-Object {
 
 
 def _select_sapi_voice(lang_code: str, voices=None):
-    voices = voices if voices is not None else list_windows_sapi_voices()
     culture = _SAPI_LANG_TO_CULTURE.get((lang_code or "").lower())
     if not culture:
         return None
+    if os.name != "nt":
+        if _find_espeak_executable():
+            return {"Name": "espeak-ng", "Culture": culture}
+        return None
+    voices = voices if voices is not None else list_windows_sapi_voices()
     matches = [v for v in voices if str(v.get("Culture", "")).lower() == culture.lower()]
     if not matches:
         return None
@@ -535,7 +542,6 @@ def _select_sapi_voice(lang_code: str, voices=None):
 def synthesize_with_windows_sapi(text: str, lang_code: str, output_path: str) -> str:
     """Genuine offline TTS using Windows System.Speech (SAPI5). Outputs MP3."""
     import json
-    import subprocess
     import tempfile
 
     voices = list_windows_sapi_voices()
@@ -594,6 +600,76 @@ try {{ $s.Speak($text) }} finally {{ $s.Dispose() }}
                 pass
 
 
+def _find_espeak_executable():
+    return shutil.which("espeak-ng") or shutil.which("espeak")
+
+
+def synthesize_with_espeak(text: str, lang_code: str, output_path: str) -> str:
+    """Genuine offline TTS using espeak-ng/espeak on non-Windows platforms."""
+    executable = _find_espeak_executable()
+    if not executable:
+        raise RuntimeError("eSpeak TTS is not installed.")
+    if not shutil.which("ffmpeg"):
+        raise RuntimeError("FFmpeg is required to encode eSpeak output as MP3.")
+
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    wav_path = os.path.splitext(output_path)[0] + ".wav"
+    language = (lang_code or "en").lower()
+    voice_map = {
+        "en": "en-us",
+        "es": "es",
+        "fr": "fr-fr",
+        "de": "de",
+        "zh": "zh",
+        "ja": "ja",
+        "ar": "ar",
+        "ru": "ru",
+        "hi": "hi",
+        "pt": "pt",
+        "it": "it",
+        "ko": "ko",
+        "vi": "vi",
+        "th": "th",
+        "id": "id",
+    }
+    try:
+        spoken = subprocess.run(
+            [executable, "-v", voice_map.get(language, language), "-w", wav_path, text],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        if spoken.returncode != 0:
+            raise RuntimeError(
+                f"eSpeak TTS failed: {(spoken.stderr or spoken.stdout or '').strip()[:500]}"
+            )
+        if not os.path.exists(wav_path) or os.path.getsize(wav_path) == 0:
+            raise RuntimeError("eSpeak TTS produced no audio file.")
+
+        if output_path.lower().endswith(".mp3"):
+            converted = subprocess.run(
+                ["ffmpeg", "-y", "-i", wav_path, "-acodec", "libmp3lame", "-q:a", "4", output_path],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            if converted.returncode != 0 or not os.path.exists(output_path):
+                raise RuntimeError(
+                    f"WAV-to-MP3 conversion failed: {(converted.stderr or '').strip()[-500:]}"
+                )
+            os.remove(wav_path)
+        else:
+            if output_path != wav_path:
+                os.replace(wav_path, output_path)
+        return output_path
+    finally:
+        if os.path.exists(wav_path):
+            try:
+                os.remove(wav_path)
+            except OSError:
+                pass
+
+
 def synthesize_with_elevenlabs(text: str, output_path: str, voice_id: Optional[str] = None) -> str:
     import requests
     voice_id = voice_id or ELEVENLABS_DEFAULT_VOICE_ID
@@ -648,8 +724,11 @@ def synthesize_speech(
     requested = (provider or "").strip().lower() or None
 
     def _try_sapi():
-        synthesize_with_windows_sapi(text, lang_code, output_path)
-        return "windows-sapi"
+        if os.name == "nt":
+            synthesize_with_windows_sapi(text, lang_code, output_path)
+            return "windows-sapi"
+        synthesize_with_espeak(text, lang_code, output_path)
+        return "espeak-local"
 
     def _try_eleven():
         if not ELEVENLABS_API_KEY:

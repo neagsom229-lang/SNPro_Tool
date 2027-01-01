@@ -41,7 +41,7 @@ jobs:
     - name: Install system dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y ffmpeg libgl1
+        sudo apt-get install -y ffmpeg libgl1 espeak-ng
 
     - name: Install Python dependencies
       run: |
