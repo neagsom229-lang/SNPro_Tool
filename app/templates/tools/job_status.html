@@ -14,6 +14,11 @@
 {% set active = is_pending or is_running or job.status == 'cancelling' %}
 {% set status_label = {'pending': 'Queued', 'running': 'Processing', 'success': 'Completed', 'failure': 'Failed', 'cancelled': 'Cancelled', 'cancelling': 'Cancelling'}.get(job.status, job.status) %}
 
+{% block breadcrumb_items %}
+  <li class="breadcrumb-item"><a href="{{ url_for('tools.active_jobs') }}">Active Jobs</a></li>
+  <li class="breadcrumb-item active" aria-current="page">Job #{{ job.id }}</li>
+{% endblock %}
+
 {% block content %}
 <div class="job-workspace">
   <div id="jobStatusRoot" class="card-snpro job-status-card p-4 p-md-5"

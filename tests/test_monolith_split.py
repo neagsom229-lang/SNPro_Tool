@@ -1,12 +1,11 @@
 import json
 import pytest
-from app import create_app
+from tests.isolated_app import create_isolated_test_app
 import extensions
 
 @pytest.fixture
-def app():
-    app = create_app()
-    app.config["TESTING"] = True
+def app(tmp_path):
+    app, db, limiter, _ = create_isolated_test_app(tmp_path, name='monolith.db')
     return app
 
 def test_monolith_split_parity_snapshots(app):

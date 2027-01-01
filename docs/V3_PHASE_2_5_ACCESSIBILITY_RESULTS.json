@@ -1,0 +1,526 @@
+{
+  "phase": "2.5",
+  "date": "2027-01-01",
+  "status": "READ_ONLY_AUDIT",
+  "repository": {
+    "branch": "feature/snpro-v3-workspace",
+    "head": "dcf45a051630e527c52cb0a4603c001929eacbea",
+    "modified": 46,
+    "untracked": 73,
+    "note": "Dirty V3 worktree preserved; no source changes made."
+  },
+  "evidence_validation": {
+    "phase_2_4_manifest": "qa-screenshots/v3/dashboard-phase-2-4/phase2_4_manifest.json",
+    "screenshots_total": 21,
+    "screenshots_verified": 21,
+    "manifest_issues": [],
+    "interactions": {
+      "total": 10,
+      "passed": 10
+    },
+    "browser_errors": {
+      "console_errors": 0,
+      "page_errors": 0,
+      "request_failures": 0,
+      "bad_responses": 0
+    },
+    "contact_sheets": [
+      "qa-screenshots/v3/dashboard-phase-2-4/contact-sheet-desktop.png",
+      "qa-screenshots/v3/dashboard-phase-2-4/contact-sheet-tablet.png",
+      "qa-screenshots/v3/dashboard-phase-2-4/contact-sheet-mobile.png"
+    ]
+  },
+  "stable_ids": {
+    "active_jobs": 1,
+    "recent_activity": 1,
+    "quick_start": 1,
+    "duplicates": [],
+    "result": "PASS"
+  },
+  "accessible_names": {
+    "catalog_toggle": {
+      "tag": "BUTTON",
+      "aria_expanded": "false",
+      "aria_controls": "toolsGrid",
+      "aria_pressed": null,
+      "text": "Show all tools",
+      "result": "PASS"
+    },
+    "theme_toggle": {
+      "aria": "Toggle theme",
+      "result": "PASS"
+    },
+    "sidebar_toggle": {
+      "aria": "Toggle navigation",
+      "result": "PASS"
+    },
+    "active_jobs_links": [
+      {
+        "text": "Active Jobs",
+        "aria": null
+      },
+      {
+        "text": "Open",
+        "aria": "Open active jobs"
+      }
+    ],
+    "history_links": [
+      {
+        "text": "Job History",
+        "aria": null
+      },
+      {
+        "text": "History",
+        "aria": "Open job history"
+      },
+      {
+        "text": "View history",
+        "aria": null
+      }
+    ],
+    "notes": "Some links share destination but use different visible/aria names (acceptable but mixed). Active/History cards also link to same routes with descriptive visible text.",
+    "result": "PARTIAL"
+  },
+  "semantic_structure": {
+    "landmarks": {
+      "main": 1,
+      "nav_tags": 2,
+      "header_tags": 1,
+      "aside_tags": 2,
+      "footer_tags": 1,
+      "banner_role": 0,
+      "navigation_role": 0,
+      "complementary_role": 0
+    },
+    "headings": [
+      "h1 Welcome back",
+      "h2 Find the right tool",
+      "h2 Active jobs",
+      "h3 Recent activity",
+      "h2 Get results in three steps"
+    ],
+    "result": "PARTIAL",
+    "notes": "Landmarks present via HTML5 tags; explicit ARIA landmark roles mostly absent. Heading hierarchy generally sensible; h3 used for tool cards and quick-start steps."
+  },
+  "keyboard_focus": {
+    "tab_sequence_sample": "skip link -> toast close -> logo -> nav links -> sign out -> sidebar toggle -> command palette trigger",
+    "catalog_toggle_enter": "PASS (expanded true, 16 visible)",
+    "catalog_toggle_space": "PASS (expanded false, 8 visible)",
+    "command_palette_ctrlk": "PASS (opens, focus moves to input)",
+    "command_palette_escape": "PASS (closes, hidden)",
+    "mobile_nav_keyboard": "NOT_TESTED",
+    "account_menu_keyboard": "NOT_TESTED",
+    "focus_visible": "PARTIAL (observed focus movement; full visual focus-ring audit not completed)",
+    "focus_not_obscured": "NOT_TESTED",
+    "result": "PARTIAL"
+  },
+  "contrast": {
+    "method": "computed style sample (foreground/background RGB via Playwright). Not complete coverage; gradients/images/overlays may vary.",
+    "light_samples": [
+      {
+        "name": "hero_heading",
+        "fg": [
+          33,
+          35,
+          31
+        ],
+        "bg": [
+          251,
+          248,
+          242
+        ],
+        "ratio": 14.95,
+        "required": 3.0,
+        "large": true,
+        "pass": true
+      },
+      {
+        "name": "hero_desc",
+        "fg": [
+          90,
+          83,
+          70
+        ],
+        "bg": [
+          251,
+          248,
+          242
+        ],
+        "ratio": 7.18,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "metric_value",
+        "fg": [
+          33,
+          35,
+          31
+        ],
+        "bg": [
+          251,
+          248,
+          242
+        ],
+        "ratio": 14.95,
+        "required": 3.0,
+        "large": true,
+        "pass": true
+      },
+      {
+        "name": "metric_label",
+        "fg": [
+          90,
+          83,
+          70
+        ],
+        "bg": [
+          251,
+          248,
+          242
+        ],
+        "ratio": 7.18,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "catalog_name",
+        "fg": [
+          33,
+          35,
+          31
+        ],
+        "bg": [
+          251,
+          248,
+          242
+        ],
+        "ratio": 14.95,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "catalog_desc",
+        "fg": [
+          90,
+          83,
+          70
+        ],
+        "bg": [
+          251,
+          248,
+          242
+        ],
+        "ratio": 7.18,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "button_accent",
+        "fg": [
+          23,
+          20,
+          12
+        ],
+        "bg": [
+          214,
+          145,
+          47
+        ],
+        "ratio": 6.96,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "button_outline",
+        "fg": [
+          33,
+          35,
+          31
+        ],
+        "bg": [
+          251,
+          248,
+          242
+        ],
+        "ratio": 14.95,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "panel_hint",
+        "fg": [
+          90,
+          83,
+          70
+        ],
+        "bg": [
+          251,
+          248,
+          242
+        ],
+        "ratio": 7.18,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "quickstart_text",
+        "fg": [
+          90,
+          83,
+          70
+        ],
+        "bg": [
+          233,
+          225,
+          209
+        ],
+        "ratio": 5.85,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      }
+    ],
+    "dark_samples": [
+      {
+        "name": "hero_heading",
+        "fg": [
+          238,
+          240,
+          245
+        ],
+        "bg": [
+          23,
+          27,
+          40
+        ],
+        "ratio": 15.05,
+        "required": 3.0,
+        "large": true,
+        "pass": true
+      },
+      {
+        "name": "hero_desc",
+        "fg": [
+          154,
+          162,
+          184
+        ],
+        "bg": [
+          23,
+          27,
+          40
+        ],
+        "ratio": 6.73,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "metric_value",
+        "fg": [
+          238,
+          240,
+          245
+        ],
+        "bg": [
+          23,
+          27,
+          40
+        ],
+        "ratio": 15.05,
+        "required": 3.0,
+        "large": true,
+        "pass": true
+      },
+      {
+        "name": "metric_label",
+        "fg": [
+          154,
+          162,
+          184
+        ],
+        "bg": [
+          23,
+          27,
+          40
+        ],
+        "ratio": 6.73,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "catalog_name",
+        "fg": [
+          238,
+          240,
+          245
+        ],
+        "bg": [
+          23,
+          27,
+          40
+        ],
+        "ratio": 15.05,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "catalog_desc",
+        "fg": [
+          154,
+          162,
+          184
+        ],
+        "bg": [
+          23,
+          27,
+          40
+        ],
+        "ratio": 6.73,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "button_accent",
+        "fg": [
+          23,
+          20,
+          12
+        ],
+        "bg": [
+          227,
+          168,
+          87
+        ],
+        "ratio": 8.76,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "button_outline",
+        "fg": [
+          238,
+          240,
+          245
+        ],
+        "bg": [
+          23,
+          27,
+          40
+        ],
+        "ratio": 15.05,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "panel_hint",
+        "fg": [
+          154,
+          162,
+          184
+        ],
+        "bg": [
+          23,
+          27,
+          40
+        ],
+        "ratio": 6.73,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      },
+      {
+        "name": "quickstart_text",
+        "fg": [
+          154,
+          162,
+          184
+        ],
+        "bg": [
+          35,
+          40,
+          56
+        ],
+        "ratio": 5.75,
+        "required": 4.5,
+        "large": false,
+        "pass": true
+      }
+    ],
+    "missing_samples": [
+      "sidebar_link (selector mismatch in sample script)",
+      "job_status pill (not present in empty-state dashboard)",
+      "focus indicator non-text contrast",
+      "icon-only controls"
+    ],
+    "result": "PARTIAL"
+  },
+  "text_resize_200": "NOT_TESTED (no genuine browser text-resize/zoom test performed; CSS-transform simulation not used)",
+  "reflow_320": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "hasHOverflow": false,
+    "result": "PARTIAL",
+    "note": "No horizontal overflow observed at 320x720 viewport; full reflow/content-loss review still required."
+  },
+  "target_sizes": {
+    "sampled": [
+      {
+        "name": "theme_toggle",
+        "w": 44,
+        "h": 44,
+        "pass": true
+      },
+      {
+        "name": "sidebar_toggle",
+        "w": 44,
+        "h": 44,
+        "pass": true
+      },
+      {
+        "name": "catalog_toggle",
+        "w": 140,
+        "h": 44,
+        "pass": true
+      },
+      {
+        "name": "category_buttons",
+        "h": 44,
+        "pass": true
+      },
+      {
+        "name": "catalog_cards_large_targets",
+        "w": 215,
+        "h": 290,
+        "pass": true
+      }
+    ],
+    "not_measured": [
+      "all nav links in rendered sidebar (selector mismatch)",
+      "mobile menu controls",
+      "job action buttons in populated state"
+    ],
+    "result": "PARTIAL"
+  },
+  "warning_reconciliation": {
+    "phase_2_2_1": 1999,
+    "phase_2_4": 2047,
+    "delta": 48,
+    "source": "moviepy/imageio deprecation warnings (aifc 1 + moviepy VideoClip imread repeated); no new project warning categories observed. Delta attributable to repeated dependency deprecation emissions across e2e runs, not dashboard code changes.",
+    "result": "PASS (explained)"
+  },
+  "final": "PARTIAL"
+}

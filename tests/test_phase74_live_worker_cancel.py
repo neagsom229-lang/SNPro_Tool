@@ -33,6 +33,8 @@ def _pid_alive(pid: int) -> bool:
     return True
 
 
+@pytest.mark.integration_redis
+@pytest.mark.integration_worker
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg required")
 def test_live_worker_cancel_managed_ffmpeg_subprocess(tmp_path):
     """Live worker integration (Windows: solo, Linux: prefork).
@@ -41,6 +43,12 @@ def test_live_worker_cancel_managed_ffmpeg_subprocess(tmp_path):
     DB flag, subprocess exits, no orphaned ffmpeg process for the job, job ends
     cancelled, output cleaned, and another queued job still runs.
     """
+    # Fail closed: require explicit isolated broker/backend before any Celery init/publish.
+    try:
+        broker_url, result_backend = require_isolated_test_broker_env()
+    except RuntimeError as e:
+        pytest.skip(str(e))
+
     from extensions import db
     from models import User, Job
 
@@ -49,12 +57,6 @@ def test_live_worker_cancel_managed_ffmpeg_subprocess(tmp_path):
     old_db_url = os.environ.get("DATABASE_URL")
     old_broker = os.environ.get("CELERY_BROKER_URL")
     old_backend = os.environ.get("CELERY_RESULT_BACKEND")
-
-    # Fail closed: require explicit isolated broker/backend before any Celery init/publish.
-    try:
-        broker_url, result_backend = require_isolated_test_broker_env()
-    except RuntimeError as e:
-        pytest.skip(str(e))
 
     os.environ["SNPRO_TEST_TASKS"] = "1"
     sys.modules.pop("app.tools._test_tasks", None)
@@ -68,27 +70,21 @@ def test_live_worker_cancel_managed_ffmpeg_subprocess(tmp_path):
     os.environ["CELERY_BROKER_URL"] = broker_url
     os.environ["CELERY_RESULT_BACKEND"] = result_backend
 
-    # Config class attrs are evaluated at import time; patch before create_app() so
-    # the test process actually uses the isolated temp DB/broker (not shared dev defaults).
-    import config as config_module
-    old_cfg_db = config_module.Config.SQLALCHEMY_DATABASE_URI
-    old_cfg_storage = config_module.Config.STORAGE_ROOT
-    old_cfg_broker = config_module.Config.CELERY_BROKER_URL
-    old_cfg_backend = config_module.Config.CELERY_RESULT_BACKEND
-    config_module.Config.SQLALCHEMY_DATABASE_URI = db_uri
-    config_module.Config.STORAGE_ROOT = storage_root
-    config_module.Config.CELERY_BROKER_URL = broker_url
-    config_module.Config.CELERY_RESULT_BACKEND = result_backend
-    app = create_app()
-    app.config["TESTING"] = True
-    app.config["STORAGE_ROOT"] = storage_root
-    app.config["SQLALCHEMY_DATABASE_URI"] = db_uri
-    app.config["CELERY_BROKER_URL"] = broker_url
-    app.config["CELERY_RESULT_BACKEND"] = result_backend
-    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+    # Use isolated app DB; broker remains explicitly guarded by require_isolated_test_broker_env().
+    from tests.isolated_app import make_isolated_test_config
+    cfg, _db_path = make_isolated_test_config(tmp_path, name='phase74_live.db')
+    cfg.STORAGE_ROOT = storage_root
+    cfg.CELERY_BROKER_URL = broker_url
+    cfg.CELERY_RESULT_BACKEND = result_backend
+    cfg.SQLALCHEMY_ENGINE_OPTIONS = {
         "connect_args": {"timeout": 30, "check_same_thread": False},
         "pool_pre_ping": True,
     }
+    app = create_app(config_class=cfg)
+    app.config["TESTING"] = True
+    app.config["STORAGE_ROOT"] = storage_root
+    app.config["CELERY_BROKER_URL"] = broker_url
+    app.config["CELERY_RESULT_BACKEND"] = result_backend
 
     # Diagnostic: test process uses isolated temp DB.
     assert app.config["SQLALCHEMY_DATABASE_URI"] == db_uri
@@ -378,13 +374,7 @@ def test_live_worker_cancel_managed_ffmpeg_subprocess(tmp_path):
                 logf.close()
             except Exception:
                 pass
-        try:
-            config_module.Config.SQLALCHEMY_DATABASE_URI = old_cfg_db
-            config_module.Config.STORAGE_ROOT = old_cfg_storage
-            config_module.Config.CELERY_BROKER_URL = old_cfg_broker
-            config_module.Config.CELERY_RESULT_BACKEND = old_cfg_backend
-        except Exception:
-            pass
+        # config was not globally mutated; no restore needed
         if old_snpro is None:
             os.environ.pop("SNPRO_TEST_TASKS", None)
         else:

@@ -10,8 +10,8 @@ from PIL import Image
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 import docx
-from app import create_app
-from extensions import db, limiter
+from tests.isolated_app import create_isolated_test_app
+from extensions import db
 import extensions
 from models import User, Job
 from unittest.mock import patch
@@ -20,15 +20,15 @@ has_ffmpeg = shutil.which("ffmpeg") is not None and shutil.which("ffprobe") is n
 skip_no_ffmpeg = pytest.mark.skipif(not has_ffmpeg, reason="ffmpeg and ffprobe required for video generation and processing")
 
 @pytest.fixture
-def app():
-    app = create_app()
-    app.config["TESTING"] = True
-    app.config["WTF_CSRF_ENABLED"] = False
-    app.config["RATELIMIT_ENABLED"] = False
+def app(tmp_path):
+    app, _db, limiter, _ = create_isolated_test_app(tmp_path, name='tools_e2e.db')
+    app.config.update({
+        "RATELIMIT_ENABLED": False,
+        "CELERY_ALWAYS_EAGER": True,
+        "CELERY_TASK_ALWAYS_EAGER": True,
+        "CELERY_RESULT_BACKEND": "rpc://",
+    })
     limiter.enabled = False
-    app.config["CELERY_ALWAYS_EAGER"] = True
-    app.config["CELERY_TASK_ALWAYS_EAGER"] = True
-    app.config["CELERY_RESULT_BACKEND"] = "rpc://"
 
     if extensions.celery:
         extensions.celery.conf.update(
@@ -40,6 +40,7 @@ def app():
     with app.app_context():
         db.create_all()
         yield app
+        db.session.remove()
         db.drop_all()
 
 @pytest.fixture
@@ -66,7 +67,7 @@ def auth_client(client, app):
 def tiny_fixtures(app):
     storage = app.config["STORAGE_ROOT"]
     os.makedirs(storage, exist_ok=True)
-    
+
     # 1. WAV audio (1s)
     wav_path = os.path.join(storage, "test.wav")
     with wave.open(wav_path, "w") as f:
@@ -126,7 +127,7 @@ def verify_job_success(client, app, validator=None):
             assert os.path.getsize(full_result_path) > 0, f"Result file {full_result_path} is empty"
             if validator:
                 validator(full_result_path)
-        
+
         res = client.get(f"/tools/job/{job.id}/download")
         assert res.status_code == 200, f"Download route for job {job.id} failed with {res.status_code}"
 

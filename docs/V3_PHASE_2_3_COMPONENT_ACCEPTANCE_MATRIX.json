@@ -1,0 +1,215 @@
+{
+  "phase": "2.3",
+  "date": "2027-01-01",
+  "repo": "D:\\Project\\from Github\\Sn_System\\SNPro_System",
+  "branch": "feature/snpro-v3-workspace",
+  "head": "dcf45a051630e527c52cb0a4603c001929eacbea",
+  "status": "READ_ONLY_AUDIT_NO_SOURCE_CHANGES",
+  "visual_inspection": "VISUAL_INSPECTION_UNAVAILABLE_HUMAN_REVIEW_REQUIRED",
+  "original_reference_match": "NOT_CLAIMED_REFERENCE_UNAVAILABLE",
+  "components": [
+    {
+      "id": "shell_sidebar",
+      "name": "Application shell / sidebar",
+      "status": "PARTIAL",
+      "evidence": [
+        "base.html sidebar/topbar structure present",
+        "geometry: desktop sidebar 264px fixed, mobile off-canvas (-264 -> 0)",
+        "Phase 2 nav links verified in prior runs"
+      ],
+      "gaps": [
+        "No image-verified visual polish signoff",
+        "Topbar selector not captured by audit script (measurement gap)",
+        "Full keyboard/focus obscuration audit not completed"
+      ],
+      "source_files": [
+        "app/templates/base.html",
+        "app/static/css/redesign.css",
+        "app/static/css/tokens.css"
+      ]
+    },
+    {
+      "id": "hero",
+      "name": "Welcome hero",
+      "status": "PARTIAL",
+      "evidence": [
+        "dashboard.html contains greeting/description/CTAs (#all-tools, tools.active_jobs)",
+        "geometry shows hero rendered at all tested viewports, no overflow"
+      ],
+      "gaps": [
+        "Visual hierarchy/illustration quality requires human review",
+        "No original-reference comparison"
+      ],
+      "source_files": [
+        "app/templates/main/dashboard.html",
+        "app/static/css/pages/dashboard.css"
+      ]
+    },
+    {
+      "id": "metrics",
+      "name": "Four dashboard metrics",
+      "status": "COMPLETE",
+      "evidence": [
+        "Real backend source: _dashboard_metrics() in app/main/routes.py",
+        "Metrics: available_tools=len(TOOLS), completed_today UTC (Job.status success updated_at today UTC), active_jobs pending/running/cancelling, needs_attention failure",
+        "Template renders 4 cards with labels/values/footers"
+      ],
+      "gaps": [
+        "No visual polish signoff",
+        "Zero/empty value visual state only code-reviewed"
+      ],
+      "source_files": [
+        "app/main/routes.py",
+        "app/templates/main/dashboard.html",
+        "app/static/css/pages/dashboard.css"
+      ]
+    },
+    {
+      "id": "tool_catalog",
+      "name": "Tool Catalog",
+      "status": "COMPLETE",
+      "evidence": [
+        "16 TOOLS registry rendered; 16/16 nav PASS in closure",
+        "Default 8/show all 16 disclosure with aria-expanded+aria-controls verified",
+        "Search/filter/category/reset/manual-clear behavior verified",
+        "Registry counts Video6 Audio4 Image3 Document3"
+      ],
+      "gaps": [
+        "Human visual review of card density/spacing/polish pending"
+      ],
+      "source_files": [
+        "app/main/routes.py",
+        "app/templates/main/dashboard.html",
+        "app/static/js/dashboard-filter.js",
+        "app/static/css/pages/dashboard.css"
+      ]
+    },
+    {
+      "id": "active_jobs",
+      "name": "Active Jobs",
+      "status": "PARTIAL",
+      "evidence": [
+        "Real user-scoped query in dashboard route (pending/running/cancelling)",
+        "Template has section/cards/empty-state structure (code-reviewed)"
+      ],
+      "gaps": [
+        "Geometry selector mismatch in audit script; section not measured",
+        "Populated real-state visual/interaction not re-verified in this phase",
+        "Empty/populated screenshots not all inspected by human"
+      ],
+      "source_files": [
+        "app/main/routes.py",
+        "app/templates/main/dashboard.html",
+        "app/static/css/pages/dashboard.css"
+      ]
+    },
+    {
+      "id": "recent_activity",
+      "name": "Recent Activity",
+      "status": "PARTIAL",
+      "evidence": [
+        "Real recent_jobs user-scoped query in dashboard route",
+        "Template includes history link and recent items (code-reviewed)"
+      ],
+      "gaps": [
+        "Not geometry-measured (selector mismatch)",
+        "Ordering/content hierarchy needs human visual review"
+      ],
+      "source_files": [
+        "app/main/routes.py",
+        "app/templates/main/dashboard.html",
+        "app/static/css/pages/dashboard.css"
+      ]
+    },
+    {
+      "id": "quick_start",
+      "name": "Quick Start",
+      "status": "PARTIAL",
+      "evidence": [
+        "Template contains 3-step quick start with real destinations (code-reviewed)"
+      ],
+      "gaps": [
+        "Not geometry-measured (selector mismatch)",
+        "Responsive wrapping/clarity needs human visual review"
+      ],
+      "source_files": [
+        "app/templates/main/dashboard.html",
+        "app/static/css/pages/dashboard.css"
+      ]
+    },
+    {
+      "id": "shared_visual_system",
+      "name": "Shared visual system / themes",
+      "status": "PARTIAL",
+      "evidence": [
+        "tokens.css/redesign.css/workflow.css/dashboard.css present",
+        "Dark/light theme persistence verified previously",
+        "No horizontal overflow across 8 viewports light/dark (geometry audit)"
+      ],
+      "gaps": [
+        "Contrast/focus-obscured/200% zoom not fully audited",
+        "Visual consistency needs human review"
+      ],
+      "source_files": [
+        "app/static/css/tokens.css",
+        "app/static/css/redesign.css",
+        "app/static/css/workflow.css",
+        "app/static/css/pages/dashboard.css"
+      ]
+    }
+  ],
+  "responsive": {
+    "viewports_tested": [
+      "1440x900",
+      "1280x800",
+      "1200x630",
+      "1024x768",
+      "768x1024",
+      "390x844",
+      "375x812",
+      "320x720"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "horizontal_overflow": "none_detected",
+    "mobile_nav_toggle": "#sidebarToggle (off-canvas -264px to 0px)",
+    "geometry_report": "qa-screenshots/v3/dashboard-audit-2-3/geometry_report.json"
+  },
+  "accessibility": {
+    "automated": "partial",
+    "manual": "not_completed",
+    "wcag_claim": "none",
+    "notes": [
+      "Disclosure aria-expanded/controls verified for catalog toggle",
+      "Command palette Ctrl+K verified",
+      "No full keyboard trap/focus-obscured/contrast/200% zoom/screen-reader audit"
+    ]
+  },
+  "defects": [
+    {
+      "priority": "P3",
+      "component": "audit_measurement",
+      "observation": "Geometry audit selectors for topbar/active_jobs/recent_activity/quick_start did not match actual DOM; sections not measured",
+      "expected": "Measurement selectors aligned to real IDs/classes",
+      "source": "qa-screenshots/v3/dashboard-audit-2-3/geometry_report.json (audit script)",
+      "recommendation": "Use actual section IDs/classes in next audit script; not a product defect"
+    },
+    {
+      "priority": "P3",
+      "component": "catalog_toggle",
+      "observation": "Toggle uses action label text swap (Show all tools/Show top 8) with aria-expanded; acceptable but could also expose stable name + state",
+      "expected": "Clear accessible name and state; currently functional",
+      "source": "app/templates/main/dashboard.html; app/static/js/dashboard-filter.js",
+      "recommendation": "Consider keeping stable accessible name pattern in future polish; not blocking"
+    }
+  ],
+  "recommendation_phase_2_4": [
+    "Perform human visual review of Phase 2.2/2.3 screenshots against Phase 1.3 provisional spec (no original reference claim).",
+    "Fix any visual spacing/hierarchy issues found in hero/metrics/catalog cards/active-jobs/recent-activity/quick-start.",
+    "Run focused a11y pass (focus-visible, contrast, 320px reflow, 200% zoom, skip link/focus order).",
+    "Add/confirm DOM IDs for active-jobs/recent-activity/quick-start geometry checks in audit scripts.",
+    "Only after visual/a11y signoff, proceed to broader remaining-page polish."
+  ]
+}

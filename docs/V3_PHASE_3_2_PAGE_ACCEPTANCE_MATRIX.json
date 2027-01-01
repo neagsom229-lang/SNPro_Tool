@@ -1,0 +1,38 @@
+{
+  "phase": "3.2",
+  "date": "2027-01-01",
+  "branch": "feature/snpro-v3-workspace",
+  "head": "dcf45a051630e527c52cb0a4603c001929eacbea",
+  "decision": "PARTIAL",
+  "pages": {
+    "profile": {
+      "route": "/profile",
+      "status": "PARTIAL",
+      "functional": "PASS",
+      "visual": "PENDING_HUMAN_REVIEW",
+      "notes": "Real current_user data. Username/email edit + optional password change. Current password required. Save/persist/validation verified. No cross-user target parameter."
+    },
+    "settings": {
+      "route": "/settings",
+      "status": "PARTIAL",
+      "functional": "PASS",
+      "visual": "PENDING_HUMAN_REVIEW",
+      "notes": "Only supported controls shown (theme localStorage via existing mechanism, profile/security/activity/support links, sign out). No fake toggles. Theme toggle/persistence verified."
+    }
+  },
+  "evidence": {
+    "baseline_manifest": "qa-screenshots/v3/workspace-phase-3-2/baseline/baseline_manifest.json",
+    "final_manifest": "qa-screenshots/v3/workspace-phase-3-2/final/final_manifest.json",
+    "verify_report": "qa-screenshots/v3/workspace-phase-3-2/final/verify_report.json"
+  },
+  "regression": {
+    "targeted": "48 passed in 51.65s",
+    "tier_a": "not rerun this phase (last recorded 187 passed, 2 skipped, 0 failed)"
+  },
+  "limitations": [
+    "No pixel visual inspection",
+    "No real email/OAuth delivery tests",
+    "No Tier A rerun in this phase",
+    "Settings are mostly navigation/theme; no server-side preference model"
+  ]
+}

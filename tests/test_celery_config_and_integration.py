@@ -1,23 +1,16 @@
 import os
 import sys
 import pytest
-from app import create_app
+from tests.isolated_app import create_isolated_test_app
 from extensions import make_celery
 from tests.celery_broker_isolation import assert_isolated_celery_broker, require_isolated_test_broker_env
 
 @pytest.fixture
-def celery_app():
+def celery_app(tmp_path):
     # Use explicit isolated broker/backend when provided (required for real publish tests).
     broker = os.environ.get("SNPRO_TEST_CELERY_BROKER_URL", "").strip()
     backend = os.environ.get("SNPRO_TEST_CELERY_RESULT_BACKEND", "").strip()
-    if broker and backend:
-        os.environ["CELERY_BROKER_URL"] = broker
-        os.environ["CELERY_RESULT_BACKEND"] = backend
-        import config as config_module
-        config_module.Config.CELERY_BROKER_URL = broker
-        config_module.Config.CELERY_RESULT_BACKEND = backend
-    app = create_app()
-    app.config["TESTING"] = True
+    app, _db, _limiter, _ = create_isolated_test_app(tmp_path, name='celery_cfg.db')
     if broker and backend:
         app.config["CELERY_BROKER_URL"] = broker
         app.config["CELERY_RESULT_BACKEND"] = backend
@@ -56,8 +49,10 @@ def test_celery_configuration_limits(celery_app):
     assert conf.worker_max_tasks_per_child == 50
     assert conf.worker_prefetch_multiplier == 1
 
+@pytest.mark.integration_redis
+@pytest.mark.integration_worker
 @pytest.mark.skipif(sys.platform == "win32", reason="Prefork pool and celery worker integration skipped on Windows")
-def test_celery_prefork_timeout_integration(celery_app):
+def test_celery_prefork_timeout_integration(celery_app, tmp_path_factory):
     import subprocess
     import time
     import os
@@ -83,7 +78,8 @@ def test_celery_prefork_timeout_integration(celery_app):
     sys.modules.pop("app.tools._test_tasks", None)
     from app.tools._test_tasks import task_test_prefork_timeout
 
-    app = create_app()
+    from tests.isolated_app import create_isolated_test_app
+    app, _db, _limiter, _ = create_isolated_test_app(tmp_path_factory.mktemp("celeryprefork"), name="prefork.db")
     app.config["TESTING"] = True
 
     env = {**os.environ, "SNPRO_TEST_TASKS": "1", "CELERY_BROKER_URL": broker_url, "CELERY_RESULT_BACKEND": result_backend}
@@ -126,7 +122,7 @@ def test_celery_prefork_timeout_integration(celery_app):
             job_id = job.id
 
         res = task_test_prefork_timeout.apply_async(args=(job_id,), queue="light")
-        
+
         start_t = time.time()
         failed = False
         while time.time() - start_t < 20:
@@ -139,7 +135,7 @@ def test_celery_prefork_timeout_integration(celery_app):
             time.sleep(1)
 
         stdout, stderr = proc.communicate(timeout=1) if proc.poll() is not None else ("", "")
-        
+
         with app.app_context():
             job = db.session.get(Job, job_id)
             assert job.status == "failure", f"Job status should be 'failure', got '{job.status}'. Worker stdout:\n{stdout}\nStderr:\n{stderr}"

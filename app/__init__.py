@@ -27,6 +27,35 @@ def create_app(config_class=Config):
     os.makedirs(app.config["STORAGE_ROOT"], exist_ok=True)
 
     # Init extensions
+    pytest_active = os.environ.get("SNPRO_PYTEST_ACTIVE") == "1"
+    isolated = bool(app.config.get("ISOLATED_TEST_DB"))
+    if pytest_active and not isolated:
+        raise RuntimeError("Unsafe test app creation: isolated test configuration is required during pytest")
+    if isolated:
+        uri = str(app.config.get("SQLALCHEMY_DATABASE_URI", ""))
+        root = str(app.config.get("ISOLATED_TEST_DB_ROOT", ""))
+        if not uri.startswith("sqlite:///"):
+            raise RuntimeError("Isolated test mode requires a local sqlite database URI")
+        if not root:
+            raise RuntimeError("Isolated test mode requires ISOLATED_TEST_DB_ROOT")
+        db_file = uri[len("sqlite:///"):]
+        if not db_file or db_file == ":memory:":
+            raise RuntimeError("Isolated test mode requires a file-backed SQLite database")
+        root_path = os.path.abspath(root)
+        db_path = os.path.abspath(db_file)
+        # block path traversal / symlink escape
+        root_real = os.path.realpath(root_path)
+        db_real = os.path.realpath(db_path)
+        if os.path.commonpath([db_real, root_real]) != root_real:
+            raise RuntimeError("Isolated test database must be inside the approved temp root")
+        if os.path.commonpath([db_path, root_path]) != root_path:
+            raise RuntimeError("Isolated test database must be inside the approved temp root")
+        default_db = os.path.abspath(os.path.join(BASE_DIR, "instance", "snpro.db"))
+        if db_path == default_db or db_real == os.path.realpath(default_db):
+            raise RuntimeError("Isolated test database cannot use the default application database")
+        # reject symlink DB file if it exists
+        if os.path.lexists(db_path) and os.path.islink(db_path):
+            raise RuntimeError("Isolated test database path must not be a symlink")
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)

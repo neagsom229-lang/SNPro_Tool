@@ -1,22 +1,19 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" data-theme="{{ theme | default('light') }}">
 <head>
   <meta charset="UTF-8">
   <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}SNPro — All-in-one media toolkit{% endblock %}</title>
+  <title>{% block title %}SNPro — Media Processing Workspace{% endblock %}</title>
 
-  <meta name="description" content="{% block meta_description %}SNPro: {{ tools_count }} tools, one streamlined toolkit. Boost your workflow.{% endblock %}">
-  <meta property="og:title" content="{% block og_title %}SNPro — Media Toolkit{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}The all-in-one platform for creators and professionals.{% endblock %}">
+  <meta name="description" content="{% block meta_description %}SNPro: {{ tools_count }} professional media tools in one private workspace.{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}SNPro — Media Processing Workspace{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Process video, audio, images, and documents in one premium workspace.{% endblock %}">
   <meta property="og:type" content="website">
   {% block og_extra %}{% endblock %}
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="{{ request.url }}">
 
-  <!-- Theme-aware mobile browser chrome: light/dark surface color, kept in
-       sync with the inline theme script below so there's no flash of the
-       wrong chrome color on load. -->
   <meta name="theme-color" content="#f2ede3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#10131c" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
@@ -24,9 +21,7 @@
   <link rel="icon" href="{{ static_url('favicon.ico') }}" sizes="any">
   <link rel="apple-touch-icon" href="{{ static_url('apple-touch-icon.png') }}">
 
-  <!-- Applies the saved/preferred theme before first paint, so there's no
-       flash of the wrong theme while the stylesheet is still loading. -->
-       <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <script nonce="{{ csp_nonce }}">
     (function() {
       const stored = localStorage.getItem('snpro-theme');
@@ -51,18 +46,9 @@
 <body class="{% if is_marketing %}marketing-body{% endif %}">
 
 <a href="#main-content" class="visually-hidden-focusable">Skip to main content</a>
-
-<!-- Slim top-of-page progress bar: gives form submissions and page
-     navigations a moment of visible feedback instead of the browser's own
-     (often invisible-on-fast-connections) loading indicator being the only
-     signal something is happening - a small but real "this feels responsive"
-     cue for a product with several multi-second upload/processing flows. -->
 <div id="routeProgress" class="route-progress" aria-hidden="true"></div>
 
 <div id="toastStack" class="toast-stack" role="alert" aria-live="polite" aria-atomic="true"></div>
-{# Capture flashes once so they can be rendered both as JS toasts and as a
-   plain no-JS fallback - calling get_flashed_messages() twice would consume
-   them on the first call and leave the second empty. #}
 {% set flash_msgs = get_flashed_messages(with_categories=true) %}
 <div id="flashSource" hidden>
   {% for category, message in flash_msgs %}
@@ -76,19 +62,16 @@
 </noscript>
 
 {% if is_marketing %}
-  {# Logged-out marketing page: slim sticky top nav, no app sidebar. #}
   {% include "partials/marketing_nav.html" %}
   <main id="main-content" class="marketing-main" role="main">
 {% else %}
 <div class="app-shell">
 
-  <!-- Mobile drawer backdrop -->
   <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
 
-  <!-- LEFT SIDEBAR -->
   <aside id="sidebar" class="app-sidebar" aria-label="Sidebar navigation">
     <div class="sidebar-brand">
-      <a class="brand-mark" href="{{ url_for('main.index') }}">
+      <a class="brand-mark" href="{{ url_for('main.index') }}" aria-label="SNPro home">
         <span class="dot" aria-hidden="true"></span>
         <span class="sidebar-brand-name">SNPro</span>
       </a>
@@ -106,7 +89,7 @@
           </a>
         </li>
         <li>
-          <a class="sidebar-link" title="All Tools" href="{{ (url_for('main.dashboard') ~ '#all-tools') if current_user.is_authenticated else url_for('main.index') ~ '#all-tools' }}">
+          <a class="sidebar-link" title="All Tools" href="{{ url_for('main.search') }}">
             <i class="bi bi-tools" aria-hidden="true"></i><span>All Tools</span>
           </a>
         </li>
@@ -116,13 +99,13 @@
       <p class="sidebar-group-label">ACTIVITY</p>
       <ul class="sidebar-list">
         <li>
-          <a class="sidebar-link" title="Recent Jobs" href="{{ url_for('main.dashboard') }}#recent-jobs">
-            <i class="bi bi-clock-history" aria-hidden="true"></i><span>Recent Jobs</span>
+          <a class="sidebar-link" title="Active Jobs" href="{{ url_for('tools.active_jobs') }}">
+            <i class="bi bi-activity" aria-hidden="true"></i><span>Active Jobs</span>
           </a>
         </li>
         <li>
-          <a class="sidebar-link" title="History" href="{{ url_for('tools.history') }}">
-            <i class="bi bi-list-ul" aria-hidden="true"></i><span>History</span>
+          <a class="sidebar-link" title="Job History" href="{{ url_for('tools.history') }}">
+            <i class="bi bi-clock-history" aria-hidden="true"></i><span>Job History</span>
           </a>
         </li>
       </ul>
@@ -155,25 +138,33 @@
 
     <div class="sidebar-footer">
       {% if current_user.is_authenticated %}
+        <div class="sidebar-account">
+          <span class="avatar-placeholder" aria-hidden="true">{{ current_user.username[:1] | upper }}</span>
+          <div class="sidebar-account-copy">
+            <strong>{{ current_user.username }}</strong>
+            <span>Personal workspace</span>
+          </div>
+        </div>
         <a class="sidebar-link" title="Sign out" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Sign out</span></a>
       {% else %}
         <p class="sidebar-footer-note">Sign in to run tools and track jobs.</p>
+        <a class="btn btn-accent btn-sm w-100" href="{{ url_for('auth.login') }}">Sign in</a>
       {% endif %}
     </div>
   </aside>
 
   <div class="app-main">
-    <!-- TOP HEADER -->
     <header class="app-header">
       <div class="app-header-left">
         <button id="sidebarToggle" class="icon-btn" type="button"
                 aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation">
           <i class="bi bi-list" aria-hidden="true"></i>
         </button>
-        <form class="header-search" role="search" action="{{ url_for('main.search', _external=False) }}" method="get">
+        <button id="commandPaletteTrigger" class="header-command" type="button" aria-haspopup="dialog" aria-controls="commandPalette" aria-label="Open search (Ctrl+K)">
           <i class="bi bi-search" aria-hidden="true"></i>
-          <input class="form-control" type="search" name="q" placeholder="Search tools…" aria-label="Search tools">
-        </form>
+          <span class="header-command-label">Search tools, jobs, pages...</span>
+          <kbd class="header-kbd" aria-hidden="true">Ctrl K</kbd>
+        </button>
       </div>
 
       <div class="app-header-right">
@@ -224,10 +215,6 @@
 {% if is_marketing %}
   {% include "partials/marketing_footer.html" %}
 {% else %}
-<!-- Back-to-top: only shown once the page has scrolled a bit (see script
-     below) - a small, expected affordance on longer pages like History or
-     the tool catalog, styled to match the theme-toggle button already
-     defined in style.css rather than introducing a new visual pattern. -->
 <button id="backToTop" class="theme-toggle back-to-top" type="button" aria-label="Back to top" hidden>
   <i class="bi bi-arrow-up" aria-hidden="true"></i>
 </button>
@@ -237,10 +224,8 @@
     <div class="row row-cols-1 row-cols-md-3 g-4 stagger">
       <div class="col">
         <p class="footer-heading display-font">SNPro</p>
-        <p class="text-dim">{{ tools_count }} tools, one streamlined toolkit. Built for creators and professionals.</p>
-        <small class="text-dim d-block mt-2">
-          &copy; {{ now.year if now is defined else 2026 }} SNPro. All rights reserved.
-        </small>
+        <p class="text-dim">{{ tools_count }} media tools in one private workspace.</p>
+        <small class="text-dim d-block mt-2">&copy; {{ now.year if now is defined else 2026 }} SNPro. All rights reserved.</small>
       </div>
       <div class="col">
         <p class="footer-heading display-font">Links</p>
@@ -262,6 +247,29 @@
 </footer>
   </div><!-- /.app-main -->
 </div><!-- /.app-shell -->
+
+{% if current_user.is_authenticated %}
+<!-- Command palette -->
+<div id="commandPalette" class="cmdk" hidden aria-hidden="true">
+  <div class="cmdk-backdrop" data-cmdk-close></div>
+  <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="cmdk-head">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <label class="visually-hidden" for="commandPaletteInput">Search</label>
+      <input id="commandPaletteInput" class="cmdk-input" type="search" placeholder="Search tools, jobs, pages..." autocomplete="off" spellcheck="false">
+      <kbd class="header-kbd" aria-hidden="true">Esc</kbd>
+    </div>
+    <div id="commandPaletteResults" class="cmdk-results" role="listbox" aria-label="Search results">
+      <div class="cmdk-empty">Type to search tools, pages, and your jobs.</div>
+    </div>
+    <div class="cmdk-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>Enter</kbd> open</span>
+      <span><kbd>Esc</kbd> close</span>
+    </div>
+  </div>
+</div>
+{% endif %}
 {% endif %}
 
 {% if is_marketing %}
@@ -275,6 +283,7 @@
 <script src="{{ static_url('js/dropzone.js') }}"></script>
 <script src="{{ static_url('js/auth.js') }}"></script>
 <script src="{{ static_url('js/sidebar.js') }}"></script>
+<script src="{{ static_url('js/command-palette.js') }}" defer></script>
 {% endif %}
 
 <script nonce="{{ csp_nonce }}">
@@ -285,77 +294,50 @@
       flashes.forEach(el => {
         const category = el.dataset.category || 'info';
         const message = el.textContent.trim();
-        if (message && window.showToast) {
-          window.showToast(message, category);
-        }
+        if (message && window.showToast) window.showToast(message, category);
       });
     }
   })();
 </script>
 
-<!-- Route-change progress bar: shows on any full-page form submission or
-     link navigation, hides itself automatically since a real page load
-     replaces the whole document anyway. Skips anchor links, new-tab
-     links, and links already handled by JS (data-no-progress) so it only
-     fires for actual navigations. -->
 <script nonce="{{ csp_nonce }}">
   (function() {
     const bar = document.getElementById('routeProgress');
     if (!bar) return;
-
     function start() {
-      bar.style.transition = 'none';
-      bar.style.width = '0%';
-      bar.style.opacity = '1';
-      // Force reflow so the transition below actually animates from 0%.
+      bar.style.transition = 'none'; bar.style.width = '0%'; bar.style.opacity = '1';
       void bar.offsetWidth;
-      bar.style.transition = 'width 8s cubic-bezier(0.16, 1, 0.3, 1)';
-      bar.style.width = '85%';
+      bar.style.transition = 'width 8s cubic-bezier(0.16, 1, 0.3, 1)'; bar.style.width = '85%';
     }
-
     document.addEventListener('submit', function(e) {
       const form = e.target;
-      if (form instanceof HTMLFormElement && !form.hasAttribute('data-no-progress')) {
-        start();
-      }
+      if (form instanceof HTMLFormElement && !form.hasAttribute('data-no-progress')) start();
     }, true);
-
     document.addEventListener('click', function(e) {
       const link = e.target.closest('a[href]');
       if (!link || link.hasAttribute('data-no-progress') || link.target === '_blank') return;
       const href = link.getAttribute('href');
       if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return; // opening in new tab/window
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       start();
     }, true);
-
     window.addEventListener('pageshow', function() {
-      bar.style.transition = 'none';
-      bar.style.width = '0%';
-      bar.style.opacity = '0';
+      bar.style.transition = 'none'; bar.style.width = '0%'; bar.style.opacity = '0';
     });
   })();
 </script>
 
-<!-- Back-to-top visibility + smooth scroll -->
 <script nonce="{{ csp_nonce }}">
   (function() {
     const btn = document.getElementById('backToTop');
     if (!btn) return;
-
     let ticking = false;
     window.addEventListener('scroll', function() {
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(function() {
-        btn.hidden = window.scrollY < 480;
-        ticking = false;
-      });
+      requestAnimationFrame(function() { btn.hidden = window.scrollY < 480; ticking = false; });
     });
-
-    btn.addEventListener('click', function() {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    btn.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   })();
 </script>
 

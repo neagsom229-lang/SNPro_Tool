@@ -1,0 +1,16 @@
+{
+  "phase": "4",
+  "source": "qa-screenshots/v3/phase-4/route_inventory_raw.json (56 rules)",
+  "notes": "Classification based on source inspection of blueprints; not every route dynamically pen-tested.",
+  "high_risk_controls": [
+    {"route": "/admin/*", "auth": "login_required+admin_required", "csrf": "POST toggle-admin requires CSRF+confirm", "status": "PASS_AUDITED"},
+    {"route": "/tools/job/<id>/*", "auth": "login_required + owner check (job.user_id==current_user.id) abort(403)", "csrf": "POST cancel/delete require CSRF", "status": "PASS_AUDITED"},
+    {"route": "/tools/history /tools/active", "auth": "login_required; queries scoped to current_user.id", "csrf": "n/a GET", "status": "PASS_AUDITED"},
+    {"route": "/profile", "auth": "login_required; current_user only (no target id)", "csrf": "POST CSRF", "status": "PASS_AUDITED"},
+    {"route": "/settings", "auth": "login_required", "csrf": "n/a", "status": "PASS_AUDITED"},
+    {"route": "/search", "auth": "PUBLIC (catalog-only)", "csrf": "n/a", "status": "PASS_WITH_POLICY"},
+    {"route": "/api/command-search", "auth": "login_required", "csrf": "n/a GET", "status": "PASS_AUDITED"},
+    {"route": "/auth/*", "auth": "mixed (login/register public; logout/login-protected flows)", "csrf": "forms CSRF-protected", "status": "PASS_EXISTING_TESTS"}
+  ],
+  "not_fully_tested": ["all tool POST processing paths with real files for all 16 tools", "rate limit behavior under load", "websocket/sse abuse cases", "full upload fuzzing"]
+}

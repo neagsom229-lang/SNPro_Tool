@@ -1,0 +1,86 @@
+{
+  "phase": "3.1.1",
+  "date": "2027-01-01",
+  "mode": "READ_ONLY_AUDIT",
+  "branch": "feature/snpro-v3-workspace",
+  "head": "dcf45a051630e527c52cb0a4603c001929eacbea",
+  "checks": {
+    "search_route": {
+      "route": "/search",
+      "endpoint": "main.search",
+      "auth_required": "NO (public; catalog-only data, no user data exposed)",
+      "status": "PASS_WITH_NOTE",
+      "evidence": {
+        "unauth_status": 200,
+        "normal_status": 200,
+        "query_status": 200,
+        "empty_query_status": 200,
+        "invalid_category_status": 200,
+        "invalid_category_fallback": "falls back to All (16 cards shown; active=All)",
+        "special_chars_escaped": true,
+        "raw_script_literal_present": false,
+        "long_query_300_status": 200
+      }
+    },
+    "all_tools_destinations": {
+      "total": 16,
+      "ok_200_with_h1_and_form": 16,
+      "status": "PASS"
+    },
+    "command_palette": {
+      "ctrl_k_opens": true,
+      "escape_closes": true,
+      "search_returns_results": true,
+      "all_tools_destination": "/search",
+      "status": "PASS"
+    },
+    "active_jobs": {
+      "route": "/tools/active",
+      "auth_required": true,
+      "user_scoped_query": true,
+      "other_user_leak": false,
+      "populated_rows_observed": 1,
+      "attention_filter_rows_observed": 10,
+      "status": "PASS"
+    },
+    "history": {
+      "route": "/tools/history",
+      "auth_required": true,
+      "user_scoped_query": true,
+      "other_user_leak": false,
+      "page1_rows": 15,
+      "page2_rows": 6,
+      "page99_rows": 0,
+      "combined_filter_search_rows": 1,
+      "long_query_status": 200,
+      "status": "PASS"
+    },
+    "job_endpoint_ownership": {
+      "job_view_get_other_user": 403,
+      "status_json_get_other_user": 403,
+      "events_get_other_user": 403,
+      "download_get_other_user": 403,
+      "preview_get_other_user": 403,
+      "subtitles_get_other_user": 403,
+      "cancel_post_other_user_no_csrf": 400,
+      "delete_post_other_user_no_csrf": 400,
+      "missing_job": 404,
+      "invalid_id": 404,
+      "owner_job_view": 200,
+      "owner_status_json": 200,
+      "status": "PASS_WITH_NOTE",
+      "note": "GET-sensitive endpoints all 403 for non-owner. POST cancel/delete returned 400 when sent without CSRF token (CSRF guard triggered). Code inspection confirms ownership check exists in handlers before mutation; ownership-denial path for POST not separately exercised with valid CSRF in this audit."
+    },
+    "csrf": {
+      "global_protect": "enabled (WTF_CSRF_ENABLED True in app config)",
+      "forms_include_token": "observed in templates",
+      "post_without_csrf": "rejected (400)",
+      "status": "PASS"
+    }
+  },
+  "tests": {
+    "targeted": "67 passed, 8 deselected, 1 warning in 19.28s",
+    "tier_a_last_recorded": "187 passed, 2 skipped, 0 failed, 2095 warnings in 184.76s (Phase 3.1 run; not rerun during read-only audit)"
+  },
+  "overall": "PARTIAL"
+}

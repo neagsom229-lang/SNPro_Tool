@@ -1,20 +1,20 @@
 import pytest
 from bs4 import BeautifulSoup
-from app import create_app
-from extensions import db, limiter
+from tests.isolated_app import create_isolated_test_app
+from extensions import db
 import extensions
 from models import User, Job
 
 @pytest.fixture
-def app():
-    app = create_app()
-    app.config["TESTING"] = True
-    app.config["WTF_CSRF_ENABLED"] = False
-    app.config["RATELIMIT_ENABLED"] = False
+def app(tmp_path):
+    app, _db, limiter, _ = create_isolated_test_app(tmp_path, name='pages_batch1.db')
+    app.config.update({
+        "RATELIMIT_ENABLED": False,
+        "CELERY_ALWAYS_EAGER": True,
+        "CELERY_TASK_ALWAYS_EAGER": True,
+        "CELERY_RESULT_BACKEND": "rpc://",
+    })
     limiter.enabled = False
-    app.config["CELERY_ALWAYS_EAGER"] = True
-    app.config["CELERY_TASK_ALWAYS_EAGER"] = True
-    app.config["CELERY_RESULT_BACKEND"] = "rpc://"
 
     if extensions.celery:
         extensions.celery.conf.update(
@@ -30,6 +30,7 @@ def app():
         db.session.add(user)
         db.session.commit()
         yield app
+        db.session.remove()
         db.drop_all()
 
 @pytest.fixture
@@ -79,7 +80,7 @@ def test_pages_batch1_batch_assertions(client, auth_client, app):
     for page in pages:
         res = auth_client.get(page)
         assert res.status_code == 200, f"Page {page} failed with {res.status_code}"
-        
+
         csp = res.headers.get("Content-Security-Policy", "")
         nonce = ""
         if "nonce-" in csp:

@@ -1,7 +1,7 @@
 import os
 import pytest
 from bs4 import BeautifulSoup
-from app import create_app
+from tests.isolated_app import create_isolated_test_app
 from extensions import db
 from models import User, Job
 
@@ -38,18 +38,10 @@ ALL_ROUTES = [
 PUBLIC_ROUTES = {"/", "/about", "/auth/login", "/auth/register", "/auth/forgot-password"}
 
 @pytest.fixture(scope="session")
-def app():
-    db_path = os.path.abspath("test_pages_suite.db")
-    if os.path.exists(db_path):
-        os.remove(db_path)
-
-    app = create_app()
-    app.config.update({
-        "TESTING": True,
-        "SQLALCHEMY_DATABASE_URI": f"sqlite:///{db_path}",
-        "WTF_CSRF_ENABLED": False,
-        "SECRET_KEY": "test-secret",
-    })
+def app(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("pages")
+    app, _db, _limiter, db_path = create_isolated_test_app(tmp, name="test_pages_suite.db")
+    app.config.update({"SECRET_KEY": "test-secret"})
 
     with app.app_context():
         db.create_all()
@@ -59,14 +51,12 @@ def app():
         job = Job(id=1, user_id=1, tool="qr_code", status="success", progress=100, message="Done")
         db.session.add(job)
         db.session.commit()
-        yield app
-        db.drop_all()
-
-    if os.path.exists(db_path):
-        try:
+    yield app
+    try:
+        if db_path.exists():
             os.remove(db_path)
-        except OSError:
-            pass
+    except OSError:
+        pass
 
 @pytest.mark.parametrize("route", ALL_ROUTES)
 def test_page_compliance(app, route):

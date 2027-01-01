@@ -3,7 +3,7 @@
 {% block extra_head %}
   <link rel="stylesheet" href="{{ static_url('css/pages/tool.css') }}">
 {% endblock %}
-{% block title %}History — SNPro{% endblock %}
+{% block title %}Job History - SNPro{% endblock %}
 {% block content %}
 
 <div class="history-workspace">
@@ -60,17 +60,17 @@
           <tbody>
             {% for job in pagination.items %}
             <tr class="hist-row" data-job-row="{{ job.id }}" data-live="{{ '1' if job.status in ('pending', 'running', 'cancelling') else '0' }}">
-              <td class="hist-job">
+              <td class="hist-job" data-label="Job">
                 <a href="{{ url_for('tools.job_view', job_id=job.id) }}" class="text-decoration-none">
                   <strong>{{ job.tool.replace('_',' ').replace('-',' ')|title }}</strong>
                 </a>
                 <span class="hist-filename">{{ job.input_label or '—' }}</span>
               </td>
-              <td class="hist-date">{{ job.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</td>
-              <td>
+              <td class="hist-date" data-label="Date">{{ job.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</td>
+              <td data-label="Status">
                 <span id="historyStatus-{{ job.id }}" class="status-pill {{ job.status }}">{{ {'pending':'Queued','running':'Processing','success':'Completed','failure':'Failed','cancelled':'Cancelled','cancelling':'Cancelling'}.get(job.status, job.status) }}</span>
               </td>
-              <td class="text-end hist-actions">
+              <td class="text-end hist-actions" data-label="Actions">
                 {% if job.status == 'success' and job.result_path %}
                 <a href="{{ url_for('tools.job_download', job_id=job.id) }}" class="btn btn-sm btn-outline-snpro" title="Download result" aria-label="Download result">
                   <i class="bi bi-download" aria-hidden="true"></i>

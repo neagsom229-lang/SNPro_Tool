@@ -1,0 +1,53 @@
+{
+  "phase": "3.2.1",
+  "date": "2027-01-01",
+  "mode": "READ_ONLY_AUDIT",
+  "branch": "feature/snpro-v3-workspace",
+  "head": "dcf45a051630e527c52cb0a4603c001929eacbea",
+  "checks": {
+    "profile_route": {
+      "auth_required": true,
+      "ownership": "current_user only; no target user id parameter",
+      "csrf_missing": 400,
+      "csrf_invalid": 400,
+      "wrong_current_password_rejected": true,
+      "valid_save_persisted": true,
+      "cross_user_tamper_admin_field_applied": false,
+      "cross_user_other_profile_changed": false,
+      "status": "PASS"
+    },
+    "email_username_validation": {
+      "duplicate_email_conflict_preserves_original": true,
+      "username_update_persisted": true,
+      "email_update_persisted": true,
+      "status": "PASS_WITH_LIMITS",
+      "note": "Basic conflict/required-field behavior verified; exhaustive boundary/charset matrix not fully enumerated."
+    },
+    "password_change": {
+      "old_password_invalid_after_change": true,
+      "new_password_works": true,
+      "short_password_rejected": true,
+      "confirmation_mismatch_rejected": true,
+      "status": "PASS"
+    },
+    "settings": {
+      "theme_toggle_present": true,
+      "system_default_present": true,
+      "localstorage_key": "snpro-theme",
+      "persistence_after_reload": true,
+      "server_side_fake_settings": false,
+      "status": "PASS"
+    },
+    "screenshots": {
+      "baseline_manifest_verified": "8/8",
+      "final_manifest_verified": "7/7",
+      "status": "PASS_WITH_NOTE",
+      "note": "POST_IMPLEMENTATION_EVIDENCE baseline/final sets are not 1:1 for every state; human visual review still required."
+    }
+  },
+  "tests": {
+    "targeted_phase_3_2": "48 passed in 51.65s",
+    "tier_a_full": "187 passed, 2 skipped, 0 failed, 2143 warnings in 440.81s (0:07:20)"
+  },
+  "overall": "PASS"
+}

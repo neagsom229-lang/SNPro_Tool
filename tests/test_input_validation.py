@@ -2,16 +2,14 @@ import io
 import os
 import re
 import pytest
-from app import create_app
+from tests.isolated_app import create_isolated_test_app
 from extensions import db
 from models import User, Job
 
 @pytest.fixture
-def app():
-    app = create_app()
+def app(tmp_path):
+    app, _db, _limiter, _ = create_isolated_test_app(tmp_path, name='input_validation.db')
     app.config.update({
-        "TESTING": True,
-        "WTF_CSRF_ENABLED": False,
         "RATELIMIT_ENABLED": False,
         "CELERY_ALWAYS_EAGER": True,
     })
@@ -22,6 +20,7 @@ def app():
         db.session.add(user)
         db.session.commit()
         yield app
+        db.session.remove()
         db.drop_all()
 
 @pytest.fixture
@@ -37,7 +36,6 @@ def auth_client(client, app):
         sess["_user_id"] = str(user_id)
         sess["_fresh"] = True
     return client
-
 def test_upload_zero_byte(app, auth_client):
     storage_root = app.config["STORAGE_ROOT"]
     os.makedirs(storage_root, exist_ok=True)

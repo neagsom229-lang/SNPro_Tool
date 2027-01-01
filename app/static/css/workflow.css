@@ -245,6 +245,7 @@
   color: var(--text-dim);
 }
 .tool-actionbar-note i { color: var(--ok-text); }
+.tool-actionbar-sub { font-size: .78rem; color: var(--text-dim); margin-top: .2rem; padding-left: 1.25rem; }
 .tool-submit {
   min-height: 46px;
   padding-inline: 1.35rem;

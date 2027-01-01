@@ -1,24 +1,44 @@
-﻿{% extends "base.html" %}
-
-{% block title %}{{ title }} · SNPro{% endblock %}
-
+{% extends "base.html" %}
+{% block title %}{{ title }} — SNPro{% endblock %}
 {% block content %}
 <div class="account-workspace">
+  <header class="page-header">
+    <div class="page-header-copy">
+      <p class="page-eyebrow">SNPro</p>
+      <h1 class="page-title">{{ title }}</h1>
+      <p class="page-subtitle">{% if kind == 'contact' %}Get help with your SNPro workspace and account.{% elif kind == 'legal' %}Important information about using SNPro.{% else %}Information about SNPro.{% endif %}</p>
+    </div>
+  </header>
+
   <div class="card-snpro p-4 p-md-5">
-    <div class="hero-index">SNPro</div>
-    <h1 class="h3 mb-3">{{ title }}</h1>
-    <p class="lead text-body-secondary">{{ content }}</p>
+    <div class="page-prose">
+      <p class="lead text-body-secondary">{{ content }}</p>
 
-    {% if kind == 'contact' %}
-      <p class="small text-body-secondary">For support, use your account's <a href="{{ url_for('main.settings') }}">Settings → Support</a>. (Contact details are not fabricated here.)</p>
-    {% elif kind == 'legal' %}
-      <div class="alert alert-warning small" role="note">
-        <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-        <strong>Placeholder.</strong> This page is a layout placeholder. The actual {{ title|lower }} wording must be provided and reviewed by the owner/legal before publication. No legal terms, privacy practices, or company details are invented here.
+      {% if kind == 'contact' %}
+        <div class="mt-4 p-3 rounded-3 support-callout">
+          <h2 class="h6 mb-2">Workspace support</h2>
+          {% if current_user.is_authenticated %}
+            <p class="mb-2 text-body-secondary">For account or workspace help, open Settings while signed in.</p>
+            <a class="btn btn-outline-snpro btn-sm" href="{{ url_for('main.settings') }}"><i class="bi bi-gear me-1" aria-hidden="true"></i>Open Settings</a>
+          {% else %}
+            <p class="mb-2 text-body-secondary">Sign in to access your account settings and workspace support options.</p>
+            <div class="d-flex gap-2 flex-wrap">
+              <a class="btn btn-outline-snpro btn-sm" href="{{ url_for('auth.login') }}"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Sign in</a>
+              <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('auth.register') }}">Create account</a>
+            </div>
+          {% endif %}
+        </div>
+      {% elif kind == 'legal' %}
+        <div class="alert alert-warning small mt-4" role="note">
+          <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+          <strong>Placeholder content.</strong> This page is a layout placeholder. Final {{ title|lower }} wording must be provided and reviewed by the owner/legal team before publication.
+        </div>
+      {% endif %}
+
+      <div class="mt-4">
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-snpro btn-sm"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to home</a>
       </div>
-    {% endif %}
-
-    <a href="{{ url_for('main.index') }}" class="small">← Home</a>
+    </div>
   </div>
 </div>
 {% endblock %}

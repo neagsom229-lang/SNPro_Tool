@@ -1,0 +1,136 @@
+{
+  "phase": "5",
+  "total": 16,
+  "real_execution_pass": 2,
+  "mocked_only_or_not_tested": 14,
+  "tools": [
+    {
+      "id": "video_downloader",
+      "name": "Video Downloader",
+      "class": "REQUIRES_EXTERNAL_API",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "Requires network/yt-dlp remote source; external."
+    },
+    {
+      "id": "speech_to_text",
+      "name": "Speech to Text",
+      "class": "REQUIRES_MODEL_ASSET",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "Requires speech model/runtime; not executed with real model."
+    },
+    {
+      "id": "video_to_frames",
+      "name": "Video to Frames",
+      "class": "LOCAL_EXECUTABLE",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "ffmpeg/media deps required; not executed in this phase."
+    },
+    {
+      "id": "pdf_to_word",
+      "name": "PDF to Word",
+      "class": "LOCAL_EXECUTABLE",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "Local conversion path; no real execution evidence this phase."
+    },
+    {
+      "id": "images_to_video",
+      "name": "Images to Video",
+      "class": "REQUIRES_MODEL_ASSET",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "heavy/media/AI deps; blocked."
+    },
+    {
+      "id": "qr_code",
+      "name": "QR Code Generator",
+      "class": "LOCAL_EXECUTABLE",
+      "real": "REAL_EXECUTION_PASS",
+      "output": "VALIDATED",
+      "notes": "Real local execution/output evidence from Phase 0.5 targeted e2e (isolated)."
+    },
+    {
+      "id": "text_to_speech",
+      "name": "Text to Speech",
+      "class": "REQUIRES_EXTERNAL_API",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "gTTS/provider network in real mode."
+    },
+    {
+      "id": "background_remover",
+      "name": "AI Background Remover",
+      "class": "REQUIRES_MODEL_ASSET",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "Model/runtime required."
+    },
+    {
+      "id": "background_replacer",
+      "name": "AI Background Replacer",
+      "class": "REQUIRES_MODEL_ASSET",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "Model/runtime required."
+    },
+    {
+      "id": "photo_repair",
+      "name": "Photo Repair",
+      "class": "REQUIRES_MODEL_ASSET",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "Heavy model required."
+    },
+    {
+      "id": "audio_remover",
+      "name": "Audio Remover",
+      "class": "LOCAL_EXECUTABLE",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "ffmpeg path; not executed."
+    },
+    {
+      "id": "video_enhancer",
+      "name": "Video Enhancer",
+      "class": "REQUIRES_MODEL_ASSET",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "Heavy ffmpeg/model."
+    },
+    {
+      "id": "speech_translator",
+      "name": "Speech Translator",
+      "class": "REQUIRES_EXTERNAL_API",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "AI pipeline/external services."
+    },
+    {
+      "id": "combine_pdf",
+      "name": "Combine to PDF",
+      "class": "LOCAL_EXECUTABLE",
+      "real": "REAL_EXECUTION_PASS",
+      "output": "VALIDATED",
+      "notes": "Real local execution/output evidence from Phase 0.5 targeted e2e (isolated)."
+    },
+    {
+      "id": "video_speech_translator",
+      "name": "Video Speech Translator",
+      "class": "REQUIRES_EXTERNAL_API",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "AI pipeline/external services."
+    },
+    {
+      "id": "auto_edit_video",
+      "name": "Auto-Edit Video",
+      "class": "REQUIRES_MODEL_ASSET",
+      "real": "NOT_TESTED",
+      "output": "NOT_TESTED",
+      "notes": "Heavy/media/AI deps."
+    }
+  ]
+}

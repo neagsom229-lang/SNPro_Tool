@@ -1,7 +1,5 @@
 {% extends "base.html" %}
-
-{% block title %}{{ title or 'Settings' }} · SNPro{% endblock %}
-
+{% block title %}{{ title or 'Settings' }} - SNPro{% endblock %}
 {% block content %}
 {% if title or content %}
   {# Static content pages (Contact/Terms/Privacy) reuse this template #}
@@ -17,53 +15,49 @@
     <div class="page-header-copy">
       <p class="page-eyebrow">Account</p>
       <h1 class="page-title">Settings</h1>
-      <p class="page-subtitle">Manage your account and preferences.</p>
+      <p class="page-subtitle">Manage appearance and account access. Only settings supported by this workspace are shown.</p>
     </div>
   </header>
 
   <div class="settings-grid">
-    <!-- Appearance -->
-    <section class="card-snpro p-4" aria-label="Appearance">
-      <h2 class="h6 mb-2"><i class="bi bi-palette me-2" aria-hidden="true"></i>Appearance</h2>
-      <p class="text-dim small">Light, dark, or system preference. Choice is saved on this device.</p>
+    <section class="card-snpro p-4" aria-labelledby="appearanceHeading">
+      <h2 class="h6 mb-2" id="appearanceHeading"><i class="bi bi-palette me-2" aria-hidden="true"></i>Appearance</h2>
+      <p class="text-dim small">Theme preference is saved on this device using the existing workspace theme setting.</p>
       <div class="d-flex gap-2 flex-wrap">
         <button type="button" class="btn btn-outline-snpro btn-sm" data-theme-toggle aria-label="Toggle light or dark theme"><i class="bi bi-circle-half" aria-hidden="true"></i> Toggle theme</button>
         <button type="button" class="btn btn-outline-snpro btn-sm" data-theme-system aria-label="Use system default theme"><i class="bi bi-laptop" aria-hidden="true"></i> Use system default</button>
       </div>
+      <p class="text-dim small mt-3 mb-0">Applies to the current browser/device.</p>
     </section>
 
-    <!-- Account security -->
-    <section class="card-snpro p-4" aria-label="Account security">
-      <h2 class="h6 mb-2"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Account security</h2>
-      <p class="text-dim small">Change your password. Current password is required; CSRF-protected; server re-validates.</p>
+    <section class="card-snpro p-4" aria-labelledby="securityHeading">
+      <h2 class="h6 mb-2" id="securityHeading"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Account security</h2>
+      <p class="text-dim small">Password changes are handled on Profile. Current password is required and the form is CSRF-protected.</p>
       <a href="{{ url_for('main.profile') }}" class="btn btn-outline-snpro btn-sm">Manage password</a>
     </section>
 
-    <!-- Profile -->
-    <section class="card-snpro p-4" aria-label="Profile">
-      <h2 class="h6 mb-2"><i class="bi bi-person me-2" aria-hidden="true"></i>Profile</h2>
-      <p class="text-dim small">Update your username, email, or password.</p>
-      <a href="{{ url_for('main.profile') }}" class="btn btn-outline-snpro btn-sm">Go to Profile</a>
+    <section class="card-snpro p-4" aria-labelledby="profileHeading">
+      <h2 class="h6 mb-2" id="profileHeading"><i class="bi bi-person me-2" aria-hidden="true"></i>Profile</h2>
+      <p class="text-dim small">Update your username, email, or password from your profile page.</p>
+      <a href="{{ url_for('main.profile') }}" class="btn btn-outline-snpro btn-sm">Open profile</a>
     </section>
 
-    <!-- Activity / history -->
-    <section class="card-snpro p-4" aria-label="Activity">
-      <h2 class="h6 mb-2"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Activity</h2>
-      <p class="text-dim small">View past jobs and download results.</p>
+    <section class="card-snpro p-4" aria-labelledby="activityHeading">
+      <h2 class="h6 mb-2" id="activityHeading"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Activity</h2>
+      <p class="text-dim small">Review job history and download completed results.</p>
       <a href="{{ url_for('tools.history') }}" class="btn btn-outline-snpro btn-sm">View history</a>
     </section>
 
-    <!-- Support -->
-    <section class="card-snpro p-4" aria-label="Support">
-      <h2 class="h6 mb-2"><i class="bi bi-headset me-2" aria-hidden="true"></i>Support</h2>
-      <p class="text-dim small">Need help?</p>
+    <section class="card-snpro p-4" aria-labelledby="supportHeading">
+      <h2 class="h6 mb-2" id="supportHeading"><i class="bi bi-headset me-2" aria-hidden="true"></i>Support</h2>
+      <p class="text-dim small">Get help or contact the team.</p>
       <a href="{{ url_for('main.contact') }}" class="btn btn-outline-snpro btn-sm">Contact support</a>
     </section>
   </div>
 
   <hr class="my-4">
   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <span class="text-dim small">Logged in as <strong>{{ current_user.username }}</strong></span>
+    <span class="text-dim small">Signed in as <strong>{{ current_user.username }}</strong></span>
     <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm">Sign out</a>
   </div>
 </div>
