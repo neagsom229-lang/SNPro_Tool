@@ -123,8 +123,10 @@ def test_toggle_admin_csrf_enforced_when_enabled(tmp_path):
         admin.set_password("Password123!")
         u2 = User(username="user2", email="u2@example.com", is_verified=True, is_admin=False)
         u2.set_password("Password123!")
-        db.session.add_all([admin, u2]); db.session.commit()
-        uid_admin = admin.id; uid_u2 = u2.id
+        db.session.add_all([admin, u2])
+        db.session.commit()
+        uid_admin = admin.id
+        uid_u2 = u2.id
     c = app.test_client()
     with c.session_transaction() as sess:
         sess["_user_id"] = str(uid_admin)

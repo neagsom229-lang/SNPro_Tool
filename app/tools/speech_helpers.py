@@ -295,7 +295,11 @@ def _load_argos_translator(from_code: str, to_code: str):
     if not model_path:
         return None
     try:
-        import ctranslate2, sentencepiece as spm, zipfile, tempfile, shutil, json
+        import ctranslate2
+        import sentencepiece as spm
+        import zipfile
+        import tempfile
+        import shutil
     except Exception as e:
         logger.warning("Argos local translation unavailable (missing deps): %s", e)
         return None
@@ -305,7 +309,6 @@ def _load_argos_translator(from_code: str, to_code: str):
             z.extractall(tmp)
         # find model dir (contains model/ and sentencepiece.model)
         # common layouts: <root>/model + <root>/sentencepiece.model OR nested
-        root = tmp
         # locate sentencepiece.model
         sp_path = None
         model_dir = None
@@ -334,7 +337,8 @@ def _load_argos_translator(from_code: str, to_code: str):
 def _argos_package_license_note(model_path: str):
     # Best-effort: read metadata.json from package
     try:
-        import zipfile, json
+        import json
+        import zipfile
         with zipfile.ZipFile(model_path, 'r') as z:
             # metadata may be at root or nested
             names = z.namelist()
@@ -375,10 +379,14 @@ def _translate_with_argos_local(text: str, target_lang: str, source_lang: Option
             cur = []
             cur_len = 0
             for w in words:
-                cur.append(w); cur_len += len(w)+1
+                cur.append(w)
+                cur_len += len(w) + 1
                 if cur_len >= 400:
-                    final_chunks.append(' '.join(cur)); cur=[]; cur_len=0
-            if cur: final_chunks.append(' '.join(cur))
+                    final_chunks.append(' '.join(cur))
+                    cur = []
+                    cur_len = 0
+            if cur:
+                final_chunks.append(' '.join(cur))
     out_parts = []
     for chunk in final_chunks:
         tokens = sp.encode(chunk, out_type=str)
@@ -485,7 +493,8 @@ _SAPI_LANG_TO_CULTURE = {
 
 def list_windows_sapi_voices():
     """Return installed Windows SAPI voices via .NET System.Speech (offline, no deps)."""
-    import subprocess, json
+    import json
+    import subprocess
     ps = r"""
 Add-Type -AssemblyName System.Speech
 $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
@@ -525,7 +534,9 @@ def _select_sapi_voice(lang_code: str, voices=None):
 
 def synthesize_with_windows_sapi(text: str, lang_code: str, output_path: str) -> str:
     """Genuine offline TTS using Windows System.Speech (SAPI5). Outputs MP3."""
-    import subprocess, json, tempfile
+    import json
+    import subprocess
+    import tempfile
 
     voices = list_windows_sapi_voices()
     voice = _select_sapi_voice(lang_code, voices)

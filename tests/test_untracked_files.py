@@ -24,7 +24,7 @@ def test_no_untracked_files_left_behind(git_untracked_baseline):
 
 def test_untracked_hygiene_detects_new_files_only(tmp_path):
     # Simulate an isolated repo with a pre-existing untracked file (baseline) and a newly created file.
-    import subprocess, os
+    import subprocess
     repo = tmp_path / "repo"
     repo.mkdir()
     subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True, text=True)

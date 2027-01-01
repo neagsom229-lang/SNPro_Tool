@@ -81,7 +81,8 @@ def test_video_downloader_direct_mp4_real_download(tmp_path):
     from models import Job
     with app.app_context():
         job = Job(user_id=uid, tool="video_download", input_label=url[:120], status="pending", message="Queued")
-        db.session.add(job); db.session.commit()
+        db.session.add(job)
+        db.session.commit()
         job_id = job.id
         out_dir = os.path.join(app.config["STORAGE_ROOT"], str(uid), "outputs", "video_download", str(job_id))
         os.makedirs(out_dir, exist_ok=True)
