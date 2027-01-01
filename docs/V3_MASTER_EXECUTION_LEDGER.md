@@ -69,3 +69,13 @@
 - Speech Translator / Video Speech Translator: blocked (translation+TTS deps).
 - Video Downloader: blocked (no approved SNPRO_TEST_VIDEO_URL).
 - Tier A unchanged: 196 passed, 2 skipped, 0 failed, 0 warnings.
+
+
+## 2026-04-04 Four-tool completion pass (local, uncommitted)
+- Baseline preserved: `6594d7c0e07a56ae56c7b58b98baf4118ef0e3b0` on `feature/snpro-v3-workspace`; no commit/push.
+- Text to Speech: REAL_LOCAL_PASS. Local offline Windows SAPI (en-US David/Zira) wired into route/helper; real mp3 generated/validated (ffprobe+Whisper). No ElevenLabs calls.
+- Video Downloader: REAL_LOCAL_PASS (approved direct CC0 URL only). yt-dlp downloaded MDN flower.mp4; ffprobe+decode validated.
+- Speech Translator: PARTIAL. Argos-local code wired (ctranslate2+sentencepiece installed in venv); official model packages identified but not cached (large/slow download interrupted). No fake translation.
+- Video Speech Translator: PARTIAL. Pipeline present; blocked by missing local Argos model cache and no non-English SAPI voices.
+- New tests: `tests/test_four_tool_completion.py` (3 passed). Tier A: 199 passed, 2 skipped, 0 failed, 0 warnings, 350.36s.
+- Excluded local artifacts preserved: docs/V3_PRE_PUSH_FILE_INVENTORY.json, docs/V3_PRE_PUSH_GITLEAKS.json.

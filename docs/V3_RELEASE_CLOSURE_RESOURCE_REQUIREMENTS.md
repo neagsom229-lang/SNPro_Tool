@@ -15,3 +15,11 @@
 - Real local PASS now (10): QR, Combine PDF, PDF to Word, Video to Frames, Images to Video, Audio Remover, Speech to Text, Auto-Edit Video, Photo Repair (local pipeline), Video Enhancer (local ffmpeg).
 - Still blocked for real external/model execution (6): Video Downloader, Text to Speech, BG Remover, BG Replacer, Speech Translator, Video Speech Translator.
 - No secrets requested/exposed. No downloads performed.
+## Four-tool completion update (2026-04-04)
+
+- **Text to Speech**: COMPLETED locally via Windows SAPI (offline). No ElevenLabs call. gTTS remains network fallback.
+- **Video Downloader**: COMPLETED for approved MDN CC0 direct URL via yt-dlp generic/direct path. Broader site-extractor coverage not claimed.
+- **Speech Translator**: BLOCKED for genuine end-to-end offline proof in this session. Code wired for local Argos (`ctranslate2`+`sentencepiece` installed). Missing: cached official Argos model package for selected pair (en_es ~87MB server object; download interrupted/slow). Also only en-US SAPI voices installed, so end-to-end speech-to-speech offline is feasible only for target=en.
+- **Video Speech Translator**: BLOCKED by same missing local Argos model cache + target-language SAPI voice limitation. Pipeline code already present.
+- **Argos model provenance (identified, not cached in repo):** official argospm index `https://raw.githubusercontent.com/argosopentech/argospm-index/main/index.json`; packages `translate-en_es` v1.0 and `translate-es_en` v1.9 from argos.net links.
+- **Security:** no secrets exposed; no paid API calls; model cache outside repo; temp isolated SQLite used.

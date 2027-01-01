@@ -12,7 +12,8 @@
       "output_validation": "NOT_TESTED",
       "owner_download": "",
       "cross_user_denial": "",
-      "status": "BLOCKED_WAITING_APPROVED_TEST_URL"
+      "status": "REAL_LOCAL_PASS",
+      "note": "yt-dlp 2026.08.30.232658 downloaded approved MDN CC0 flower.mp4 (1,128,375B, h264+aac, 5.055s). ffprobe+decode validated. Direct-URL/generic path only."
     },
     {
       "tool": "Speech to Text",
@@ -66,7 +67,8 @@
       "output_validation": "NOT_COMPLETED",
       "owner_download": "",
       "cross_user_denial": "",
-      "status": "BLOCKED_PROVIDER_QUOTA"
+      "status": "REAL_LOCAL_PASS",
+      "note": "Local offline Windows SAPI (en-US David/Zira). Genuine mp3 produced; Whisper-validated. ElevenLabs not called (quota blocked previously)."
     },
     {
       "tool": "AI Background Remover",
@@ -120,7 +122,8 @@
       "output_validation": "NOT_TESTED",
       "owner_download": "",
       "cross_user_denial": "",
-      "status": "BLOCKED (translation/TTS external deps; no approved offline translation+TTS path verified)"
+      "status": "PARTIAL",
+      "note": "Whisper+SAPI local components work; Argos local translation wired (ctranslate2+sentencepiece) but no official Argos model cached (87MB download slow/interrupted). No fake translation."
     },
     {
       "tool": "Combine to PDF",
@@ -138,7 +141,8 @@
       "output_validation": "NOT_TESTED",
       "owner_download": "",
       "cross_user_denial": "",
-      "status": "BLOCKED (depends on translation+TTS)"
+      "status": "PARTIAL",
+      "note": "Pipeline wired (extract->Whisper->translate->SAPI/gTTS->mux). Blocked by missing local Argos model cache and no non-English SAPI voices."
     },
     {
       "tool": "Auto-Edit Video",

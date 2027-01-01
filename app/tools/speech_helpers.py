@@ -257,6 +257,152 @@ def _translate_with_nllb(text: str, target_lang: str, source_lang: Optional[str]
     generated = _nllb_model.generate(**encoded, forced_bos_token_id=forced_bos_token_id, max_new_tokens=512)
     return _nllb_tokenizer.batch_decode(generated, skip_special_tokens=True)[0]
 
+# --------------------------------------------------------------------------
+# Local Argos model translation (offline, uses ctranslate2 + sentencepiece)
+# --------------------------------------------------------------------------
+_ARGOS_TRANSLATORS = {}
+
+def _argos_model_dir():
+    # Outside repo by default; override with ARGOS_PACKAGES_DIR.
+    env = os.environ.get("ARGOS_PACKAGES_DIR")
+    if env:
+        return env
+    return os.path.join(os.path.expanduser("~"), "AppData", "Local", "SNPro", "model-cache", "argos")
+
+
+def _find_argos_model_path(from_code: str, to_code: str):
+    base = _argos_model_dir()
+    if not os.path.isdir(base):
+        return None
+    # Prefer exact match in filename like translate-en_es-*
+    candidates = []
+    for name in os.listdir(base):
+        lower = name.lower()
+        if lower.endswith('.argosmodel') and f"translate-{from_code}_{to_code}" in lower:
+            candidates.append(os.path.join(base, name))
+    if not candidates:
+        return None
+    # newest version-ish by name sort
+    candidates.sort(reverse=True)
+    return candidates[0]
+
+
+def _load_argos_translator(from_code: str, to_code: str):
+    key = (from_code, to_code)
+    if key in _ARGOS_TRANSLATORS:
+        return _ARGOS_TRANSLATORS[key]
+    model_path = _find_argos_model_path(from_code, to_code)
+    if not model_path:
+        return None
+    try:
+        import ctranslate2, sentencepiece as spm, zipfile, tempfile, shutil, json
+    except Exception as e:
+        logger.warning("Argos local translation unavailable (missing deps): %s", e)
+        return None
+    tmp = tempfile.mkdtemp(prefix="snpro_argos_")
+    try:
+        with zipfile.ZipFile(model_path, 'r') as z:
+            z.extractall(tmp)
+        # find model dir (contains model/ and sentencepiece.model)
+        # common layouts: <root>/model + <root>/sentencepiece.model OR nested
+        root = tmp
+        # locate sentencepiece.model
+        sp_path = None
+        model_dir = None
+        for dirpath, dirs, files in os.walk(tmp):
+            if 'sentencepiece.model' in files:
+                sp_path = os.path.join(dirpath, 'sentencepiece.model')
+            if 'model' in dirs:
+                candidate = os.path.join(dirpath, 'model')
+                # ctranslate2 model dir contains model.bin
+                if os.path.exists(os.path.join(candidate, 'model.bin')) or os.path.exists(os.path.join(candidate, 'shared_vocabulary.txt')) or os.path.isdir(candidate):
+                    model_dir = candidate
+        if not sp_path or not model_dir:
+            logger.warning("Argos model package missing expected files: %s", model_path)
+            return None
+        sp = spm.SentencePieceProcessor(model_file=sp_path)
+        translator = ctranslate2.Translator(model_dir, device="cpu")
+        _ARGOS_TRANSLATORS[key] = (translator, sp, model_path)
+        logger.info("Loaded local Argos model %s->%s from %s", from_code, to_code, model_path)
+        return _ARGOS_TRANSLATORS[key]
+    except Exception:
+        shutil.rmtree(tmp, ignore_errors=True)
+        logger.exception("Failed to load Argos model %s->%s", from_code, to_code)
+        return None
+
+
+def _argos_package_license_note(model_path: str):
+    # Best-effort: read metadata.json from package
+    try:
+        import zipfile, json
+        with zipfile.ZipFile(model_path, 'r') as z:
+            # metadata may be at root or nested
+            names = z.namelist()
+            meta_name = next((n for n in names if n.endswith('metadata.json')), None)
+            if meta_name:
+                meta = json.loads(z.read(meta_name).decode('utf-8', errors='ignore'))
+                return meta
+    except Exception:
+        return None
+    return None
+
+
+def _translate_with_argos_local(text: str, target_lang: str, source_lang: Optional[str]) -> str:
+    src = (source_lang or "en").lower()
+    tgt = (target_lang or "en").lower()
+    if src == "auto":
+        src = "en"
+    loaded = _load_argos_translator(src, tgt)
+    if not loaded:
+        raise RuntimeError(
+            f"No local Argos translation model installed for {src}->{tgt}. "
+            f"Expected package like translate-{src}_{tgt}-*.argosmodel in {_argos_model_dir()}"
+        )
+    translator, sp, _model_path = loaded
+    # Simple sentence-ish chunking to avoid very long inputs.
+    import re
+    chunks = [c.strip() for c in re.split(r'(?<=[.!????])\s+|\n+', text) if c.strip()]
+    if not chunks:
+        chunks = [text]
+    # Further split long chunks
+    final_chunks = []
+    for c in chunks:
+        if len(c) <= 500:
+            final_chunks.append(c)
+        else:
+            # split by words
+            words = c.split()
+            cur = []
+            cur_len = 0
+            for w in words:
+                cur.append(w); cur_len += len(w)+1
+                if cur_len >= 400:
+                    final_chunks.append(' '.join(cur)); cur=[]; cur_len=0
+            if cur: final_chunks.append(' '.join(cur))
+    out_parts = []
+    for chunk in final_chunks:
+        tokens = sp.encode(chunk, out_type=str)
+        # ctranslate2 expects list of tokens
+        result = translator.translate_batch([tokens])
+        # result[0].hypotheses[0] is list of tokens
+        hyp = result[0].hypotheses[0]
+        out_parts.append(sp.decode(hyp))
+    return " ".join(out_parts).strip()
+
+
+def available_argos_pairs():
+    base = _argos_model_dir()
+    pairs = []
+    if not os.path.isdir(base):
+        return pairs
+    import re
+    for name in os.listdir(base):
+        m = re.search(r'translate-([a-z]{2,3})_([a-z]{2,3})', name.lower())
+        if m:
+            pairs.append((m.group(1), m.group(2)))
+    return sorted(set(pairs))
+
+
 def translate_text(text: str, target_lang: str, source_lang: Optional[str] = None) -> TranslationResult:
     if not text.strip():
         return TranslationResult(text, "", source_lang, "none")
@@ -271,6 +417,20 @@ def translate_text(text: str, target_lang: str, source_lang: Optional[str] = Non
     if cached is not None:
         logger.info("Translation cache hit (%d chars -> %s)", len(text), target_lang)
         return cached
+
+    # Prefer genuine local offline Argos model when installed for the pair.
+    src = (source_lang or "").lower()
+    tgt = (target_lang or "").lower()
+    if src and src != "auto":
+        local = _load_argos_translator(src, tgt)
+        if local is not None:
+            try:
+                translated = _translate_with_argos_local(text, tgt, src)
+                result = TranslationResult(text, translated, src, "argos-local")
+                _translation_cache_set(text, target_lang, source_lang, result)
+                return result
+            except Exception:
+                logger.exception("Local Argos translation failed, trying next engine")
 
     if GOOGLE_TRANSLATE_API_KEY:
         try:
@@ -290,14 +450,138 @@ def translate_text(text: str, target_lang: str, source_lang: Optional[str] = Non
         except Exception:
             logger.exception("DeepL failed, falling back to NLLB-200")
 
+    # If no API keys configured, try local argos one more time with auto->en fallback hint
+    # (do not guess wrong language; only attempt when source explicit)
+    if not GOOGLE_TRANSLATE_API_KEY and not DEEPL_API_KEY:
+        # try NLLB only if transformers/model available; else give clear error
+        try:
+            translated = _translate_with_nllb(text, target_lang, source_lang)
+            result = TranslationResult(text, translated, source_lang, "nllb-200")
+            _translation_cache_set(text, target_lang, source_lang, result)
+            return result
+        except Exception as e:
+            pairs = available_argos_pairs()
+            raise RuntimeError(
+                f"No translation engine available for {src or 'auto'}->{tgt}. "
+                f"Local Argos pairs installed: {pairs}. "
+                f"Configure GOOGLE_TRANSLATE_API_KEY/DEEPL_API_KEY or install an Argos model package. "
+                f"Original error: {e}"
+            ) from e
+
     translated = _translate_with_nllb(text, target_lang, source_lang)
     result = TranslationResult(text, translated, source_lang, "nllb-200")
     _translation_cache_set(text, target_lang, source_lang, result)
     return result
 
 # --------------------------------------------------------------------------
-# 3. Speech synthesis (ElevenLabs → gTTS)
+# 3. Speech synthesis (ElevenLabs + local Windows SAPI + gTTS)
 # --------------------------------------------------------------------------
+
+# SAPI culture mapping for installed Windows voices (verified by environment probe).
+# Only languages with an installed local voice are genuinely supported offline.
+_SAPI_LANG_TO_CULTURE = {
+    "en": "en-US",
+}
+
+def list_windows_sapi_voices():
+    """Return installed Windows SAPI voices via .NET System.Speech (offline, no deps)."""
+    import subprocess, json
+    ps = r"""
+Add-Type -AssemblyName System.Speech
+$s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$s.GetInstalledVoices() | ForEach-Object {
+  $v = $_.VoiceInfo
+  [PSCustomObject]@{Name=$v.Name; Culture=$v.Culture.Name; Gender=$v.Gender.ToString(); Age=$v.Age.ToString(); Enabled=$_.Enabled}
+} | ConvertTo-Json -Depth 4
+"""
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps],
+                           capture_output=True, text=True, timeout=30)
+        if r.returncode != 0:
+            return []
+        raw = (r.stdout or "").strip()
+        if not raw:
+            return []
+        data = json.loads(raw)
+        if isinstance(data, dict):
+            data = [data]
+        return [v for v in data if v.get("Enabled", True)]
+    except Exception:
+        logger.exception("Failed to enumerate Windows SAPI voices")
+        return []
+
+
+def _select_sapi_voice(lang_code: str, voices=None):
+    voices = voices if voices is not None else list_windows_sapi_voices()
+    culture = _SAPI_LANG_TO_CULTURE.get((lang_code or "").lower())
+    if not culture:
+        return None
+    matches = [v for v in voices if str(v.get("Culture", "")).lower() == culture.lower()]
+    if not matches:
+        return None
+    matches.sort(key=lambda v: str(v.get("Name", "")))
+    return matches[0]
+
+
+def synthesize_with_windows_sapi(text: str, lang_code: str, output_path: str) -> str:
+    """Genuine offline TTS using Windows System.Speech (SAPI5). Outputs MP3."""
+    import subprocess, json, tempfile
+
+    voices = list_windows_sapi_voices()
+    voice = _select_sapi_voice(lang_code, voices)
+    if not voice:
+        supported = sorted(_SAPI_LANG_TO_CULTURE.keys())
+        raise ValueError(
+            f"No installed Windows SAPI voice supports language '{lang_code}'. "
+            f"Offline SAPI supported language codes: {supported}. "
+            f"Installed voices: {[v.get('Name') for v in voices]}"
+        )
+
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as tf:
+        tf.write(text)
+        text_path = tf.name
+    wav_path = os.path.splitext(output_path)[0] + ".wav"
+    voice_name = voice["Name"]
+    ps_script = f"""
+Add-Type -AssemblyName System.Speech
+$s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$s.SelectVoice({json.dumps(voice_name)})
+$text = [System.IO.File]::ReadAllText({json.dumps(text_path)}, [System.Text.Encoding]::UTF8)
+$s.SetOutputToWaveFile({json.dumps(wav_path)})
+try {{ $s.Speak($text) }} finally {{ $s.Dispose() }}
+"""
+    script_path = wav_path + ".ps1"
+    try:
+        with open(script_path, "w", encoding="utf-8") as sf:
+            sf.write(ps_script)
+        r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script_path],
+                           capture_output=True, text=True, timeout=120)
+        if r.returncode != 0:
+            raise RuntimeError(f"Windows SAPI TTS failed: {(r.stderr or r.stdout or '').strip()[:500]}")
+        if not os.path.exists(wav_path) or os.path.getsize(wav_path) == 0:
+            raise RuntimeError("Windows SAPI TTS produced no audio file.")
+        if output_path.lower().endswith(".mp3"):
+            cmd = ["ffmpeg", "-y", "-i", wav_path, "-acodec", "libmp3lame", "-q:a", "4", output_path]
+            conv = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            if conv.returncode != 0 or not os.path.exists(output_path):
+                raise RuntimeError(f"WAV-to-MP3 conversion failed: {(conv.stderr or '').strip()[-500:]}")
+            try:
+                os.remove(wav_path)
+            except OSError:
+                pass
+        else:
+            if output_path != wav_path:
+                os.replace(wav_path, output_path)
+        return output_path
+    finally:
+        for pth in (text_path, script_path):
+            try:
+                if os.path.exists(pth):
+                    os.remove(pth)
+            except OSError:
+                pass
+
 
 def synthesize_with_elevenlabs(text: str, output_path: str, voice_id: Optional[str] = None) -> str:
     import requests
@@ -341,20 +625,59 @@ def synthesize_speech(
     lang_code: str,
     output_path: str,
     elevenlabs_voice_id: Optional[str] = None,
+    provider: Optional[str] = None,
 ) -> dict:
-    """Top-level synthesis: ElevenLabs if key present, else gTTS."""
+    """
+    Top-level synthesis with explicit provider selection.
+    provider: 'local_sapi' | 'elevenlabs' | 'gtts' | None(auto).
+    Auto prefers local offline SAPI for supported languages; never auto-calls
+    ElevenLabs (quota/key safety) unless provider is explicitly 'elevenlabs'.
+    """
     engine_used = None
-    try:
-        if ELEVENLABS_API_KEY:
-            synthesize_with_elevenlabs(text, output_path, voice_id=elevenlabs_voice_id)
-            engine_used = "elevenlabs"
-        else:
-            _synthesize_with_gtts(text, lang_code, output_path)
-            engine_used = "gtts"
-    except Exception as e:
-        logger.exception("Primary TTS failed, falling back to gTTS: %s", e)
+    requested = (provider or "").strip().lower() or None
+
+    def _try_sapi():
+        synthesize_with_windows_sapi(text, lang_code, output_path)
+        return "windows-sapi"
+
+    def _try_eleven():
+        if not ELEVENLABS_API_KEY:
+            raise RuntimeError("ElevenLabs API key not configured")
+        synthesize_with_elevenlabs(text, output_path, voice_id=elevenlabs_voice_id)
+        return "elevenlabs"
+
+    def _try_gtts():
         _synthesize_with_gtts(text, lang_code, output_path)
-        engine_used = "gtts-fallback"
+        return "gtts"
+
+    if requested == "elevenlabs":
+        engine_used = _try_eleven()
+        return {"output_path": output_path, "engine_used": engine_used}
+    if requested == "gtts":
+        engine_used = _try_gtts()
+        return {"output_path": output_path, "engine_used": engine_used}
+    if requested == "local_sapi":
+        engine_used = _try_sapi()
+        return {"output_path": output_path, "engine_used": engine_used}
+
+    # Auto: prefer local offline SAPI when language is supported.
+    if _select_sapi_voice(lang_code) is not None:
+        try:
+            engine_used = _try_sapi()
+            return {"output_path": output_path, "engine_used": engine_used}
+        except Exception as e:
+            logger.exception("Local SAPI TTS failed: %s", e)
+            # fall through to gTTS only as last resort
+
+    # No SAPI support for this language. Do not auto-call ElevenLabs.
+    try:
+        engine_used = _try_gtts()
+    except Exception as e:
+        supported = sorted(_SAPI_LANG_TO_CULTURE.keys())
+        raise RuntimeError(
+            f"No offline local TTS voice available for language '{lang_code}'. "
+            f"Local SAPI supports: {supported}. gTTS fallback also failed: {e}"
+        ) from e
 
     return {"output_path": output_path, "engine_used": engine_used}
 
