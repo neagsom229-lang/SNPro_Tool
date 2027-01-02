@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Overview - SNPro{% endblock %}
+{% block title %}{{ _('Overview') }} - {{ _('SNPro') }}{% endblock %}
 {% block breadcrumb %}{% endblock %}
 
 {% block extra_head %}
@@ -13,11 +13,11 @@
   <!-- Hero -->
   <section class="ws-hero v3-hero card-snpro" aria-labelledby="welcomeTitle">
     <div class="ws-hero-copy">
-      <p class="v3-eyebrow">SNPro Media Processing Workspace</p>
-      <h1 class="ws-hero-title" id="welcomeTitle">Welcome back, {{ current_user.username }}!</h1>
-      <p class="ws-hero-sub">Process, enhance, and manage your media files in one private workspace.</p>
+      <p class="v3-eyebrow">{{ _("SNPro Media Processing Workspace") }}</p>
+      <h1 class="ws-hero-title" id="welcomeTitle">{{ _('Welcome back, %(name)s!', name=current_user.username) }}</h1>
+      <p class="ws-hero-sub">{{ _("Process, enhance, and manage your media files in one private workspace.") }}</p>
       <div class="ws-hero-actions">
-        <a href="#all-tools" class="btn btn-amber">Explore Tools <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+        <a href="#all-tools" class="btn btn-amber">{{ _('Explore Tools') }} <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
       </div>
     </div>
     <div class="ws-hero-art v3-hero-art" aria-hidden="true">
@@ -99,7 +99,7 @@
         <span class="v3-stat-arrow" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
       </div>
       <div class="v3-stat-value">{{ metrics.available_tools }}</div>
-      <div class="v3-stat-label">Available Tools</div>
+      <div class="v3-stat-label">{{ _("Available Tools") }}</div>
     </a>
     <a class="v3-stat-card card-snpro" href="{{ url_for('tools.history', status='success', period='today') }}">
       <div class="v3-stat-top">
@@ -107,7 +107,7 @@
         <span class="v3-stat-arrow" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
       </div>
       <div class="v3-stat-value">{{ metrics.completed_today }}</div>
-      <div class="v3-stat-label">Completed Today</div>
+      <div class="v3-stat-label">{{ _("Completed Today") }}</div>
     </a>
     <a class="v3-stat-card card-snpro" href="{{ url_for('tools.active_jobs') }}">
       <div class="v3-stat-top">
@@ -115,7 +115,7 @@
         <span class="v3-stat-arrow" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
       </div>
       <div class="v3-stat-value">{{ metrics.active_jobs }}</div>
-      <div class="v3-stat-label">Active Jobs</div>
+      <div class="v3-stat-label">{{ _("Active Jobs") }}</div>
     </a>
     <a class="v3-stat-card card-snpro" href="{{ url_for('tools.active_jobs', status='attention') }}">
       <div class="v3-stat-top">
@@ -123,7 +123,7 @@
         <span class="v3-stat-arrow" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
       </div>
       <div class="v3-stat-value">{{ metrics.needs_attention }}</div>
-      <div class="v3-stat-label">Needs Attention</div>
+      <div class="v3-stat-label">{{ _("Needs Attention") }}</div>
     </a>
   </section>
 
@@ -132,13 +132,13 @@
     <section class="ws-panel v3-panel card-snpro" id="all-tools" aria-labelledby="catalogTitle">
       <div class="panel-head v3-panel-head">
         <div>
-          <h2 class="panel-title" id="catalogTitle">Tool Catalog</h2>
-          <p class="panel-hint">Quickly find and launch the tool you need.</p>
+          <h2 class="panel-title" id="catalogTitle">{{ _("Tool Catalog") }}</h2>
+          <p class="panel-hint">{{ _("Quickly find and launch the tool you need.") }}</p>
         </div>
       </div>
 
       <div class="catalog-controls v3-catalog-controls">
-        <div class="tool-filters v3-chips" role="group" aria-label="Tool categories">
+        <div class="tool-filters v3-chips" role="group" aria-label="{{ _('Tool categories') }}">
           {% for cat in tool_categories %}
           <button type="button" class="btn btn-sm category-btn v3-chip {{ 'active' if cat == 'All Tools' else '' }}" data-category="{{ cat|lower }}" aria-pressed="{{ 'true' if cat == 'All Tools' else 'false' }}">{{ cat }}</button>
           {% endfor %}
@@ -146,7 +146,7 @@
         <label class="visually-hidden" for="toolSearch">Search tools</label>
         <div class="dash-search v3-tool-search">
           <i class="bi bi-search" aria-hidden="true"></i>
-          <input type="search" id="toolSearch" class="form-control" placeholder="Search tools..." aria-label="Search tools" autocomplete="off">
+          <input type="search" id="toolSearch" class="form-control" placeholder="{{ _('Search tools...') }}" aria-label="{{ _('Search tools') }}" autocomplete="off">
         </div>
       </div>
 
@@ -167,12 +167,12 @@
       </div>
       <div id="noToolsFound" class="empty-state d-none" role="status">
         <i class="bi bi-search" aria-hidden="true"></i>
-        <p>No tools match your search.</p>
-        <button type="button" class="btn btn-outline-snpro btn-sm" id="clearToolSearch">Clear search and filters</button>
+        <p>{{ _("No tools match your search.") }}</p>
+        <button type="button" class="btn btn-outline-snpro btn-sm" id="clearToolSearch">{{ _("Clear search and filters") }}</button>
       </div>
       <div class="v3-catalog-footer">
         <p class="v3-showing" id="toolCountLabel">Showing {{ [tools|length, 8]|min }} of {{ total_tools }} tools</p>
-        <a class="v3-view-all" href="{{ url_for('main.search') }}" id="viewAllToolsLink">View All Tools <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        <a class="v3-view-all" href="{{ url_for('main.search') }}" id="viewAllToolsLink">{{ _('View All Tools') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
       </div>
     </section>
 
@@ -181,15 +181,15 @@
       <aside class="ws-panel v3-panel card-snpro" id="active-jobs" aria-labelledby="activeJobsTitle">
         <div class="panel-head v3-panel-head">
           <div>
-            <h2 class="panel-title" id="activeJobsTitle">Active Jobs</h2>
-            <p class="panel-hint">Your current processing tasks.</p>
+            <h2 class="panel-title" id="activeJobsTitle">{{ _("Active Jobs") }}</h2>
+            <p class="panel-hint">{{ _("Your current processing tasks.") }}</p>
           </div>
-          <a href="{{ url_for('tools.active_jobs') }}" class="v3-link-arrow" aria-label="Open active jobs">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          <a href="{{ url_for('tools.active_jobs') }}" class="v3-link-arrow" aria-label="{{ _('Open active jobs') }}">{{ _("View all") }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>
 
         <div id="jobsPollError" class="v3-inline-error d-none" role="status" aria-live="polite">
-          <span><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Could not refresh job status.</span>
-          <button type="button" class="btn btn-outline-snpro btn-sm" id="jobsPollRetry">Retry</button>
+          <span><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ _('Could not refresh job status.') }}</span>
+          <button type="button" class="btn btn-outline-snpro btn-sm" id="jobsPollRetry">{{ _("Retry") }}</button>
         </div>
         {% if active_jobs %}
           <ul class="v3-job-list" id="activeJobsList">
@@ -211,7 +211,7 @@
                   {% if job.status == 'pending' %}
                     <span>Queued{% if queue_pos.get(job.id) %} ? Position {{ queue_pos.get(job.id) }}{% endif %}</span>
                   {% elif job.status == 'cancelling' %}
-                    <span>Cancelling...</span>
+                    <span>{{ _("Cancelling...") }}</span>
                   {% else %}
                     <span>{{ job.stage or job.message or 'Processing' }}</span>
                   {% endif %}
