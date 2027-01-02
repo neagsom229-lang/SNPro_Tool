@@ -15,7 +15,6 @@ from extensions import db, limiter
 from models import User
 from utils import utcnow, ensure_utc
 from app.auth.forms import RegisterForm, LoginForm, ForgotPasswordForm, ResetPasswordForm
-from flask_babel import lazy_gettext as _l
 from app.auth.email import send_async_email
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")

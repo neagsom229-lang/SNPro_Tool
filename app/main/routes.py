@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 from models import User, Job
 from extensions import db
 from config import user_dir
-from utils import ensure_utc, job_status_label
+from utils import job_status_label
 
 main_bp = Blueprint("main", __name__)
 

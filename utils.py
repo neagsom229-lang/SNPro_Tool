@@ -5,7 +5,8 @@ def job_status_label(status):
     try:
         from flask_babel import gettext as _
     except Exception:
-        _ = lambda s, **k: s % k if k else s
+        def _(s, **k):
+            return s % k if k else s
     labels = {
         'pending': _('Queued'),
         'running': _('Processing'),
