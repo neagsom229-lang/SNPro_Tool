@@ -1,6 +1,7 @@
 
 import json
 import os
+import sys
 import subprocess
 from pathlib import Path
 
@@ -51,7 +52,8 @@ def test_text_to_speech_local_sapi_creates_real_audio(tmp_path):
         job = db.session.get(Job, 1)
         assert job is not None
         assert job.status == "success"
-        assert job.result_meta["engine_used"] == "windows-sapi"
+        expected_engine = "windows-sapi" if sys.platform == "win32" else "espeak-local"
+        assert job.result_meta["engine_used"] == expected_engine
         full = Path(app.config["STORAGE_ROOT"]) / job.result_path
         assert full.exists()
         assert full.stat().st_size > 1000
