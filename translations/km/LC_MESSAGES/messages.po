@@ -2370,3 +2370,33 @@ msgstr "\"%(name)s\" មានទំហំ %(size)s។ កំណត់គឺ %(l
 
 msgid "Your browser could not attach the selected files. Please re-select them."
 msgstr "កម្មវិធីរុករករបស់អ្នកមិនអាចភ្ជាប់ឯកសារដែលបានជ្រើសបានទេ។ សូមជ្រើសម្តងទៀត។"
+
+msgid "On-device AI"
+msgstr "AI លើឧបករណ៍"
+
+msgid "Runs in your browser. Your text never leaves your device."
+msgstr "ដំណើរការក្នុងកម្មវិធីរុករករបស់អ្នក។ អត្ថបទរបស់អ្នកមិនចេញពីឧបករណ៍ទេ។"
+
+msgid "Clean up"
+msgstr "សម្អាត"
+
+msgid "Shorten"
+msgstr "កាត់ខ្លី"
+
+msgid "Make it speakable"
+msgstr "ធ្វើឱ្យអានថ្លែងបាន"
+
+msgid "Suggest a title"
+msgstr "ស្នើចំណងជើង"
+
+msgid "Preparing"
+msgstr "កំពុងរៀបចំ"
+
+msgid "Unavailable"
+msgstr "មិនអាចប្រើបាន"
+
+msgid "Summarize"
+msgstr "សង្ខេប"
+
+msgid "Undo"
+msgstr "មិនធ្វើវិញ"

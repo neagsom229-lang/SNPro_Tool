@@ -14,22 +14,22 @@
 
   var ACTIONS = {
     clean: {
-      label: "Clean up",
+      label: ((window.SNPRO_I18N||{}).cleanUp||"Clean up"),
       icon: "bi-magic",
       instruction: "Fix grammar, punctuation and casing in the text below. Keep the meaning, language and formatting. Return only the corrected text, with no commentary."
     },
     shorten: {
-      label: "Shorten",
+      label: ((window.SNPRO_I18N||{}).shorten||"Shorten"),
       icon: "bi-scissors",
       instruction: "Shorten the text below by about half while keeping every important fact. Return only the shortened text, with no commentary."
     },
     speak: {
-      label: "Make it speakable",
+      label: ((window.SNPRO_I18N||{}).makeSpeakable||"Make it speakable"),
       icon: "bi-mic",
       instruction: "Rewrite the text below to sound natural when read aloud: short sentences, no markdown, no emoji, no abbreviations that are hard to pronounce. Keep the language. Return only the rewritten text."
     },
     title: {
-      label: "Suggest a title",
+      label: ((window.SNPRO_I18N||{}).suggestTitle||"Suggest a title"),
       icon: "bi-type-h1",
       instruction: "Write one short, specific title (max 8 words) for the content below. Return only the title, with no quotes and no commentary."
     }
@@ -123,8 +123,8 @@
 
     var label = document.createElement("span");
     label.className = "ai-assist-label";
-    label.title = "Runs in your browser. Your text never leaves your device.";
-    label.innerHTML = '<i class="bi bi-stars" aria-hidden="true"></i> On-device AI';
+    label.title = (window.SNPRO_I18N||{}).runsInBrowser||"Runs in your browser. Your text never leaves your device.";
+    label.innerHTML = '<i class="bi bi-stars" aria-hidden="true"></i> ' + ((window.SNPRO_I18N||{}).onDeviceAI||'On-device AI');
     bar.appendChild(label);
 
     var status = document.createElement("span");
@@ -145,7 +145,7 @@
       delete field.dataset.aiPrevious;
       field.dispatchEvent(new Event("input", { bubbles: true }));
       undo.hidden = true;
-      status.textContent = "Reverted.";
+      status.textContent = (window.SNPRO_I18N||{}).reverted||"Reverted.";
       field.focus();
     });
 
@@ -165,12 +165,12 @@
       btn.addEventListener("click", function () {
         var original = field.value;
         if (!original.trim()) {
-          status.textContent = "Add some text first.";
+          status.textContent = (window.SNPRO_I18N||{}).addSomeText||"Add some text first.";
           field.focus();
           return;
         }
         if (original.length > MAX_CHARS) {
-          status.textContent = "Text is too long for on-device AI (max " + MAX_CHARS + " characters).";
+          status.textContent = ((window.SNPRO_I18N||{}).textTooLong||'Text is too long for on-device AI (max %(max)s characters).').replace('%(max)s', MAX_CHARS);
           return;
         }
         setBusy(true, btn);
@@ -192,7 +192,7 @@
             status.textContent = "Done · on your device";
           })
           .catch(function () {
-            status.textContent = "On-device AI is unavailable right now.";
+            status.textContent = (window.SNPRO_I18N||{}).onDeviceUnavailable||"On-device AI is unavailable right now.";
           })
           .then(function () {
             setBusy(false, btn);
