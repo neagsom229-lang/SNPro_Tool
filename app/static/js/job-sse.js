@@ -130,10 +130,15 @@
     var pct = typeof data.progress === "number" ? data.progress : 0;
     if (status === "success") pct = 100;
     if (bar) {
-      bar.style.width = pct + "%";
       bar.setAttribute("aria-valuenow", pct);
     }
-    if (stepper) stepper.style.setProperty("--job-progress", String(pct));
+    var progStyle = document.getElementById("jobProgressStyle");
+    if (progStyle) {
+      progStyle.textContent = "#jobProgressBar{width:" + pct + "%}#jobStepper{--job-progress:" + pct + "}";
+    } else {
+      // No nonce'd style element available; avoid inline-style CSP violation.
+      if (stepper) stepper.setAttribute("data-progress", String(pct));
+    }
     if (msg) msg.textContent = data.message || "";
     if (elapsedEl && typeof data.age_seconds === "number") {
       elapsedBase = data.age_seconds;

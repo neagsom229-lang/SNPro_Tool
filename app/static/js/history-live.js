@@ -4,9 +4,10 @@
  */
 (function () {
   "use strict";
+  var I18N = window.SNPRO_I18N || {};
   var LABEL = {
-    pending: "Queued", running: "Processing", cancelling: "Cancelling",
-    success: "Completed", failure: "Failed", cancelled: "Cancelled"
+    pending: I18N.queued || "Queued", running: I18N.processing || "Processing", cancelling: I18N.cancelling || "Cancelling",
+    success: I18N.completed || "Completed", failure: I18N.failed || "Failed", cancelled: I18N.cancelled || "Cancelled"
   };
   var TERMINAL = { success: true, failure: true, cancelled: true };
   var timer = null;

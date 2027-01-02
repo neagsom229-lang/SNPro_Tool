@@ -1,14 +1,14 @@
 ﻿<!DOCTYPE html>
-<html lang="en" data-theme="{{ theme | default('light') }}">
+<html lang="{{ current_locale|default('en') }}" data-theme="{{ theme | default('light') }}">
 <head>
   <meta charset="UTF-8">
   <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}SNPro — Media Processing Workspace{% endblock %}</title>
+  <title>{% block title %}{{ _('SNPro - Media Processing Workspace') }}{% endblock %}</title>
 
-  <meta name="description" content="{% block meta_description %}SNPro: {{ tools_count }} professional media tools in one private workspace.{% endblock %}">
-  <meta property="og:title" content="{% block og_title %}SNPro — Media Processing Workspace{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}Process video, audio, images, and documents in one premium workspace.{% endblock %}">
+  <meta name="description" content="{% block meta_description %}{{ _('%(count)s professional media tools in one private workspace.', count=tools_count) }}{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ _('SNPro - Media Processing Workspace') }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ _('Process video, audio, images, and documents in one premium workspace.') }}{% endblock %}">
   <meta property="og:type" content="website">
   {% block og_extra %}{% endblock %}
   <meta name="twitter:card" content="summary_large_image">
@@ -32,12 +32,16 @@
     })();
   </script>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ static_url('vendor/bootstrap/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ static_url('vendor/bootstrap-icons/bootstrap-icons.css') }}">
   <link rel="stylesheet" href="{{ static_url('css/tokens.css') }}">
   <link rel="stylesheet" href="{{ static_url('css/components.css') }}">
   <link rel="stylesheet" href="{{ static_url('css/style.css') }}">
   <link rel="stylesheet" href="{{ static_url('css/redesign.css') }}">
+  <link rel="stylesheet" href="{{ static_url('css/i18n.css') }}">
 
   {% block extra_head %}{% endblock %}
 </head>
@@ -45,7 +49,7 @@
 {% set is_marketing = (not current_user.is_authenticated) and (request.endpoint in marketing_endpoints) %}
 <body class="{% if is_marketing %}marketing-body{% endif %}">
 
-<a href="#main-content" class="visually-hidden-focusable">Skip to main content</a>
+<a href="#main-content" class="visually-hidden-focusable">{{ _("Skip to main content") }}</a>
 <div id="routeProgress" class="route-progress" aria-hidden="true"></div>
 
 <div id="toastStack" class="toast-stack" role="alert" aria-live="polite" aria-atomic="true"></div>
@@ -69,69 +73,74 @@
 
   <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
 
-  <aside id="sidebar" class="app-sidebar" aria-label="Sidebar navigation">
+  <aside id="sidebar" class="app-sidebar" aria-label="{{ _('Sidebar navigation') }}">
     <div class="sidebar-brand">
-      <a class="brand-mark" href="{{ url_for('main.index') }}" aria-label="SNPro home">
-        <span class="dot" aria-hidden="true"></span>
+      <a class="brand-mark" href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.index') }}" aria-label="{{ _('SNPro home') }}">
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="24" height="24" rx="7" fill="#F9B128"/>
+            <path d="M9 7.5L16 12L9 16.5V7.5Z" fill="#0B1B3F"/>
+          </svg>
+        </span>
         <span class="sidebar-brand-name">SNPro</span>
       </a>
-      <button id="sidebarClose" class="icon-btn sidebar-close" type="button" aria-label="Close navigation">
+      <button id="sidebarClose" class="icon-btn sidebar-close" type="button" aria-label="{{ _('Close navigation') }}">
         <i class="bi bi-x-lg" aria-hidden="true"></i>
       </button>
     </div>
 
     <nav class="sidebar-nav" aria-label="Main navigation">
-      <p class="sidebar-group-label">WORKSPACE</p>
+      <p class="sidebar-group-label">{{ _("WORKSPACE") }}</p>
       <ul class="sidebar-list">
         <li>
-          <a class="sidebar-link" title="{{ 'Overview' if current_user.is_authenticated else 'Home' }}" href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.index') }}">
-            <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>{{ 'Overview' if current_user.is_authenticated else 'Home' }}</span>
+          <a class="sidebar-link{% if request.endpoint == 'main.dashboard' %} is-active{% endif %}" title="{{ _('Overview') if current_user.is_authenticated else _('Home') }}" href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.index') }}" {% if request.endpoint == 'main.dashboard' %}aria-current="page"{% endif %}>
+            <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>{{ _('Overview') if current_user.is_authenticated else _('Home') }}</span>
           </a>
         </li>
         <li>
-          <a class="sidebar-link" title="All Tools" href="{{ url_for('main.search') }}">
-            <i class="bi bi-tools" aria-hidden="true"></i><span>All Tools</span>
+          <a class="sidebar-link{% if request.endpoint == 'main.search' %} is-active{% endif %}" title="{{ _('All Tools') }}" href="{{ url_for('main.search') }}" {% if request.endpoint == 'main.search' %}aria-current="page"{% endif %}>
+            <i class="bi bi-tools" aria-hidden="true"></i><span>{{ _('All Tools') }}</span>
           </a>
         </li>
       </ul>
 
       {% if current_user.is_authenticated %}
-      <p class="sidebar-group-label">ACTIVITY</p>
+      <p class="sidebar-group-label">{{ _("ACTIVITY") }}</p>
       <ul class="sidebar-list">
         <li>
-          <a class="sidebar-link" title="Active Jobs" href="{{ url_for('tools.active_jobs') }}">
-            <i class="bi bi-activity" aria-hidden="true"></i><span>Active Jobs</span>
+          <a class="sidebar-link{% if request.endpoint == 'tools.active_jobs' %} is-active{% endif %}" title="{{ _('Active Jobs') }}" href="{{ url_for('tools.active_jobs') }}" {% if request.endpoint == 'tools.active_jobs' %}aria-current="page"{% endif %}>
+            <i class="bi bi-activity" aria-hidden="true"></i><span>{{ _('Active Jobs') }}</span>
           </a>
         </li>
         <li>
-          <a class="sidebar-link" title="Job History" href="{{ url_for('tools.history') }}">
-            <i class="bi bi-clock-history" aria-hidden="true"></i><span>Job History</span>
+          <a class="sidebar-link{% if request.endpoint == 'tools.history' %} is-active{% endif %}" title="{{ _('Job History') }}" href="{{ url_for('tools.history') }}" {% if request.endpoint == 'tools.history' %}aria-current="page"{% endif %}>
+            <i class="bi bi-clock-history" aria-hidden="true"></i><span>{{ _('Job History') }}</span>
           </a>
         </li>
       </ul>
 
-      <p class="sidebar-group-label">ACCOUNT</p>
+      <p class="sidebar-group-label">{{ _("ACCOUNT") }}</p>
       <ul class="sidebar-list">
         <li>
-          <a class="sidebar-link" title="Profile" href="{{ url_for('main.profile') }}">
-            <i class="bi bi-person" aria-hidden="true"></i><span>Profile</span>
+          <a class="sidebar-link{% if request.endpoint == 'main.profile' %} is-active{% endif %}" title="{{ _('Profile') }}" href="{{ url_for('main.profile') }}" {% if request.endpoint == 'main.profile' %}aria-current="page"{% endif %}>
+            <i class="bi bi-person" aria-hidden="true"></i><span>{{ _('Profile') }}</span>
           </a>
         </li>
         <li>
-          <a class="sidebar-link" title="Settings" href="{{ url_for('main.settings') }}">
-            <i class="bi bi-gear" aria-hidden="true"></i><span>Settings</span>
+          <a class="sidebar-link{% if request.endpoint == 'main.settings' %} is-active{% endif %}" title="{{ _('Settings') }}" href="{{ url_for('main.settings') }}" {% if request.endpoint == 'main.settings' %}aria-current="page"{% endif %}>
+            <i class="bi bi-gear" aria-hidden="true"></i><span>{{ _('Settings') }}</span>
           </a>
         </li>
       </ul>
       {% endif %}
 
       {% if current_user.is_authenticated and current_user.is_admin %}
-      <p class="sidebar-group-label">ADMIN</p>
+      <p class="sidebar-group-label">{{ _("ADMIN") }}</p>
       <ul class="sidebar-list">
-        <li><a class="sidebar-link" title="Admin Dashboard" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2" aria-hidden="true"></i><span>Dashboard</span></a></li>
-        <li><a class="sidebar-link" title="Users" href="{{ url_for('admin.users') }}"><i class="bi bi-people" aria-hidden="true"></i><span>Users</span></a></li>
-        <li><a class="sidebar-link" title="Jobs" href="{{ url_for('admin.jobs') }}"><i class="bi bi-briefcase" aria-hidden="true"></i><span>Jobs</span></a></li>
-        <li><a class="sidebar-link" title="System Info" href="{{ url_for('admin.system_info') }}"><i class="bi bi-hdd-network" aria-hidden="true"></i><span>System Info</span></a></li>
+        <li><a class="sidebar-link" title="{{ _('Admin Dashboard') }}" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2" aria-hidden="true"></i><span>{{ _('Dashboard') }}</span></a></li>
+        <li><a class="sidebar-link" title="{{ _('Users') }}" href="{{ url_for('admin.users') }}"><i class="bi bi-people" aria-hidden="true"></i><span>{{ _('Users') }}</span></a></li>
+        <li><a class="sidebar-link" title="{{ _('Jobs') }}" href="{{ url_for('admin.jobs') }}"><i class="bi bi-briefcase" aria-hidden="true"></i><span>{{ _('Jobs') }}</span></a></li>
+        <li><a class="sidebar-link" title="{{ _('System Info') }}" href="{{ url_for('admin.system_info') }}"><i class="bi bi-hdd-network" aria-hidden="true"></i><span>{{ _('System Info') }}</span></a></li>
       </ul>
       {% endif %}
     </nav>
@@ -142,13 +151,13 @@
           <span class="avatar-placeholder" aria-hidden="true">{{ current_user.username[:1] | upper }}</span>
           <div class="sidebar-account-copy">
             <strong>{{ current_user.username }}</strong>
-            <span>Personal workspace</span>
+            <span>{{ _("Personal workspace") }}</span>
           </div>
         </div>
-        <a class="sidebar-link" title="Sign out" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Sign out</span></a>
+        <a class="sidebar-link sidebar-signout" title="{{ _('Sign out') }}" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>{{ _('Sign out') }}</span></a>
       {% else %}
-        <p class="sidebar-footer-note">Sign in to run tools and track jobs.</p>
-        <a class="btn btn-accent btn-sm w-100" href="{{ url_for('auth.login') }}">Sign in</a>
+        <p class="sidebar-footer-note">{{ _("Sign in to run tools and track jobs.") }}</p>
+        <a class="btn btn-accent btn-sm w-100" href="{{ url_for('auth.login') }}">{{ _('Sign in') }}</a>
       {% endif %}
     </div>
   </aside>
@@ -156,40 +165,48 @@
   <div class="app-main">
     <header class="app-header">
       <div class="app-header-left">
-        <button id="sidebarToggle" class="icon-btn" type="button"
+        <button id="sidebarToggle" class="icon-btn sidebar-mobile-toggle" type="button"
                 aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation">
           <i class="bi bi-list" aria-hidden="true"></i>
         </button>
-        <button id="commandPaletteTrigger" class="header-command" type="button" aria-haspopup="dialog" aria-controls="commandPalette" aria-label="Open search (Ctrl+K)">
+        <button id="commandPaletteTrigger" class="header-command header-command-pill" type="button" aria-haspopup="dialog" aria-controls="commandPalette" aria-label="{{ _('Open search (Ctrl+K)') }}">
           <i class="bi bi-search" aria-hidden="true"></i>
-          <span class="header-command-label">Search tools, jobs, pages...</span>
-          <kbd class="header-kbd" aria-hidden="true">Ctrl K</kbd>
+          <span class="header-command-label">{{ _('Search tools, jobs, pages...') }}</span>
+          <kbd class="header-kbd" aria-hidden="true">Ctrl + K</kbd>
         </button>
       </div>
 
       <div class="app-header-right">
-        <button id="themeToggle" class="theme-toggle" title="Toggle theme" type="button" aria-label="Toggle theme">
+        <div class="lang-switcher" aria-label="{{ _('Language') }}">
+          <form method="post" action="{{ url_for('main.set_language') }}" class="lang-switcher-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') if request.query_string else request.path }}">
+            <button type="submit" name="lang" value="en" class="lang-btn{% if current_locale == 'en' %} is-active{% endif %}" aria-pressed="{{ 'true' if current_locale == 'en' else 'false' }}" lang="en">English</button>
+            <button type="submit" name="lang" value="km" class="lang-btn{% if current_locale == 'km' %} is-active{% endif %}" aria-pressed="{{ 'true' if current_locale == 'km' else 'false' }}" lang="km">ខ្មែរ</button>
+          </form>
+        </div>
+        <button id="themeToggle" class="theme-toggle" title="{{ _('Toggle theme') }}" type="button" aria-label="{{ _('Toggle theme') }}">
           <i id="themeIcon" class="bi bi-moon-stars"></i>
         </button>
 
         {% if current_user.is_authenticated %}
         <div class="dropdown user-menu">
-          <button class="user-chip" type="button" id="userDropdown"
-                  data-bs-toggle="dropdown" aria-expanded="false" aria-label="User menu">
-            <span class="avatar-placeholder" aria-hidden="true">{{ current_user.username[:1] | upper }}</span>
+          <button class="user-chip user-avatar-menu" type="button" id="userDropdown"
+                  data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ _('User menu') }}">
+            <span class="avatar-placeholder avatar-amber" aria-hidden="true">{{ current_user.username[:1] | upper }}</span>
             <span class="user-name">{{ current_user.username }}</span>
             <i class="bi bi-chevron-down" aria-hidden="true"></i>
           </button>
           <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-            <li><a class="dropdown-item" href="{{ url_for('main.profile') }}"><i class="bi bi-person me-2" aria-hidden="true"></i>Profile</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('main.settings') }}"><i class="bi bi-gear me-2" aria-hidden="true"></i>Settings</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('main.profile') }}"><i class="bi bi-person me-2" aria-hidden="true"></i>{{ _('Profile') }}</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('main.settings') }}"><i class="bi bi-gear me-2" aria-hidden="true"></i>{{ _('Settings') }}</a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Sign out</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>{{ _('Sign out') }}</a></li>
           </ul>
         </div>
         {% else %}
-          <a class="nav-link" href="{{ url_for('auth.login') }}">Sign in</a>
-          <a class="btn btn-accent btn-sm" href="{{ url_for('auth.register') }}">Create account</a>
+          <a class="nav-link" href="{{ url_for('auth.login') }}">{{ _('Sign in') }}</a>
+          <a class="btn btn-accent btn-sm" href="{{ url_for('auth.register') }}">{{ _('Create account') }}</a>
         {% endif %}
       </div>
     </header>
@@ -199,7 +216,7 @@
   {% block breadcrumb %}
     <nav aria-label="Breadcrumb" class="mb-3 small">
       <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">{{ _('Home') }}</a></li>
         {% block breadcrumb_items %}{% endblock %}
       </ol>
     </nav>
@@ -215,7 +232,7 @@
 {% if is_marketing %}
   {% include "partials/marketing_footer.html" %}
 {% else %}
-<button id="backToTop" class="theme-toggle back-to-top" type="button" aria-label="Back to top" hidden>
+<button id="backToTop" class="theme-toggle back-to-top" type="button" aria-label="{{ _('Back to top') }}" hidden>
   <i class="bi bi-arrow-up" aria-hidden="true"></i>
 </button>
 
@@ -224,22 +241,22 @@
     <div class="row row-cols-1 row-cols-md-3 g-4 stagger">
       <div class="col">
         <p class="footer-heading display-font">SNPro</p>
-        <p class="text-dim">{{ tools_count }} media tools in one private workspace.</p>
-        <small class="text-dim d-block mt-2">&copy; {{ now.year if now is defined else 2026 }} SNPro. All rights reserved.</small>
+        <p class="text-dim">{{ _('%(count)s media tools in one private workspace.', count=tools_count) }}</p>
+        <small class="text-dim d-block mt-2">&copy; {{ now.year if now is defined else 2026 }} SNPro. {{ _('All rights reserved.') }}</small>
       </div>
       <div class="col">
-        <p class="footer-heading display-font">Links</p>
+        <p class="footer-heading display-font">{{ _('Links') }}</p>
         <ul class="list-unstyled">
-          <li><a href="{{ url_for('main.about') }}">About</a></li>
-          <li><a href="{{ url_for('main.contact') }}">Contact</a></li>
-          <li><a href="{{ url_for('main.terms') }}">Terms</a></li>
-          <li><a href="{{ url_for('main.privacy') }}">Privacy</a></li>
+          <li><a href="{{ url_for('main.about') }}">{{ _('About') }}</a></li>
+          <li><a href="{{ url_for('main.contact') }}">{{ _('Contact') }}</a></li>
+          <li><a href="{{ url_for('main.terms') }}">{{ _('Terms') }}</a></li>
+          <li><a href="{{ url_for('main.privacy') }}">{{ _('Privacy') }}</a></li>
         </ul>
       </div>
       <div class="col">
-        <p class="footer-heading display-font">Status</p>
+        <p class="footer-heading display-font">{{ _('Status') }}</p>
         <div class="small text-dim">
-          <a href="{{ url_for('main.healthz') }}" class="text-dim">Health check</a>
+          <a href="{{ url_for('main.healthz') }}" class="text-dim">{{ _('Health check') }}</a>
         </div>
       </div>
     </div>
@@ -252,26 +269,99 @@
 <!-- Command palette -->
 <div id="commandPalette" class="cmdk" hidden aria-hidden="true">
   <div class="cmdk-backdrop" data-cmdk-close></div>
-  <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="Search">
+  <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="{{ _('Search') }}">
     <div class="cmdk-head">
       <i class="bi bi-search" aria-hidden="true"></i>
-      <label class="visually-hidden" for="commandPaletteInput">Search</label>
-      <input id="commandPaletteInput" class="cmdk-input" type="search" placeholder="Search tools, jobs, pages..." autocomplete="off" spellcheck="false">
+      <label class="visually-hidden" for="commandPaletteInput">{{ _('Search') }}</label>
+      <input id="commandPaletteInput" class="cmdk-input" type="search" placeholder="{{ _('Search tools, jobs, pages...') }}" autocomplete="off" spellcheck="false">
       <kbd class="header-kbd" aria-hidden="true">Esc</kbd>
     </div>
-    <div id="commandPaletteResults" class="cmdk-results" role="listbox" aria-label="Search results">
-      <div class="cmdk-empty">Type to search tools, pages, and your jobs.</div>
+    <div id="commandPaletteResults" class="cmdk-results" role="listbox" aria-label="{{ _('Search results') }}">
+      <div class="cmdk-empty">{{ _('Type to search tools, pages, and your jobs.') }}</div>
     </div>
-    <div class="cmdk-foot">
-      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
-      <span><kbd>Enter</kbd> open</span>
-      <span><kbd>Esc</kbd> close</span>
+        <div class="cmdk-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> {{ _('navigate') }}</span>
+      <span><kbd>Enter</kbd> {{ _('open') }}</span>
+      <span><kbd>Esc</kbd> {{ _('close') }}</span>
     </div>
   </div>
 </div>
 {% endif %}
 {% endif %}
 
+<script nonce="{{ csp_nonce }}">
+window.SNPRO_I18N = {
+  locale: {{ current_locale|tojson }},
+  noResults: {{ _('No results found. Try a tool name, job, or page.')|tojson }},
+  typeToSearch: {{ _('Type to search tools, pages, and your jobs.')|tojson }},
+  showingOf: {{ _('Showing %(shown)s of %(total)s tools', shown='%(shown)s', total='%(total)s')|tojson }},
+  showingTop: {{ _('Showing top %(shown)s of %(total)s tools', shown='%(shown)s', total='%(total)s')|tojson }},
+  clearSearch: {{ _('Clear search and filters')|tojson }},
+  showTop8: {{ _('Show top 8')|tojson }},
+  showAllTools: {{ _('Show all tools')|tojson }},
+  noToolsMatch: {{ _('No tools match your search.')|tojson }},
+  chooseFile: {{ _('Choose a file')|tojson }},
+  chooseFiles: {{ _('Choose files')|tojson }},
+  chooseFileFor: {{ _('Choose a file for %(field)s', field='%(field)s')|tojson }},
+  chooseFilesFor: {{ _('Choose files for %(field)s', field='%(field)s')|tojson }},
+  uploadCap: {{ _('Upload cap: %(size)s per request.', size='%(size)s')|tojson }},
+  moveUp: {{ _('Move %(name)s up', name='%(name)s')|tojson }},
+  moveDown: {{ _('Move %(name)s down', name='%(name)s')|tojson }},
+  removeFile: {{ _('Remove %(name)s', name='%(name)s')|tojson }},
+  fileNotAccepted: {{ _('"%(name)s" is not an accepted file type.', name='%(name)s')|tojson }},
+  fileTooLarge: {{ _('"%(name)s" is %(size)s. The limit is %(limit)s.', name='%(name)s', size='%(size)s', limit='%(limit)s')|tojson }},
+  browserCouldNotAttach: {{ _('Your browser could not attach the selected files. Please re-select them.')|tojson }},
+  dismiss: {{ _('Dismiss')|tojson }},
+  addSomeText: {{ _('Add some text first.')|tojson }},
+  textTooLong: {{ _('Text is too long for on-device AI (max %(max)s characters).', max='%(max)s')|tojson }},
+  workingOnDevice: {{ _('Working on-device.')|tojson }},
+  preparingModel: {{ _('Preparing on-device model.')|tojson }},
+  preparingModelPct: {{ _('Preparing on-device model. %(pct)s%%', pct='%(pct)s')|tojson }},
+  doneOnDevice: {{ _('Done on your device')|tojson }},
+  onDeviceUnavailable: {{ _('On-device AI is unavailable right now.')|tojson }},
+  onDeviceAI: {{ _('On-device AI')|tojson }},
+  runsInBrowser: {{ _('Runs in your browser. Your text never leaves your device.')|tojson }},
+  cleanUp: {{ _('Clean up')|tojson }},
+  shorten: {{ _('Shorten')|tojson }},
+  makeSpeakable: {{ _('Make it speakable')|tojson }},
+  suggestTitle: {{ _('Suggest a title')|tojson }},
+  preparing: {{ _('Preparing')|tojson }},
+  unavailable: {{ _('Unavailable')|tojson }},
+  summarize: {{ _('Summarize')|tojson }},
+  undo: {{ _('Undo')|tojson }},
+  reverted: {{ _('Reverted.')|tojson }},
+  connectionLost: {{ _('Connection lost. Retrying...')|tojson }},
+  typeSomeText: {{ _('Type some text first.')|tojson }},
+  previewingBrowser: {{ _('Previewing in your browser.')|tojson }},
+  previewFinished: {{ _('Preview finished.')|tojson }},
+  previewSpeechUnavailable: {{ _('This browser could not preview speech.')|tojson }},
+  readyToSubmit: {{ _('Ready to submit')|tojson }},
+  processingDots: {{ _('Processing...')|tojson }},
+  copied: {{ _('Copied!')|tojson }},
+  copiedShort: {{ _('Copied')|tojson }},
+  copyText: {{ _('Copy text')|tojson }},
+  workerOnline: {{ _('Worker online')|tojson }},
+  workerUnavailable: {{ _('Worker unavailable')|tojson }},
+  workerStatusUnknown: {{ _('Worker status unknown')|tojson }},
+  jobActiveLonger: {{ _('This job has been active for %(elapsed)s, longer than the usual %(mins)s min for this tool.', elapsed='%(elapsed)s', mins='%(mins)s')|tojson }},
+  hidePassword: {{ _('Hide password')|tojson }},
+  showPassword: {{ _('Show password')|tojson }},
+  jobCompleted: {{ _('Job completed.')|tojson }},
+  jobFailed: {{ _('Job failed.')|tojson }},
+  jobCancelled: {{ _('Job cancelled.')|tojson }},
+  cancelling: {{ _('Cancelling...')|tojson }},
+  confirmCancel: {{ _('Cancel this job?')|tojson }},
+  confirmDelete: {{ _('Delete this job permanently?')|tojson }},
+  copied: {{ _('Copied!')|tojson }},
+  copyFailed: {{ _('Copy failed')|tojson }},
+  loading: {{ _('Loading...')|tojson }},
+  queued: {{ _('Queued')|tojson }},
+  processing: {{ _('Processing')|tojson }},
+  completed: {{ _('Completed')|tojson }},
+  failed: {{ _('Failed')|tojson }},
+  cancelled: {{ _('Cancelled')|tojson }}
+};
+</script>
 {% if is_marketing %}
 <script src="{{ static_url('js/theme.js') }}"></script>
 <script src="{{ static_url('js/toasts.js') }}"></script>

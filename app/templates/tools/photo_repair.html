@@ -2,28 +2,28 @@
 
 {% block title %}Photo Repair — SNPro{% endblock %}
 {% block tool_icon %}<i class="bi bi-image-alt" aria-hidden="true"></i>{% endblock %}
-{% block tool_title %}Photo Repair{% endblock %}
+{% block tool_title %}{{ _('Photo Repair') }}{% endblock %}
 {% block tool_description %}Clean up old or noisy photos – denoise, restore contrast, and sharpen while preserving colors.{% endblock %}
 
 {% block form_content %}
 <div class="mb-4">
-  <label class="form-label fw-semibold" for="image">Photo</label>
+  <label class="form-label fw-semibold" for="image">{{ _("Photo") }}</label>
   <div class="upload-dropzone" data-for="image">
     <i class="bi bi-image-alt fs-1 text-primary" aria-hidden="true"></i>
-    <p class="dropzone-label mb-1 mt-2">Drag a photo here, or <span class="link-primary text-decoration-underline">browse</span></p>
+    <p class="dropzone-label mb-1 mt-2">{{ _("Drag a photo here, or") }} <span class="link-primary text-decoration-underline">{{ _("browse") }}</span></p>
     <small class="text-secondary">.png, .jpg, .jpeg, .webp, .bmp</small>
     <input type="file" id="image" name="image" class="d-none" accept=".png,.jpg,.jpeg,.webp,.bmp" required>
   </div>
 </div>
 {% endblock %}
 
-{% block submit_label %}<i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Repair photo{% endblock %}
+{% block submit_label %}<i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>{{ _("Repair photo") }}{% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">
-  <li class="mb-2">We denoise the image using advanced algorithms.</li>
-  <li class="mb-2">Contrast is restored using adaptive histogram equalization.</li>
-  <li class="mb-2">A light sharpening filter enhances details.</li>
+  <li class="mb-2">{{ _("We denoise the image using advanced algorithms.") }}</li>
+  <li class="mb-2">{{ _("Contrast is restored using adaptive histogram equalization.") }}</li>
+  <li class="mb-2">{{ _("A light sharpening filter enhances details.") }}</li>
   <li>Colors are preserved – no artificial tinting.</li>
 </ol>
 {% endblock %}

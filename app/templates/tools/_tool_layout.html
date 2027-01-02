@@ -7,7 +7,7 @@
 {% endblock %}
 
 {% block breadcrumb_items %}
-  <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}#all-tools">Tools</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}#all-tools">{{ _('Tools') }}</a></li>
   <li class="breadcrumb-item active" aria-current="page">{{ self.tool_title() }}</li>
 {% endblock %}
 
@@ -24,22 +24,22 @@
       <div class="tool-hero-kicker">
         <span class="tool-cat-badge">{% block tool_category %}SNPro Tool{% endblock %}</span>
         {% if current_tool and current_tool.ai %}
-          <span class="tool-ai-badge"><i class="bi bi-stars" aria-hidden="true"></i> AI-assisted</span>
+          <span class="tool-ai-badge"><i class="bi bi-stars" aria-hidden="true"></i> {{ _('AI-assisted') }}</span>
         {% endif %}
       </div>
       <h1 class="tool-title">{% block tool_title %}Tool{% endblock %}</h1>
       <p class="tool-description">{% block tool_description %}Tool description{% endblock %}</p>
-      <ul class="tool-facts" aria-label="Tool summary">
-        <li><i class="bi bi-box-arrow-in-down" aria-hidden="true"></i><span>{{ meta.accepted_inputs or 'Your input' }}</span></li>
-        <li><i class="bi bi-box-arrow-up" aria-hidden="true"></i><span>{{ meta.output or 'Result file' }}</span></li>
-        <li><i class="bi bi-cpu" aria-hidden="true"></i><span>{{ meta.processing or 'Background job' }}</span></li>
-        <li><i class="bi bi-shield-check" aria-hidden="true"></i><span>Private to your account</span></li>
+      <ul class="tool-facts" aria-label="{{ _('Tool summary') }}">
+        <li><i class="bi bi-box-arrow-in-down" aria-hidden="true"></i><span>{{ meta.accepted_inputs or _('Your input') }}</span></li>
+        <li><i class="bi bi-box-arrow-up" aria-hidden="true"></i><span>{{ meta.output or _('Result file') }}</span></li>
+        <li><i class="bi bi-cpu" aria-hidden="true"></i><span>{{ meta.processing or _('Background job') }}</span></li>
+        <li><i class="bi bi-shield-check" aria-hidden="true"></i><span>{{ _('Private to your account') }}</span></li>
       </ul>
     </div>
     <div class="tool-hero-actions">
-      <a href="#toolForm" class="btn btn-outline-snpro tool-submit-top" aria-label="Jump to tool configuration">
+      <a href="#toolForm" class="btn btn-outline-snpro tool-submit-top" aria-label="{{ _('Jump to tool configuration') }}">
         <i class="bi bi-arrow-down" aria-hidden="true"></i>
-        <span>Configure</span>
+        <span>{{ _('Configure') }}</span>
       </a>
     </div>
   </header>
@@ -50,7 +50,7 @@
         <form id="toolForm" method="post" enctype="{% block form_enctype %}multipart/form-data{% endblock %}" novalidate class="tool-form" data-max-bytes="{{ config.MAX_CONTENT_LENGTH }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-          <ol class="wf-steps" data-wf-steps aria-label="Workflow">
+          <ol class="wf-steps" data-wf-steps aria-label="{{ _('Workflow') }}">
             {% for step in workflow %}
               <li class="wf-step" data-step="{{ loop.index }}">
                 <span class="wf-num" aria-hidden="true">{{ loop.index }}</span>
@@ -60,20 +60,20 @@
           </ol>
           <p class="wf-after">
             <i class="bi bi-lightning-charge" aria-hidden="true"></i>
-            Runs in the background - follow it live on the job page, even if you close this tab.
+            {{ _('Runs in the background - follow it live on the job page, even if you close this tab.') }}
           </p>
 
           {% block form_content %}{% endblock %}
 
-          <div id="toolReview" class="tool-review" hidden aria-live="polite" aria-label="Submission summary"></div>
+          <div id="toolReview" class="tool-review" hidden aria-live="polite" aria-label="{{ _('Submission summary') }}"></div>
 
           <div class="tool-actionbar">
             <div class="tool-actionbar-note">
-              <p class="mb-0"><i class="bi bi-lock" aria-hidden="true"></i> <span>Files stay private to your account. Nothing is shared publicly.</span></p>
-              <p class="tool-actionbar-sub mb-0">Review your input and settings, then run the job. You can track progress on the job page.</p>
+              <p class="mb-0"><i class="bi bi-lock" aria-hidden="true"></i> <span>{{ _('Files stay private to your account. Nothing is shared publicly.') }}</span></p>
+              <p class="tool-actionbar-sub mb-0">{{ _('Review your input and settings, then run the job. You can track progress on the job page.') }}</p>
             </div>
-            <button type="submit" class="btn btn-accent tool-submit" data-submit-label="{{ self.submit_label()|striptags|trim }}" title="Shortcut: Ctrl+Enter">
-              {% block submit_label %}<i class="bi bi-play-circle me-1" aria-hidden="true"></i>Run tool{% endblock %}
+            <button type="submit" class="btn btn-accent tool-submit" data-submit-label="{{ self.submit_label()|striptags|trim }}" title="{{ _('Shortcut: Ctrl+Enter') }}">
+              {% block submit_label %}<i class="bi bi-play-circle me-1" aria-hidden="true"></i>{{ _('Run tool') }}{% endblock %}
             </button>
           </div>
         </form>
@@ -81,45 +81,45 @@
       {% block below_form %}{% endblock %}
     </div>
 
-    <aside class="tool-side" aria-label="Tool guidance">
+    <aside class="tool-side" aria-label="{{ _('Tool guidance') }}">
       <section class="tool-side-card">
-        <h2>At a glance</h2>
+        <h2>{{ _('At a glance') }}</h2>
         <dl class="tool-spec">
-          <div><dt>Input</dt><dd>{{ meta.accepted_inputs or 'See the form' }}</dd></div>
-          <div><dt>Output</dt><dd>{{ meta.output or 'Result file' }}</dd></div>
-          <div><dt>Runs</dt><dd>{{ meta.processing or 'Background job' }}</dd></div>
-          <div><dt>Limits</dt><dd>{{ meta.max_upload_size or 'Global request cap applies' }}</dd></div>
+          <div><dt>{{ _('Input') }}</dt><dd>{{ meta.accepted_inputs or _('See the form') }}</dd></div>
+          <div><dt>{{ _('Output') }}</dt><dd>{{ meta.output or _('Result file') }}</dd></div>
+          <div><dt>{{ _('Runs') }}</dt><dd>{{ meta.processing or _('Background job') }}</dd></div>
+          <div><dt>{{ _('Limits') }}</dt><dd>{{ meta.max_upload_size or _('Global request cap applies') }}</dd></div>
         </dl>
       </section>
 
       <section class="tool-side-card">
-        <h2>How it works</h2>
+        <h2>{{ _('How it works') }}</h2>
         <div class="tool-side-body">
           {% block how_it_works %}
-            <p class="mb-0">Add your input, run the tool, then download the result from the job page.</p>
+            <p class="mb-0">{{ _('Add your input, run the tool, then download the result from the job page.') }}</p>
           {% endblock %}
         </div>
       </section>
 
       <section class="tool-side-card">
-        <h2>Supported formats</h2>
+        <h2>{{ _('Supported formats') }}</h2>
         <div class="tool-side-body">
           {% block supported_formats %}
             {% if current_tool and current_tool.metadata %}
-              <p class="mb-0"><strong>Input:</strong> {{ current_tool.metadata.accepted_inputs }}<br>
-              <strong>Formats:</strong> {{ current_tool.metadata.formats }}</p>
+              <p class="mb-0"><strong>{{ _('Input:') }}</strong> {{ current_tool.metadata.accepted_inputs }}<br>
+              <strong>{{ _('Formats:') }}</strong> {{ current_tool.metadata.formats }}</p>
             {% else %}
-              <p class="mb-0">See the upload control for accepted types.</p>
+              <p class="mb-0">{{ _('See the upload control for accepted types.') }}</p>
             {% endif %}
           {% endblock %}
         </div>
       </section>
 
       <section class="tool-side-card">
-        <h2>Tips &amp; limits</h2>
+        <h2>{{ _('Tips & limits') }}</h2>
         <div class="tool-side-body">
           {% block tips %}
-            <p class="mb-0">Use a clear, well-formed file for the best result. Unsupported files are rejected.</p>
+            <p class="mb-0">{{ _('Use a clear, well-formed file for the best result. Unsupported files are rejected.') }}</p>
           {% endblock %}
           {% block file_limits %}
             {% if current_tool and current_tool.metadata and current_tool.metadata.limitations %}
@@ -130,23 +130,23 @@
       </section>
 
       <section class="tool-side-card tool-side-help">
-        <h2>Need a hand?</h2>
-        <p>Every run is saved as a job. Track progress, retry, or download past results.</p>
+        <h2>{{ _('Need a hand?') }}</h2>
+        <p>{{ _('Every run is saved as a job. Track progress, retry, or download past results.') }}</p>
         <a href="{{ url_for('tools.history') }}" class="btn btn-outline-snpro btn-sm w-100">
-          <i class="bi bi-clock-history me-1" aria-hidden="true"></i> View my jobs
+          <i class="bi bi-clock-history me-1" aria-hidden="true"></i> {{ _('View my jobs') }}
         </a>
       </section>
 
       {% if recent_tool_jobs %}
       <section class="tool-side-card">
-        <h2>Recent runs</h2>
+        <h2>{{ _('Recent runs') }}</h2>
         <ul class="recent-runs">
           {% for job in recent_tool_jobs %}
           <li>
             <a class="recent-run" href="{{ url_for('tools.job_view', job_id=job.id) }}">
               <span class="run-dot run-dot--{{ job.status }}" aria-hidden="true"></span>
               <span class="run-main">
-                <span class="run-status">{{ job.status|capitalize }}</span>
+                <span class="run-status">{{ job_status_label(job.status) }}</span>
                 <span class="run-date">{{ job.created_at.strftime('%b %d, %H:%M') if job.created_at else '' }}</span>
               </span>
               <span class="run-pct">{{ job.progress or 0 }}%</span>

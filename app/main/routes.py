@@ -1,5 +1,6 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app, jsonify
+from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app, jsonify, session, make_response
 from flask_login import login_required, current_user
+from flask_babel import gettext as _, lazy_gettext as _l
 from sqlalchemy import func
 from app.auth.forms import MIN_PASSWORD_LENGTH
 from app.admin.routes import admin_required
@@ -7,13 +8,42 @@ from sqlalchemy.exc import IntegrityError
 import json
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 from models import User, Job
 from extensions import db
 from config import user_dir
+from utils import job_status_label
 
 main_bp = Blueprint("main", __name__)
 
+
+
+
+def _safe_next_url_local(next_url):
+    """Return a safe local redirect URL (no external netloc)."""
+    if not next_url:
+        return url_for('main.index')
+    parsed = urlparse(next_url)
+    # allow relative URLs only
+    if parsed.scheme or parsed.netloc:
+        # allow same-host absolute URLs (rare) by stripping to path
+        try:
+            # if it's same host, keep path
+            from flask import request as _req
+            host = _req.host
+            if parsed.netloc and parsed.netloc == host:
+                path = parsed.path or '/'
+                if parsed.query:
+                    path += '?' + parsed.query
+                return path
+        except Exception:
+            pass
+        return url_for('main.index')
+    # relative path; ensure it starts with /
+    if not next_url.startswith('/'):
+        return url_for('main.index')
+    return next_url
 
 # ---------------------------------------------------------------------------
 # Workflow automation templates (single source of truth: the JSON files that
@@ -55,176 +85,67 @@ def load_workflow_templates():
 
 
 TOOLS = [
-    {
-        "slug": "video-downloader",
-        "name": "Video Downloader",
-        "icon": "bi-cloud-arrow-down",
-        "desc": "Download videos from YouTube, Facebook & TikTok via yt-dlp, with live progress.",
-        # not AI - yt-dlp is a pure downloader
-    },
-    {
-        "slug": "speech-to-text",
-        "name": "Speech to Text",
-        "icon": "bi-mic",
-        "desc": "Upload an audio file and get an automatic transcription.",
-        "ai": True,  # Whisper
-    },
-    {
-        "slug": "video-to-frames",
-        "name": "Video to Frames",
-        "icon": "bi-film",
-        "desc": "Extract frames from a video and download them as a ZIP.",
-    },
-    {
-        "slug": "pdf-to-word",
-        "name": "PDF to Word",
-        "icon": "bi-file-earmark-word",
-        "desc": "Convert a PDF document into an editable Word (.docx) file.",
-    },
-    {
-        "slug": "images-to-video",
-        "name": "Images to Video",
-        "icon": "bi-images",
-        "desc": "Turn a folder of images into a slideshow video, with optional background music.",
-        "ai": True,  # optional Stable Video Diffusion motion + ElevenLabs/gTTS voiceover + Whisper captions
-    },
-    {
-        "slug": "qr-code",
-        "name": "QR Code Generator",
-        "icon": "bi-qr-code",
-        "desc": "Generate and download a QR code from any text or URL — instantly.",
-    },
-    {
-        "slug": "text-to-speech",
-        "name": "Text to Speech",
-        "icon": "bi-volume-up",
-        "desc": "Convert typed or pasted text into an MP3 voice file using gTTS.",
-        "ai": True,  # ElevenLabs/gTTS
-    },
-    {
-        "slug": "background-remover",
-        "name": "AI Background Remover",
-        "icon": "bi-person-bounding-box",
-        "desc": "Cut a photo's subject out from its background automatically, using an on-device AI model.",
-        "ai": True,
-    },
-    {
-        "slug": "background-replacer",
-        "name": "AI Background Replacer",
-        "icon": "bi-image",
-        "desc": "Extract a subject and composite it onto a new background, with a soft shadow and lighting match.",
-        "ai": True,
-    },
-    {
-        "slug": "photo-repair",
-        "name": "Photo Repair",
-        "icon": "bi-image-alt",
-        "desc": "Denoise, restore contrast, and sharpen an old or damaged photo — colors preserved.",
-        "ai": True,  # optional Real-ESRGAN restore pass
-    },
-    {
-        "slug": "audio-remover",
-        "name": "Remove / Replace Audio",
-        "icon": "bi-mic-mute",
-        "desc": "Strip a video's audio track, or swap it for your own MP3/WAV.",
-    },
-    {
-        "slug": "video-enhancer",
-        "name": "Video Enhancer",
-        "icon": "bi-magic",
-        "desc": "Denoise, sharpen, resize, and smooth the motion of a video, up to 1080p.",
-        "ai": True,  # optional Real-ESRGAN upscale + RIFE interpolation
-    },
-    {
-        "slug": "speech-translator",
-        "name": "Speech Translator",
-        "icon": "bi-translate",
-        "desc": "Translate spoken audio into natural-sounding speech in any language.",
-        "ai": True,  # Whisper + DeepL/Google/NLLB + ElevenLabs/gTTS
-    },
-    {
-        "slug": "combine-pdf",
-        "name": "Combine to PDF",
-        "icon": "bi-file-pdf",
-        "desc": "Merge images, videos, text files, and existing PDFs into one ordered PDF document.",
-    },
-    {
-        "slug": "video-speech-translator",
-        "name": "Video Speech Translator",
-        "icon": "bi-file-play",
-        "desc": "Translate the spoken audio of a video into another language with dubbed speech and optional subtitles.",
-        "ai": True,  # Whisper + translation + ElevenLabs/gTTS
-    },
-    {
-        "slug": "auto-edit-video",
-        "name": "Auto-Edit Video",
-        "icon": "bi-scissors",
-        "desc": "Automatically edit raw footage into a polished video with AI-trimming, transitions, captions, and multiple export formats.",
-        "ai": True,  # Whisper captions
-    },
+    {"slug": "video-downloader", "name": _l("Video Downloader"), "icon": "bi-cloud-arrow-down", "desc": _l("Download videos from YouTube, Facebook & TikTok via yt-dlp, with live progress.")},
+    {"slug": "speech-to-text", "name": _l("Speech to Text"), "icon": "bi-mic", "desc": _l("Upload an audio file and get an automatic transcription."), "ai": True},
+    {"slug": "video-to-frames", "name": _l("Video to Frames"), "icon": "bi-film", "desc": _l("Extract frames from a video and download them as a ZIP.")},
+    {"slug": "pdf-to-word", "name": _l("PDF to Word"), "icon": "bi-file-earmark-word", "desc": _l("Convert a PDF document into an editable Word (.docx) file.")},
+    {"slug": "images-to-video", "name": _l("Images to Video"), "icon": "bi-images", "desc": _l("Turn a folder of images into a slideshow video, with optional background music."), "ai": True},
+    {"slug": "qr-code", "name": _l("QR Code Generator"), "icon": "bi-qr-code", "desc": _l("Generate and download a QR code from any text or URL — instantly.")},
+    {"slug": "text-to-speech", "name": _l("Text to Speech"), "icon": "bi-volume-up", "desc": _l("Convert typed or pasted text into an MP3 voice file using gTTS."), "ai": True},
+    {"slug": "background-remover", "name": _l("AI Background Remover"), "icon": "bi-person-bounding-box", "desc": _l("Cut a photo's subject out from its background automatically, using an on-device AI model."), "ai": True},
+    {"slug": "background-replacer", "name": _l("AI Background Replacer"), "icon": "bi-image", "desc": _l("Extract a subject and composite it onto a new background, with a soft shadow and lighting match."), "ai": True},
+    {"slug": "photo-repair", "name": _l("Photo Repair"), "icon": "bi-image-alt", "desc": _l("Denoise, restore contrast, and sharpen an old or damaged photo — colors preserved."), "ai": True},
+    {"slug": "audio-remover", "name": _l("Remove / Replace Audio"), "icon": "bi-mic-mute", "desc": _l("Strip a video's audio track, or swap it for your own MP3/WAV.")},
+    {"slug": "video-enhancer", "name": _l("Video Enhancer"), "icon": "bi-magic", "desc": _l("Denoise, sharpen, resize, and smooth the motion of a video, up to 1080p."), "ai": True},
+    {"slug": "speech-translator", "name": _l("Speech Translator"), "icon": "bi-translate", "desc": _l("Translate spoken audio into natural-sounding speech in any language."), "ai": True},
+    {"slug": "combine-pdf", "name": _l("Combine to PDF"), "icon": "bi-file-pdf", "desc": _l("Merge images, videos, text files, and existing PDFs into one ordered PDF document.")},
+    {"slug": "video-speech-translator", "name": _l("Video Speech Translator"), "icon": "bi-file-play", "desc": _l("Translate the spoken audio of a video into another language with dubbed speech and optional subtitles."), "ai": True},
+    {"slug": "auto-edit-video", "name": _l("Auto-Edit Video"), "icon": "bi-scissors", "desc": _l("Automatically edit raw footage into a polished video with AI-trimming, transitions, captions, and multiple export formats."), "ai": True},
 ]
 
 # ---- Single source of truth: category + actual Job.tool name ----
 # Avoid duplicating category definitions across Python and Jinja, and avoid
 # guessing which recorded jobs map to which tool.
 _TOOL_CATEGORY = {
-    "video-downloader": "Video",
-    "video-to-frames": "Video",
-    "images-to-video": "Video",
-    "video-enhancer": "Video",
-    "video-speech-translator": "Video",
-    "auto-edit-video": "Video",
-    "speech-to-text": "Audio",
-    "text-to-speech": "Audio",
-    "audio-remover": "Audio",
-    "speech-translator": "Audio",
-    "background-remover": "Image",
-    "background-replacer": "Image",
-    "photo-repair": "Image",
-    "pdf-to-word": "Document",
-    "qr-code": "Document",
-    "combine-pdf": "Document",
+    "video-downloader": "Video", "video-to-frames": "Video", "images-to-video": "Video",
+    "video-enhancer": "Video", "video-speech-translator": "Video", "auto-edit-video": "Video",
+    "speech-to-text": "Audio", "text-to-speech": "Audio", "audio-remover": "Audio", "speech-translator": "Audio",
+    "background-remover": "Image", "background-replacer": "Image", "photo-repair": "Image",
+    "pdf-to-word": "Document", "qr-code": "Document", "combine-pdf": "Document",
+}
+_TOOL_CATEGORY_LABEL = {
+    "Video": _l("Video"), "Audio": _l("Audio"), "Image": _l("Image"), "Document": _l("Document"),
 }
 _TOOL_JOB_NAME = {
-    "video-downloader": "video_download",
-    "speech-to-text": "speech_to_text",
-    "video-to-frames": "video_to_frames",
-    "pdf-to-word": "pdf_to_word",
-    "images-to-video": "images_to_video",
-    "qr-code": "qr_code",
-    "text-to-speech": "text_to_speech",
-    "background-remover": "background_remover",
-    "background-replacer": "background_replacer",
-    "photo-repair": "photo_repair",
-    "audio-remover": "audio_remover",
-    "video-enhancer": "video_enhancer",
-    "speech-translator": "speech-translator",
-    "combine-pdf": "combine_pdf",
-    "video-speech-translator": "video_speech_translator",
-    "auto-edit-video": "auto_edit_video",
+    "video-downloader": "video_download", "speech-to-text": "speech_to_text", "video-to-frames": "video_to_frames",
+    "pdf-to-word": "pdf_to_word", "images-to-video": "images_to_video", "qr-code": "qr_code",
+    "text-to-speech": "text_to_speech", "background-remover": "background_remover", "background-replacer": "background_replacer",
+    "photo-repair": "photo_repair", "audio-remover": "audio_remover", "video-enhancer": "video_enhancer",
+    "speech-translator": "speech-translator", "combine-pdf": "combine_pdf",
+    "video-speech-translator": "video_speech_translator", "auto-edit-video": "auto_edit_video",
 }
-# Short one-line benefit shown on the landing page tiles. Kept here so the
-# marketing copy and the tool registry never drift apart.
 _TOOL_BENEFIT = {
-    "video-downloader": "Save videos from YouTube, Facebook and TikTok.",
-    "speech-to-text": "Turn voice notes and audio into text.",
-    "video-to-frames": "Pull still frames out of any clip.",
-    "pdf-to-word": "Make a PDF editable as a Word document.",
-    "images-to-video": "Turn a folder of images into a slideshow.",
-    "qr-code": "Generate a QR code from any text or link.",
-    "text-to-speech": "Read text aloud as an MP3 voice file.",
-    "background-remover": "Cut the subject out of a photo.",
-    "background-replacer": "Swap a photo's background in one step.",
-    "photo-repair": "Restore, denoise and sharpen old photos.",
-    "audio-remover": "Strip or replace a video's audio track.",
-    "video-enhancer": "Upscale and smooth rough footage.",
-    "speech-translator": "Translate speech into another language.",
-    "combine-pdf": "Merge files into one ordered PDF.",
-    "video-speech-translator": "Dub a video into another language.",
-    "auto-edit-video": "Turn raw footage into a polished edit.",
+    "video-downloader": _l("Save videos from YouTube, Facebook and TikTok."),
+    "speech-to-text": _l("Turn voice notes and audio into text."),
+    "video-to-frames": _l("Pull still frames out of any clip."),
+    "pdf-to-word": _l("Make a PDF editable as a Word document."),
+    "images-to-video": _l("Turn a folder of images into a slideshow."),
+    "qr-code": _l("Generate a QR code from any text or link."),
+    "text-to-speech": _l("Read text aloud as an MP3 voice file."),
+    "background-remover": _l("Cut the subject out of a photo."),
+    "background-replacer": _l("Swap a photo's background in one step."),
+    "photo-repair": _l("Restore, denoise and sharpen old photos."),
+    "audio-remover": _l("Strip or replace a video's audio track."),
+    "video-enhancer": _l("Upscale and smooth rough footage."),
+    "speech-translator": _l("Translate speech into another language."),
+    "combine-pdf": _l("Merge files into one ordered PDF."),
+    "video-speech-translator": _l("Dub a video into another language."),
+    "auto-edit-video": _l("Turn raw footage into a polished edit."),
 }
 for _t in TOOLS:
-    _t.setdefault("category", _TOOL_CATEGORY.get(_t["slug"], "Document"))
+    _cat = _TOOL_CATEGORY.get(_t["slug"], "Document")
+    _t.setdefault("category", _cat)
+    _t.setdefault("category_label", _TOOL_CATEGORY_LABEL.get(_cat, _cat))
     _t.setdefault("job_tool", _TOOL_JOB_NAME.get(_t["slug"], _t["slug"]))
     _t.setdefault("benefit", _TOOL_BENEFIT.get(_t["slug"], _t["desc"]))
 
@@ -233,209 +154,106 @@ for _t in TOOLS:
 # otherwise "unknown" + GLOBAL request cap applies (`MAX_CONTENT_LENGTH`, default 500 MB,
 # `MAX_CONTENT_LENGTH_MB`). Per-tool `max_upload_size` is NOT a guess.
 TOOL_META = {
-    "video-downloader": {
-        "accepted_inputs": "A YouTube, Facebook, TikTok, or other yt-dlp link",
-        "formats": "URL — no file upload",
-        "max_upload_size": "No upload limit; the link must be publicly reachable",
-        "multiple": False,
-        "output": "MP4 video or MP3 audio",
-        "processing": "Background job with live progress",
-        "limitations": "Needs internet access. Private or age-restricted videos may require cookies. Up to 10 downloads per minute.",
-    },
-    "speech-to-text": {
-        "accepted_inputs": "Audio file",
-        "formats": "MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4",
-        "max_upload_size": "Up to the site-wide upload limit",
-        "multiple": False,
-        "output": "Text transcript (.txt)",
-        "processing": "AI transcription in the background",
-        "limitations": "Clear speech transcribes best. Long files take longer and hold a worker slot.",
-    },
-    "video-to-frames": {
-        "accepted_inputs": "Video file",
-        "formats": "MP4, MOV, MKV, AVI, WEBM",
-        "max_upload_size": "Up to the site-wide upload limit",
-        "multiple": False,
-        "output": "ZIP of PNG frames",
-        "processing": "Background job",
-        "limitations": "Long videos produce large ZIPs. The frame rate controls how many frames are extracted.",
-    },
-    "pdf-to-word": {
-        "accepted_inputs": "PDF document",
-        "formats": "PDF",
-        "max_upload_size": "500 MB per file, plus the site-wide request limit",
-        "multiple": False,
-        "output": "Word document (.docx)",
-        "processing": "Background job",
-        "limitations": "Scanned pages need OCR and may be less accurate. Complex layouts can shift slightly.",
-    },
-    "images-to-video": {
-        "accepted_inputs": "2 or more images, with optional music or voice",
-        "formats": "Images PNG, JPG, JPEG, WEBP, BMP; audio MP3, WAV, M4A, OGG, FLAC",
-        "max_upload_size": "Up to the site-wide upload limit",
-        "multiple": True,
-        "output": "MP4 slideshow video",
-        "processing": "Background job",
-        "limitations": "Images play in the order shown. Optional AI motion and voiceover add processing time.",
-    },
-    "qr-code": {
-        "accepted_inputs": "Text or a URL",
-        "formats": "Text — no file upload",
-        "max_upload_size": "No upload limit",
-        "multiple": False,
-        "output": "PNG image",
-        "processing": "Instant",
-        "limitations": "Shorter content scans more reliably. Very long content produces a denser code.",
-    },
-    "text-to-speech": {
-        "accepted_inputs": "Text",
-        "formats": "Text — no file upload",
-        "max_upload_size": "Up to 5,000 characters",
-        "multiple": False,
-        "output": "MP3 audio",
-        "processing": "Instant",
-        "limitations": "Google Text-to-Speech handles pronunciation. Long text takes a few seconds.",
-    },
-    "background-remover": {
-        "accepted_inputs": "Photo",
-        "formats": "PNG, JPG, JPEG, WEBP, BMP",
-        "max_upload_size": "Up to the site-wide upload limit",
-        "multiple": False,
-        "output": "PNG with a transparent background",
-        "processing": "AI processing in the background",
-        "limitations": "A clear subject works best. Fine hair and semi-transparent edges may need a touch-up.",
-    },
-    "background-replacer": {
-        "accepted_inputs": "Subject photo and a background image",
-        "formats": "PNG, JPG, JPEG, WEBP, BMP",
-        "max_upload_size": "Up to the site-wide upload limit",
-        "multiple": True,
-        "output": "Composited PNG image",
-        "processing": "AI processing in the background",
-        "limitations": "Two files are required. Lighting direction helps the subject blend into the scene. Up to 10 runs per minute.",
-    },
-    "photo-repair": {
-        "accepted_inputs": "Photo",
-        "formats": "PNG, JPG, JPEG, WEBP, BMP",
-        "max_upload_size": "Up to the site-wide upload limit",
-        "multiple": False,
-        "output": "Restored image",
-        "processing": "AI processing in the background",
-        "limitations": "Best for mild noise, fading, and blur. It restores detail; it cannot invent missing content.",
-    },
-    "audio-remover": {
-        "accepted_inputs": "Video, with optional replacement audio",
-        "formats": "Video MP4, MOV, MKV, AVI, WEBM; audio MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4",
-        "max_upload_size": "Up to the site-wide upload limit",
-        "multiple": True,
-        "output": "Video with audio removed or replaced",
-        "processing": "Background job",
-        "limitations": "Leave the audio field empty to mute the video. Up to 10 runs per minute.",
-    },
-    "video-enhancer": {
-        "accepted_inputs": "Video",
-        "formats": "MP4, MOV, MKV, AVI, WEBM",
-        "max_upload_size": "Up to the site-wide upload limit",
-        "multiple": False,
-        "output": "Enhanced video, up to 1080p",
-        "processing": "AI processing in the background (heavy)",
-        "limitations": "Choose only the enhancements you need; each pass adds time. Up to 6 runs per minute.",
-    },
-    "speech-translator": {
-        "accepted_inputs": "Audio file",
-        "formats": "MP3, WAV, M4A, OGG, FLAC",
-        "max_upload_size": "50 MB per file",
-        "multiple": False,
-        "output": "Translated speech (MP3)",
-        "processing": "AI transcription and translation in the background",
-        "limitations": "Up to 5,000 characters of speech per run. Translation quality depends on the source audio.",
-    },
-    "combine-pdf": {
-        "accepted_inputs": "Images, videos, text files, or PDFs",
-        "formats": "Images PNG, JPG, JPEG, WEBP, BMP, GIF; video MP4, MOV, AVI, MKV; text TXT, MD, CSV, JSON; PDF",
-        "max_upload_size": "Up to the site-wide upload limit",
-        "multiple": True,
-        "output": "One combined PDF",
-        "processing": "Background job",
-        "limitations": "Files combine in the listed order. Page size, orientation, headers, footers, and page numbers are configurable. Up to 10 runs per minute.",
-    },
-    "video-speech-translator": {
-        "accepted_inputs": "Video",
-        "formats": "MP4, MOV, MKV, AVI, WEBM",
-        "max_upload_size": "Up to the site-wide upload limit",
-        "multiple": False,
-        "output": "Dubbed video, with optional subtitles",
-        "processing": "AI transcription and translation in the background",
-        "limitations": "Dubbing replaces speech, not background audio. Subtitles are optional. Up to 6 runs per minute.",
-    },
-    "auto-edit-video": {
-        "accepted_inputs": "Video clips, optional music, optional template",
-        "formats": "Video MP4, MOV, MKV, AVI, WEBM; music MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4; template JSON",
-        "max_upload_size": "Up to the site-wide upload limit",
-        "multiple": True,
-        "output": "Edited video in multiple formats",
-        "processing": "AI editing in the background (heavy)",
-        "limitations": "Trims, captions, and auto-highlights are generated automatically. Up to 4 runs per minute.",
-    },
+    "video-downloader": {"accepted_inputs": _l("A YouTube, Facebook, TikTok, or other yt-dlp link"), "formats": _l("URL — no file upload"), "max_upload_size": _l("No upload limit; the link must be publicly reachable"), "multiple": False, "output": _l("MP4 video or MP3 audio"), "processing": _l("Background job with live progress"), "limitations": _l("Needs internet access. Private or age-restricted videos may require cookies. Up to 10 downloads per minute.")},
+    "speech-to-text": {"accepted_inputs": _l("Audio file"), "formats": _l("MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4"), "max_upload_size": _l("Up to the site-wide upload limit"), "multiple": False, "output": _l("Text transcript (.txt)"), "processing": _l("AI transcription in the background"), "limitations": _l("Clear speech transcribes best. Long files take longer and hold a worker slot.")},
+    "video-to-frames": {"accepted_inputs": _l("Video file"), "formats": _l("MP4, MOV, MKV, AVI, WEBM"), "max_upload_size": _l("Up to the site-wide upload limit"), "multiple": False, "output": _l("ZIP of PNG frames"), "processing": _l("Background job"), "limitations": _l("Long videos produce large ZIPs. The frame rate controls how many frames are extracted.")},
+    "pdf-to-word": {"accepted_inputs": _l("PDF document"), "formats": _l("PDF"), "max_upload_size": _l("500 MB per file, plus the site-wide request limit"), "multiple": False, "output": _l("Word document (.docx)"), "processing": _l("Background job"), "limitations": _l("Scanned pages need OCR and may be less accurate. Complex layouts can shift slightly.")},
+    "images-to-video": {"accepted_inputs": _l("2 or more images, with optional music or voice"), "formats": _l("Images PNG, JPG, JPEG, WEBP, BMP; audio MP3, WAV, M4A, OGG, FLAC"), "max_upload_size": _l("Up to the site-wide upload limit"), "multiple": True, "output": _l("MP4 slideshow video"), "processing": _l("Background job"), "limitations": _l("Images play in the order shown. Optional AI motion and voiceover add processing time.")},
+    "qr-code": {"accepted_inputs": _l("Text or a URL"), "formats": _l("Text — no file upload"), "max_upload_size": _l("No upload limit"), "multiple": False, "output": _l("PNG image"), "processing": _l("Instant"), "limitations": _l("Shorter content scans more reliably. Very long content produces a denser code.")},
+    "text-to-speech": {"accepted_inputs": _l("Text"), "formats": _l("Text — no file upload"), "max_upload_size": _l("Up to 5,000 characters"), "multiple": False, "output": _l("MP3 audio"), "processing": _l("Instant"), "limitations": _l("Google Text-to-Speech handles pronunciation. Long text takes a few seconds.")},
+    "background-remover": {"accepted_inputs": _l("Photo"), "formats": _l("PNG, JPG, JPEG, WEBP, BMP"), "max_upload_size": _l("Up to the site-wide upload limit"), "multiple": False, "output": _l("PNG with a transparent background"), "processing": _l("AI processing in the background"), "limitations": _l("A clear subject works best. Fine hair and semi-transparent edges may need a touch-up.")},
+    "background-replacer": {"accepted_inputs": _l("Subject photo and a background image"), "formats": _l("PNG, JPG, JPEG, WEBP, BMP"), "max_upload_size": _l("Up to the site-wide upload limit"), "multiple": True, "output": _l("Composited PNG image"), "processing": _l("AI processing in the background"), "limitations": _l("Two files are required. Lighting direction helps the subject blend into the scene. Up to 10 runs per minute.")},
+    "photo-repair": {"accepted_inputs": _l("Photo"), "formats": _l("PNG, JPG, JPEG, WEBP, BMP"), "max_upload_size": _l("Up to the site-wide upload limit"), "multiple": False, "output": _l("Restored image"), "processing": _l("AI processing in the background"), "limitations": _l("Best for mild noise, fading, and blur. It restores detail; it cannot invent missing content.")},
+    "audio-remover": {"accepted_inputs": _l("Video, with optional replacement audio"), "formats": _l("Video MP4, MOV, MKV, AVI, WEBM; audio MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4"), "max_upload_size": _l("Up to the site-wide upload limit"), "multiple": True, "output": _l("Video with audio removed or replaced"), "processing": _l("Background job"), "limitations": _l("Leave the audio field empty to mute the video. Up to 10 runs per minute.")},
+    "video-enhancer": {"accepted_inputs": _l("Video"), "formats": _l("MP4, MOV, MKV, AVI, WEBM"), "max_upload_size": _l("Up to the site-wide upload limit"), "multiple": False, "output": _l("Enhanced video, up to 1080p"), "processing": _l("AI processing in the background (heavy)"), "limitations": _l("Choose only the enhancements you need; each pass adds time. Up to 6 runs per minute.")},
+    "speech-translator": {"accepted_inputs": _l("Audio file"), "formats": _l("MP3, WAV, M4A, OGG, FLAC"), "max_upload_size": _l("50 MB per file"), "multiple": False, "output": _l("Translated speech (MP3)"), "processing": _l("AI transcription and translation in the background"), "limitations": _l("Up to 5,000 characters of speech per run. Translation quality depends on the source audio.")},
+    "combine-pdf": {"accepted_inputs": _l("Images, videos, text files, or PDFs"), "formats": _l("Images PNG, JPG, JPEG, WEBP, BMP, GIF; video MP4, MOV, AVI, MKV; text TXT, MD, CSV, JSON; PDF"), "max_upload_size": _l("Up to the site-wide upload limit"), "multiple": True, "output": _l("One combined PDF"), "processing": _l("Background job"), "limitations": _l("Files combine in the listed order. Page size, orientation, headers, footers, and page numbers are configurable. Up to 10 runs per minute.")},
+    "video-speech-translator": {"accepted_inputs": _l("Video"), "formats": _l("MP4, MOV, MKV, AVI, WEBM"), "max_upload_size": _l("Up to the site-wide upload limit"), "multiple": False, "output": _l("Dubbed video, with optional subtitles"), "processing": _l("AI transcription and translation in the background"), "limitations": _l("Dubbing replaces speech, not background audio. Subtitles are optional. Up to 6 runs per minute.")},
+    "auto-edit-video": {"accepted_inputs": _l("Video clips, optional music, optional template"), "formats": _l("Video MP4, MOV, MKV, AVI, WEBM; music MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4; template JSON"), "max_upload_size": _l("Up to the site-wide upload limit"), "multiple": True, "output": _l("Edited video in multiple formats"), "processing": _l("AI editing in the background (heavy)"), "limitations": _l("Trims, captions, and auto-highlights are generated automatically. Up to 4 runs per minute.")},
 }
-# Three-step workflow shown once, at the top of every tool page. Keeping it
-# here (next to the tool registry) removes the duplicated step strips that
-# used to live in all 16 tool templates.
 TOOL_WORKFLOW = {
-    "video-downloader": ["Paste a link", "Choose video or audio", "Download the file"],
-    "speech-to-text": ["Upload audio", "Pick a language", "Copy the transcript"],
-    "video-to-frames": ["Upload video", "Set frame rate", "Download ZIP"],
-    "pdf-to-word": ["Upload PDF", "Convert", "Download .docx"],
-    "images-to-video": ["Add images", "Set timing and music", "Render video"],
-    "qr-code": ["Enter text or URL", "Generate", "Download PNG"],
-    "text-to-speech": ["Enter text", "Choose voice and speed", "Download MP3"],
-    "background-remover": ["Upload a photo", "Remove background", "Download PNG"],
-    "background-replacer": ["Upload subject and background", "Match the lighting", "Download image"],
-    "photo-repair": ["Upload a photo", "Repair", "Download image"],
-    "audio-remover": ["Upload video", "Remove or replace audio", "Download video"],
-    "video-enhancer": ["Upload video", "Choose enhancements", "Download video"],
-    "speech-translator": ["Upload audio", "Choose target language", "Download speech"],
-    "combine-pdf": ["Add files", "Arrange and set options", "Build PDF"],
-    "video-speech-translator": ["Upload video", "Choose target language", "Download dubbed video"],
-    "auto-edit-video": ["Add clips", "Pick a style", "Export video"],
+    "video-downloader": [_l("Paste a link"), _l("Choose video or audio"), _l("Download the file")],
+    "speech-to-text": [_l("Upload audio"), _l("Pick a language"), _l("Copy the transcript")],
+    "video-to-frames": [_l("Upload video"), _l("Set frame rate"), _l("Download ZIP")],
+    "pdf-to-word": [_l("Upload PDF"), _l("Convert"), _l("Download .docx")],
+    "images-to-video": [_l("Add images"), _l("Set timing and music"), _l("Render video")],
+    "qr-code": [_l("Enter text or URL"), _l("Generate"), _l("Download PNG")],
+    "text-to-speech": [_l("Enter text"), _l("Choose voice and speed"), _l("Download MP3")],
+    "background-remover": [_l("Upload a photo"), _l("Remove background"), _l("Download PNG")],
+    "background-replacer": [_l("Upload subject and background"), _l("Match the lighting"), _l("Download image")],
+    "photo-repair": [_l("Upload a photo"), _l("Repair"), _l("Download image")],
+    "audio-remover": [_l("Upload video"), _l("Remove or replace audio"), _l("Download video")],
+    "video-enhancer": [_l("Upload video"), _l("Choose enhancements"), _l("Download video")],
+    "speech-translator": [_l("Upload audio"), _l("Choose target language"), _l("Download speech")],
+    "combine-pdf": [_l("Add files"), _l("Arrange and set options"), _l("Build PDF")],
+    "video-speech-translator": [_l("Upload video"), _l("Choose target language"), _l("Download dubbed video")],
+    "auto-edit-video": [_l("Add clips"), _l("Pick a style"), _l("Export video")],
 }
 
-# Stale-job thresholds (seconds). These only drive an honest "looks stuck"
-# warning in the UI - they never kill a running task. Long/heavy tools get
-# more headroom than quick synchronous ones.
 TOOL_TIMEOUTS = {
-    "qr-code": 60,
-    "text-to-speech": 180,
-    "video-downloader": 900,
-    "speech-to-text": 1800,
-    "video-to-frames": 1800,
-    "pdf-to-word": 900,
-    "images-to-video": 1800,
-    "background-remover": 900,
-    "background-replacer": 900,
-    "photo-repair": 900,
-    "audio-remover": 900,
-    "video-enhancer": 3600,
-    "speech-translator": 1800,
-    "combine-pdf": 1200,
-    "video-speech-translator": 3600,
-    "auto-edit-video": 3600,
+    "qr-code": 60, "text-to-speech": 180, "video-downloader": 900, "speech-to-text": 1800,
+    "video-to-frames": 1800, "pdf-to-word": 900, "images-to-video": 1800, "background-remover": 900,
+    "background-replacer": 900, "photo-repair": 900, "audio-remover": 900, "video-enhancer": 3600,
+    "speech-translator": 1800, "combine-pdf": 1200, "video-speech-translator": 3600, "auto-edit-video": 3600,
 }
 
 for _t in TOOLS:
     _meta = TOOL_META.get(_t["slug"], {})
     _t["metadata"] = {
-        "accepted_inputs": _meta.get("accepted_inputs", "unknown"),
-        "formats": _meta.get("formats", "unknown"),
-        "max_upload_size": _meta.get("max_upload_size", "unknown; global request cap applies"),
+        "accepted_inputs": _meta.get("accepted_inputs", _l("unknown")),
+        "formats": _meta.get("formats", _l("unknown")),
+        "max_upload_size": _meta.get("max_upload_size", _l("unknown; global request cap applies")),
         "multiple": _meta.get("multiple", False),
-        "output": _meta.get("output", "unknown"),
-        "processing": _meta.get("processing", "unknown"),
+        "output": _meta.get("output", _l("unknown")),
+        "processing": _meta.get("processing", _l("unknown")),
         "limitations": _meta.get("limitations", ""),
-        "workflow": TOOL_WORKFLOW.get(_t["slug"], ["Add your input", "Run the tool", "Download the result"]),
+        "workflow": TOOL_WORKFLOW.get(_t["slug"], [_l("Add your input"), _l("Run the tool"), _l("Download the result")]),
         "timeout_seconds": TOOL_TIMEOUTS.get(_t["slug"], 900),
     }
 
+
+def _safe_next_url_local(next_url):
+    """Return a safe local redirect URL (no external netloc)."""
+    if not next_url:
+        return url_for('main.index')
+    parsed = urlparse(next_url)
+    if parsed.scheme or parsed.netloc:
+        try:
+            host = request.host
+            if parsed.netloc and parsed.netloc == host:
+                path = parsed.path or '/'
+                if parsed.query:
+                    path += '?' + parsed.query
+                return path
+        except Exception:
+            pass
+        return url_for('main.index')
+    if not next_url.startswith('/'):
+        return url_for('main.index')
+    return next_url
+
+
+@main_bp.route('/set-language', methods=['POST'])
+def set_language():
+    lang = (request.form.get('lang') or '').strip().lower()
+    supported = current_app.config.get('BABEL_SUPPORTED_LOCALES', ['en'])
+    if lang not in supported:
+        lang = current_app.config.get('BABEL_DEFAULT_LOCALE', 'en')
+    session['lang'] = lang
+    if current_user.is_authenticated:
+        if getattr(current_user, 'preferred_language', None) != lang:
+            current_user.preferred_language = lang
+            try:
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
+                current_app.logger.warning('Failed to persist preferred_language for user %s', current_user.id)
+    next_url = request.form.get('next') or request.referrer or ''
+    next_url = _safe_next_url_local(next_url)
+    resp = make_response(redirect(next_url))
+    secure = bool(current_app.config.get('SESSION_COOKIE_SECURE'))
+    resp.set_cookie('lang', lang, max_age=60 * 60 * 24 * 365, samesite='Lax', secure=secure, httponly=False, path='/')
+    return resp
 
 # ----- Search -----
 @main_bp.route('/search')
@@ -474,36 +292,39 @@ def command_search():
             items.append(item)
 
     pages = [
-        {"label": "Overview", "kind": "Page", "url": url_for('main.dashboard'), "desc": "Workspace dashboard", "icon": "bi-grid-1x2"},
-        {"label": "All Tools", "kind": "Page", "url": url_for('main.search'), "desc": "Browse the full tool catalog", "icon": "bi-tools"},
-        {"label": "Active Jobs", "kind": "Page", "url": url_for('tools.active_jobs'), "desc": "Monitor running and queued jobs", "icon": "bi-activity"},
-        {"label": "Job History", "kind": "Page", "url": url_for('tools.history'), "desc": "View completed and past jobs", "icon": "bi-clock-history"},
-        {"label": "Profile", "kind": "Page", "url": url_for('main.profile'), "desc": "Manage your account", "icon": "bi-person"},
-        {"label": "Settings", "kind": "Page", "url": url_for('main.settings'), "desc": "Workspace preferences", "icon": "bi-gear"},
+        {"label": _("Overview"), "kind": _("Page"), "url": url_for('main.dashboard'), "desc": _("Workspace dashboard"), "icon": "bi-grid-1x2"},
+        {"label": _("All Tools"), "kind": _("Page"), "url": url_for('main.search'), "desc": _("Browse the full tool catalog"), "icon": "bi-tools"},
+        {"label": _("Active Jobs"), "kind": _("Page"), "url": url_for('tools.active_jobs'), "desc": _("Monitor running and queued jobs"), "icon": "bi-activity"},
+        {"label": _("Job History"), "kind": _("Page"), "url": url_for('tools.history'), "desc": _("View completed and past jobs"), "icon": "bi-clock-history"},
+        {"label": _("Profile"), "kind": _("Page"), "url": url_for('main.profile'), "desc": _("Manage your account"), "icon": "bi-person"},
+        {"label": _("Settings"), "kind": _("Page"), "url": url_for('main.settings'), "desc": _("Workspace preferences"), "icon": "bi-gear"},
     ]
     if current_user.is_admin:
         pages.extend([
-            {"label": "Admin Dashboard", "kind": "Admin", "url": url_for('admin.dashboard'), "desc": "System overview", "icon": "bi-speedometer2"},
-            {"label": "Admin Users", "kind": "Admin", "url": url_for('admin.users'), "desc": "Manage users", "icon": "bi-people"},
-            {"label": "Admin Jobs", "kind": "Admin", "url": url_for('admin.jobs'), "desc": "All system jobs", "icon": "bi-briefcase"},
-            {"label": "System Info", "kind": "Admin", "url": url_for('admin.system_info'), "desc": "Runtime and system details", "icon": "bi-hdd-network"},
+            {"label": _("Admin Dashboard"), "kind": _("Admin"), "url": url_for('admin.dashboard'), "desc": _("System overview"), "icon": "bi-speedometer2"},
+            {"label": _("Admin Users"), "kind": _("Admin"), "url": url_for('admin.users'), "desc": _("Manage users"), "icon": "bi-people"},
+            {"label": _("Admin Jobs"), "kind": _("Admin"), "url": url_for('admin.jobs'), "desc": _("All system jobs"), "icon": "bi-briefcase"},
+            {"label": _("System Info"), "kind": _("Admin"), "url": url_for('admin.system_info'), "desc": _("Runtime and system details"), "icon": "bi-hdd-network"},
         ])
 
     for p in pages:
-        hay = (p['label'] + ' ' + p['desc'] + ' ' + p['kind']).lower()
+        hay = (str(p['label']) + ' ' + str(p['desc']) + ' ' + str(p['kind'])).lower()
         if not q or q in hay:
-            add(p)
+            add({k: (str(v) if k in ('label','kind','desc') else v) for k,v in p.items()})
 
     for t in TOOLS:
-        hay = (t['name'] + ' ' + t['desc'] + ' ' + t.get('category','') + ' ' + t['slug']).lower()
+        label = str(t['name'])
+        desc = str(t['desc'])
+        cat = str(t.get('category_label', t.get('category','')))
+        hay = (label + ' ' + desc + ' ' + cat + ' ' + t['slug']).lower()
         if not q or q in hay:
             add({
-                "label": t['name'],
-                "kind": "Tool",
+                "label": label,
+                "kind": _("Tool"),
                 "url": url_for('tools.tool_page', slug=t['slug']),
-                "desc": t['desc'],
+                "desc": desc,
                 "icon": t.get('icon', 'bi-tools'),
-                "meta": t.get('category', ''),
+                "meta": cat,
             })
 
     if q:
@@ -515,11 +336,11 @@ def command_search():
             name = (j.tool or 'job').replace('_', ' ').replace('-', ' ').title()
             add({
                 "label": f"{name} #{j.id}",
-                "kind": "Job",
+                "kind": _("Job"),
                 "url": url_for('tools.job_view', job_id=j.id),
-                "desc": (j.input_label or 'No input label')[:80],
+                "desc": (j.input_label or _("No input label"))[:80],
                 "icon": "bi-clock-history",
-                "meta": j.status,
+                "meta": str(job_status_label(j.status)),
             })
 
     return jsonify({"items": items})
@@ -553,12 +374,12 @@ def profile():
         confirm_password = request.form.get('confirm_password', '').strip()
 
         if not username or not email:
-            flash('Username and email are required.', 'danger')
+            flash(_('Username and email are required.'), 'danger')
             return redirect(url_for('main.profile'))
 
         # Verify current password before any changes (defense in depth)
         if not current_password or not current_user.check_password(current_password):
-            flash('Current password is required and must be correct.', 'danger')
+            flash(_('Current password is required and must be correct.'), 'danger')
             return redirect(url_for('main.profile'))
 
         # Check if username/email already taken by another user
@@ -567,7 +388,7 @@ def profile():
             User.id != current_user.id
         ).first()
         if existing:
-            flash('Username or email already in use.', 'danger')
+            flash(_('Username or email already in use.'), 'danger')
             return redirect(url_for('main.profile'))
 
         # Apply changes
@@ -577,10 +398,10 @@ def profile():
         if new_password:
             # Use the shared constant from forms.py
             if len(new_password) < MIN_PASSWORD_LENGTH:
-                flash(f'Password must be at least {MIN_PASSWORD_LENGTH} characters.', 'danger')
+                flash(_('Password must be at least %(num)s characters.', num=MIN_PASSWORD_LENGTH), 'danger')
                 return redirect(url_for('main.profile'))
             if new_password != confirm_password:
-                flash('Passwords do not match.', 'danger')
+                flash(_('Passwords do not match.'), 'danger')
                 return redirect(url_for('main.profile'))
             current_user.set_password(new_password)
 
@@ -715,10 +536,41 @@ def dashboard():
         .limit(8)
         .all()
     )
+    # Queue position for pending jobs (real, per-user FIFO by created_at).
+    pending_ids = [j.id for j in active_jobs if j.status == "pending"]
+    queue_pos = {}
+    if pending_ids:
+        pending_rows = (
+            Job.query.filter_by(user_id=current_user.id, status="pending")
+            .order_by(Job.created_at.asc()).with_entities(Job.id).all()
+        )
+        for idx, (jid,) in enumerate(pending_rows, start=1):
+            if jid in pending_ids:
+                queue_pos[jid] = idx
+
     recent_completed = [
         j for j in recent_jobs if j.status in ("success", "failure", "cancelled")
-    ][:6]
+    ][:3]
     metrics = _dashboard_metrics(current_user.id)
+
+    def _rel_time(dt):
+        if not dt:
+            return ""
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        val = dt.replace(tzinfo=None) if hasattr(dt, 'tzinfo') else dt
+        secs = max(0, int((now - val).total_seconds()))
+        if secs < 60:
+            return "just now"
+        if secs < 3600:
+            return f"{secs // 60} min ago"
+        if secs < 86400:
+            return f"{secs // 3600} hr ago"
+        if secs < 172800:
+            return "yesterday"
+        return f"{secs // 86400} days ago"
+
+    tool_categories = ["All Tools", "Video", "Audio", "Images", "Documents"]
 
     return render_template(
         "main/dashboard.html",
@@ -730,6 +582,10 @@ def dashboard():
         metrics=metrics,
         frequent_tools=frequent_tools,
         frequent_is_usage=frequent_is_usage,
+        queue_pos=queue_pos,
+        rel_time=_rel_time,
+        tool_categories=tool_categories,
+        total_tools=len(TOOLS),
     )
 
 @main_bp.route("/_debug/redis-url")

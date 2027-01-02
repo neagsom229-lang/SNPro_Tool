@@ -10,11 +10,13 @@
   const msg = document.getElementById("jobMessage");
   const downloadWrap = document.getElementById("jobDownloadWrap");
 
+  const I18N = window.SNPRO_I18N || {};
+  const statusLabels = {pending:I18N.queued||'Queued',running:I18N.processing||'Processing',success:I18N.completed||'Completed',failure:I18N.failed||'Failed',cancelled:I18N.cancelled||'Cancelled',cancelling:I18N.cancelling||'Cancelling...'};
   function render(data) {
     if (bar) bar.style.width = (data.progress || 0) + "%";
     if (msg) msg.textContent = data.message || "";
     if (pill) {
-      pill.textContent = data.status;
+      pill.textContent = statusLabels[data.status] || data.status;
       pill.className = "status-pill " + data.status;
     }
     const track = bar ? bar.closest(".progress-snpro") : null;

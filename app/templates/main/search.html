@@ -1,75 +1,84 @@
 ﻿{% extends "base.html" %}
-{% block title %}All Tools - SNPro{% endblock %}
+{% block title %}{{ _('All Tools') }} - {{ _('SNPro') }}{% endblock %}
 {% block extra_head %}
   <link rel="stylesheet" href="{{ static_url('css/pages/dashboard.css') }}">
 {% endblock %}
+{% block breadcrumb %}{% endblock %}
+
 {% block content %}
-<div class="account-workspace tools-catalog-page">
+<div class="workspace-page">
   <header class="page-header">
     <div class="page-header-copy">
-      <p class="page-eyebrow">Workspace</p>
-      <h1 class="page-title">All Tools</h1>
-      <p class="page-subtitle">Browse {{ total_tools }} multimedia tools for video, audio, images, documents, and AI workflows.</p>
+      <p class="page-eyebrow">{{ _("Workspace") }}</p>
+      <h1 class="page-title">{{ _("All Tools") }}</h1>
+      <p class="page-subtitle">{{ _('Choose a tool, upload your file, and get a result. %(count)s tools available across video, audio, image, document, and AI workflows.', count=total_tools) }}</p>
     </div>
     <div class="page-actions">
-      <a href="{{ url_for('tools.active_jobs') }}" class="btn btn-outline-snpro btn-sm"><i class="bi bi-activity me-1" aria-hidden="true"></i>Active jobs</a>
+      <a href="{{ url_for('tools.active_jobs') }}" class="btn btn-outline-snpro btn-sm"><i class="bi bi-activity me-1" aria-hidden="true"></i>{{ _("Active jobs") }}</a>
+      <a href="{{ url_for('tools.history') }}" class="btn btn-outline-snpro btn-sm"><i class="bi bi-clock-history me-1" aria-hidden="true"></i>{{ _("History") }}</a>
     </div>
   </header>
 
-  <form action="{{ url_for('main.search') }}" method="get" class="card-snpro p-3 p-md-4 mb-4" role="search" aria-label="Search tools">
-    <div class="d-flex flex-column flex-lg-row gap-3 align-items-lg-end">
-      <div class="flex-grow-1">
-        <label class="form-label fw-semibold" for="searchPageInput">Search tools</label>
-        <input id="searchPageInput" class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search by name, purpose, or category..." autocomplete="off">
-      </div>
+  <section class="ws-panel v3-panel card-snpro" aria-labelledby="allToolsTitle">
+    <div class="panel-head v3-panel-head">
       <div>
-        <label class="form-label fw-semibold" for="toolCategory">Category</label>
-        <select id="toolCategory" name="category" class="form-select">
-          {% for cat in categories %}
-          <option value="{{ cat }}" {% if cat == active_category %}selected{% endif %}>{{ cat }}</option>
-          {% endfor %}
-        </select>
+        <h2 class="panel-title" id="allToolsTitle">{{ _("Find the right tool") }}</h2>
+        <p class="panel-hint">{{ _('Search by name or purpose, then filter by category.') }}</p>
       </div>
-      <div class="d-flex gap-2">
-        <button class="btn btn-accent" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i>Search</button>
+      <div class="panel-head-actions">
+        <span class="panel-count" id="toolCountLabel">{{ _('%(count)s tools', count=results|length) }}</span>
+      </div>
+    </div>
+
+    <form action="{{ url_for('main.search') }}" method="get" class="catalog-controls v3-catalog-controls" role="search" aria-label="{{ _('Search tools') }}">
+      <div class="v3-chips" aria-label="{{ _('Category filters') }}">
+        {% for cat in categories %}
+          <a class="btn btn-sm category-btn v3-chip {% if cat == active_category %}active{% endif %}"
+             href="{{ url_for('main.search', category=(None if cat=='All' else cat), q=(query or None)) }}"
+             {% if cat == active_category %}aria-current="true"{% endif %}>{{ _('All') if cat == 'All' else (_('Video') if cat == 'Video' else (_('Audio') if cat == 'Audio' else (_('Image') if cat == 'Image' else (_('Document') if cat == 'Document' else cat)))) }}</a>
+        {% endfor %}
+      </div>
+      <div class="d-flex gap-2 flex-wrap align-items-center">
+        <label class="visually-hidden" for="searchPageInput">{{ _("Search tools") }}</label>
+        <div class="dash-search v3-tool-search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input id="searchPageInput" class="form-control" type="search" name="q" value="{{ query }}" placeholder="{{ _('Search tools...') }}" autocomplete="off">
+        </div>
+        <input type="hidden" name="category" value="{{ active_category if active_category != 'All' else '' }}">
+        <button class="btn btn-accent btn-sm" type="submit">{{ _("Search") }}</button>
         {% if query or active_category != 'All' %}
-        <a class="btn btn-outline-snpro" href="{{ url_for('main.search') }}">Clear</a>
+        <a class="btn btn-outline-snpro btn-sm" href="{{ url_for('main.search') }}">{{ _("Clear") }}</a>
         {% endif %}
       </div>
-    </div>
-  </form>
+    </form>
 
-  <div class="d-flex flex-wrap gap-2 mb-3" aria-label="Category filters">
-    {% for cat in categories %}
-      <a class="category-btn {% if cat == active_category %}active{% endif %}" href="{{ url_for('main.search', category=(None if cat=='All' else cat), q=(query or None)) }}" {% if cat == active_category %}aria-current="true"{% endif %}>{{ cat }}</a>
-    {% endfor %}
-  </div>
-
-  <p class="text-dim mb-3">{{ results|length }} tool{{ '' if results|length == 1 else 's' }}{% if query %} for <strong>{{ query }}</strong>{% endif %}{% if active_category != 'All' %} in <strong>{{ active_category }}</strong>{% endif %}.</p>
-
-  {% if results %}
-    <div class="catalog-grid" id="allToolsGrid">
-      {% for tool in results %}
-      <article class="tool-item">
-        <a href="{{ url_for('tools.tool_page', slug=tool.slug) }}" class="catalog-card">
-          <div class="catalog-card-top">
-            <div class="tool-icon" aria-hidden="true"><i class="bi {{ tool.icon }}"></i></div>
-            <div class="catalog-badges"><span class="catalog-cat">{{ tool.category }}</span>{% if tool.ai %}<span class="catalog-ai">AI</span>{% endif %}</div>
+    {% if results %}
+      <div class="v3-tools-grid" id="allToolsGrid">
+        {% for tool in results %}
+        {% set cat = tool.category %}
+        {% set icon_bg = 'is-blue' if cat == 'Video' else ('is-purple' if cat == 'Audio' else ('is-green' if cat == 'Image' else ('is-red' if cat == 'Document' else 'is-amber'))) %}
+        <article class="v3-tool-item">
+          <div class="v3-tool-card">
+            <div class="v3-tool-icon {{ icon_bg }}" aria-hidden="true"><i class="bi {{ tool.icon }}"></i></div>
+            <h3 class="v3-tool-name">{{ tool.name }}</h3>
+            <p class="v3-tool-desc">{{ tool.desc }}</p>
+            <div class="d-flex align-items-center justify-content-between gap-2 mt-auto">
+              <span class="small text-dim">{{ tool.category_label or tool.category }}</span>
+              {% if tool.ai %}<span class="catalog-ai">AI</span>{% endif %}
+            </div>
+            <a class="v3-start-tool" href="{{ url_for('tools.tool_page', slug=tool.slug) }}">{{ _('Start tool') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
           </div>
-          <h3 class="catalog-name">{{ tool.name }}</h3>
-          <p class="catalog-desc">{{ tool.desc }}</p>
-          <span class="catalog-cta">Start tool <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-        </a>
-      </article>
-      {% endfor %}
-    </div>
-  {% else %}
-    <div class="card-snpro p-4 empty-state">
-      <i class="bi bi-search" aria-hidden="true"></i>
-      <h3>No matching tools</h3>
-      <p>Try a different name, category, or clear your filters.</p>
-      <a href="{{ url_for('main.search') }}" class="btn btn-outline-snpro btn-sm">Clear filters</a>
-    </div>
-  {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="v3-empty">
+        <div class="v3-empty-icon" aria-hidden="true"><i class="bi bi-search"></i></div>
+        <h3>{{ _('No matching tools') }}</h3>
+        <p>{{ _('Try a different name, category, or clear your filters.') }}</p>
+        <a href="{{ url_for('main.search') }}" class="btn btn-outline-snpro btn-sm">{{ _('Clear filters') }}</a>
+      </div>
+    {% endif %}
+  </section>
 </div>
 {% endblock %}

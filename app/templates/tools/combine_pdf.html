@@ -2,15 +2,15 @@
 
 {% block title %}Combine to PDF · SNPro{% endblock %}
 {% block tool_icon %}<i class="bi bi-file-pdf" aria-hidden="true"></i>{% endblock %}
-{% block tool_title %}Combine to PDF{% endblock %}
-{% block tool_description %}Merge images, videos, text files, and existing PDFs into one clean, ordered PDF document.{% endblock %}
+{% block tool_title %}{{ _('Combine to PDF') }}{% endblock %}
+{% block tool_description %}{{ _('Merge images, videos, text files, and existing PDFs into one clean, ordered PDF document.') }}{% endblock %}
 
 {% block form_content %}
 <div class="mb-2">
-  <label class="form-label fw-semibold" for="file-input">Files</label>
+  <label class="form-label fw-semibold" for="file-input">{{ _("Files") }}</label>
   <div class="upload-dropzone" data-for="file-input">
     <i class="bi bi-cloud-arrow-up fs-1 text-primary" aria-hidden="true"></i>
-    <p class="dropzone-label mb-1 mt-2">Drag &amp; drop files here, or <span class="link-primary text-decoration-underline">browse</span></p>
+    <p class="dropzone-label mb-1 mt-2">{{ _("Drag & drop files here, or") }} <span class="link-primary text-decoration-underline">{{ _("browse") }}</span></p>
     <small class="text-secondary">
       Images (.png .jpg .jpeg .webp .bmp .gif) &middot;
       Videos (.mp4 .mov .avi .mkv) &middot;
@@ -25,12 +25,12 @@
 
 <div class="mt-4">
   <button class="btn btn-link p-0 mb-2 text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#combine-options" aria-expanded="true" aria-controls="combine-options">
-    <i class="bi bi-sliders me-1" aria-hidden="true"></i> Options
+    <i class="bi bi-sliders me-1" aria-hidden="true"></i> {{ _("Options") }}
   </button>
   <div class="collapse show" id="combine-options">
     <div class="row g-3">
       <div class="col-md-4">
-        <label class="form-label fw-semibold" for="pageSize">Page size</label>
+        <label class="form-label fw-semibold" for="pageSize">{{ _("Page size") }}</label>
         <select name="page_size" id="pageSize" class="form-select">
           <option value="A4" selected>A4</option>
           <option value="Letter">Letter</option>
@@ -39,15 +39,15 @@
       </div>
       <div class="col-md-4">
         <fieldset>
-          <legend class="form-label fw-semibold">Orientation</legend>
+          <legend class="form-label fw-semibold">{{ _("Orientation") }}</legend>
           <div class="d-flex gap-3 pt-1">
             <div class="form-check">
               <input class="form-check-input" type="radio" name="orientation" value="portrait" id="orient-portrait" checked>
-              <label class="form-check-label" for="orient-portrait">Portrait</label>
+              <label class="form-check-label" for="orient-portrait">{{ _("Portrait") }}</label>
             </div>
             <div class="form-check">
               <input class="form-check-input" type="radio" name="orientation" value="landscape" id="orient-landscape">
-              <label class="form-check-label" for="orient-landscape">Landscape</label>
+              <label class="form-check-label" for="orient-landscape">{{ _("Landscape") }}</label>
             </div>
           </div>
         </fieldset>
@@ -55,16 +55,16 @@
       <div class="col-md-4 d-flex align-items-end">
         <div class="form-check">
           <input class="form-check-input" type="checkbox" name="page_numbers" id="page-numbers" checked>
-          <label class="form-check-label" for="page-numbers">Add page numbers</label>
+          <label class="form-check-label" for="page-numbers">{{ _("Add page numbers") }}</label>
         </div>
       </div>
       <div class="col-md-6">
-        <label class="form-label fw-semibold" for="header-text">Header text (optional)</label>
-        <input type="text" id="header-text" name="header_text" class="form-control" placeholder="e.g. Project Report" data-ai-assist="clean">
+        <label class="form-label fw-semibold" for="header-text">{{ _("Header text (optional)") }}</label>
+        <input type="text" id="header-text" name="header_text" class="form-control" placeholder="{{ _('e.g. Project Report') }}" data-ai-assist="clean">
       </div>
       <div class="col-md-6">
-        <label class="form-label fw-semibold" for="footer-text">Footer text (optional)</label>
-        <input type="text" id="footer-text" name="footer_text" class="form-control" placeholder="e.g. Confidential" data-ai-assist="clean">
+        <label class="form-label fw-semibold" for="footer-text">{{ _("Footer text (optional)") }}</label>
+        <input type="text" id="footer-text" name="footer_text" class="form-control" placeholder="{{ _('e.g. Confidential') }}" data-ai-assist="clean">
       </div>
     </div>
   </div>
@@ -72,18 +72,18 @@
 {% endblock %}
 
 {% block submit_label %}
-<i class="bi bi-layers me-2" aria-hidden="true"></i>Combine to PDF
+<i class="bi bi-layers me-2" aria-hidden="true"></i>{{ _("Combine to PDF") }}
 {% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">
-  <li class="mb-2">Upload multiple documents, images, or media files.</li>
-  <li class="mb-2">Arrange them in your desired order.</li>
-  <li class="mb-2">Customize page size, orientation, and headers/footers.</li>
-  <li>We compile everything into a single professional PDF.</li>
+  <li class="mb-2">{{ _("Upload multiple documents, images, or media files.") }}</li>
+  <li class="mb-2">{{ _("Arrange them in your desired order.") }}</li>
+  <li class="mb-2">{{ _("Customize page size, orientation, and headers/footers.") }}</li>
+  <li>{{ _("We compile everything into a single professional PDF.") }}</li>
 </ol>
 {% endblock %}
 
 {% block tips %}
-<p class="mb-0">Combine reports, receipts, and images effortlessly.</p>
+<p class="mb-0">{{ _("Combine reports, receipts, and images effortlessly.") }}</p>
 {% endblock %}

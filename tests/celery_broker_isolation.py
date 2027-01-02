@@ -22,6 +22,8 @@ def _host_kind(hostname: str) -> str:
         ip = ipaddress.ip_address(h)
     except Exception:
         return "other"
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
     if ip.is_unspecified:
         return "unspecified"
     if ip.is_loopback:

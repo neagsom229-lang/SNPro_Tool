@@ -33,10 +33,11 @@
     const el = document.createElement("div");
     el.className = `snpro-toast ${category}`;
     el.setAttribute("role", "status");
+    const i18n = window.SNPRO_I18N || {};
     el.innerHTML = `
       <i class="bi ${ICONS[category] || ICONS.info}" aria-hidden="true"></i>
       <span class="snpro-toast-msg"></span>
-      <button type="button" class="snpro-toast-close" aria-label="Dismiss"><i class="bi bi-x" aria-hidden="true"></i></button>
+      <button type="button" class="snpro-toast-close" aria-label="${i18n.dismiss || 'Dismiss'}"><i class="bi bi-x" aria-hidden="true"></i></button>
     `;
     el.querySelector(".snpro-toast-msg").textContent = message;
     container.appendChild(el);

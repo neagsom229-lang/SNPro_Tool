@@ -1,77 +1,47 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // Animated counters (used by legacy/stat elements if present)
-  const counters = document.querySelectorAll('.stat-number');
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const target = parseFloat(entry.target.dataset.target);
-          const suffix = entry.target.dataset.suffix || '';
-          animateCounter(entry.target, target, suffix);
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.3 });
-    counters.forEach(c => observer.observe(c));
-  }
-
-  function animateCounter(el, target, suffix) {
-    if (!target) { el.textContent = '0' + suffix; return; }
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.textContent = target + suffix;
-      return;
-    }
-    let current = 0;
-    const step = target / 30;
-    const timer = setInterval(() => {
-      current += step;
-      if (current >= target) {
-        el.textContent = target + suffix;
-        clearInterval(timer);
-      } else {
-        el.textContent = Math.floor(current) + suffix;
-      }
-    }, 30);
-  }
-
-  // Client-side search & category filter
   const searchInput = document.getElementById('toolSearch');
   const categoryBtns = document.querySelectorAll('.category-btn');
   const toolItems = document.querySelectorAll('.tool-item');
   const noToolsFound = document.getElementById('noToolsFound');
+  const countLabel = document.getElementById('toolCountLabel');
   const toggleToolsView = document.getElementById('toggleToolsView');
+  const viewAllToolsLink = document.getElementById('viewAllToolsLink');
 
-  let currentCategory = 'all';
-  let expanded = false; // authoritative catalog expansion state (default collapsed)
+  if (!toolItems.length) return;
 
-  function syncToggle(visible, isExpanded) {
-    if (!toggleToolsView) return;
-    toggleToolsView.classList.toggle('d-none', !visible);
-    toggleToolsView.textContent = isExpanded ? 'Show top 8' : 'Show all tools';
-    toggleToolsView.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-    toggleToolsView.removeAttribute('aria-pressed');
+  let currentCategory = 'all tools';
+  let expanded = false;
+
+  function normalizeCat(v) {
+    return (v || '').toLowerCase().trim();
+  }
+
+  function matchesCategory(item, selected) {
+    const sel = normalizeCat(selected);
+    if (!sel || sel === 'all' || sel === 'all tools') return true;
+    const raw = normalizeCat(item.dataset.catRaw || item.dataset.category || '');
+    const cat = normalizeCat(item.dataset.category || '');
+    // support "images" chip matching Image tool category
+    if (sel === 'images') return raw === 'image' || cat === 'images' || cat === 'image';
+    if (sel === 'video' || sel === 'videos') return raw === 'video' || cat === 'video' || cat === 'videos';
+    if (sel === 'audio' || sel === 'audios') return raw === 'audio' || cat === 'audio' || cat === 'audios';
+    if (sel === 'documents' || sel === 'document') return raw === 'document' || cat === 'document' || cat === 'documents';
+    if (sel === 'ai') return item.dataset.ai === 'true';
+    return raw === sel || cat === sel;
   }
 
   function filterTools() {
     const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
-    const defaultView = !query && currentCategory === 'all';
+    const defaultView = !query && (currentCategory === 'all tools' || currentCategory === 'all');
     let matchedCount = 0;
     let visibleCount = 0;
+    const total = toolItems.length;
 
     toolItems.forEach(item => {
-      const name = item.dataset.name || '';
-      const desc = item.dataset.desc || '';
-      const cat = item.dataset.category || '';
-      const isAi = item.dataset.ai === 'true';
-
+      const name = (item.dataset.name || '').toLowerCase();
+      const desc = (item.dataset.desc || '').toLowerCase();
       const matchesQuery = !query || name.includes(query) || desc.includes(query);
-      let matchesCat = true;
-      if (currentCategory === 'ai') {
-        matchesCat = isAi;
-      } else if (currentCategory !== 'all') {
-        matchesCat = (cat === currentCategory);
-      }
-
+      const matchesCat = matchesCategory(item, currentCategory);
       const matches = matchesQuery && matchesCat;
       if (matches) matchedCount++;
 
@@ -84,52 +54,34 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    if (noToolsFound) {
-      noToolsFound.classList.toggle('d-none', matchedCount !== 0);
-    }
-    const countLabel = document.getElementById('toolCountLabel');
+    if (noToolsFound) noToolsFound.classList.toggle('d-none', matchedCount !== 0);
+
     if (countLabel) {
       if (defaultView && !expanded && matchedCount > 8) {
-        countLabel.textContent = 'Showing 8 of ' + matchedCount + ' tools';
+        var i18n=window.SNPRO_I18N||{}; countLabel.textContent = (i18n.showingTop||'Showing top %(shown)s of %(total)s tools').replace('%(shown)s','8').replace('%(total)s',String(total));
+      } else if (query || !defaultView) {
+        var i18n=window.SNPRO_I18N||{}; countLabel.textContent = (i18n.showingOf||'Showing %(shown)s of %(total)s tools').replace('%(shown)s',String(visibleCount)).replace('%(total)s',String(total));
       } else {
-        countLabel.textContent = visibleCount + (visibleCount === 1 ? ' tool' : ' tools');
+        var i18n=window.SNPRO_I18N||{}; countLabel.textContent = (i18n.showingOf||'Showing %(shown)s of %(total)s tools').replace('%(shown)s',String(visibleCount)).replace('%(total)s',String(total));
       }
     }
-    const canExpand = defaultView && matchedCount > 8;
-    syncToggle(canExpand, expanded);
+
+    if (toggleToolsView) {
+      const canExpand = defaultView && matchedCount > 8;
+      toggleToolsView.classList.toggle('d-none', !canExpand);
+      var i18n=window.SNPRO_I18N||{}; toggleToolsView.textContent = expanded ? (i18n.showTop8||'Show top 8') : (i18n.showAllTools||'Show all tools');
+      toggleToolsView.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    }
+    if (viewAllToolsLink) {
+      // keep link visible; it's a real navigation to full catalog
+      viewAllToolsLink.classList.remove('d-none');
+    }
   }
 
   if (searchInput) {
     searchInput.addEventListener('input', () => {
-      // Manual clear/search: preserve active category; default collapsed state applies when query is empty.
-      if (!searchInput.value.trim()) {
-        expanded = false;
-      }
+      if (!searchInput.value.trim()) expanded = false;
       filterTools();
-    });
-  }
-
-  if (toggleToolsView) {
-    toggleToolsView.addEventListener('click', () => {
-      expanded = !expanded;
-      filterTools();
-    });
-  }
-
-  const clearBtn = document.getElementById('clearToolSearch');
-  if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
-      // Reset-filters action: restore default catalog state.
-      if (searchInput) searchInput.value = '';
-      categoryBtns.forEach(b => {
-        const isAll = b.dataset.category === 'all';
-        b.classList.toggle('active', isAll);
-        b.setAttribute('aria-pressed', isAll ? 'true' : 'false');
-      });
-      currentCategory = 'all';
-      expanded = false;
-      filterTools();
-      if (searchInput) searchInput.focus();
     });
   }
 
@@ -138,11 +90,31 @@ document.addEventListener('DOMContentLoaded', () => {
       categoryBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
       btn.classList.add('active');
       btn.setAttribute('aria-pressed', 'true');
-      currentCategory = btn.dataset.category || 'all';
+      currentCategory = normalizeCat(btn.dataset.category || 'all tools');
+      expanded = false;
       filterTools();
     });
   });
 
-  // Initial state: show all tools unless toggled.
+  const clearBtn = document.getElementById('clearToolSearch');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      categoryBtns.forEach(b => {
+        const isAll = normalizeCat(b.dataset.category) === 'all tools' || normalizeCat(b.dataset.category) === 'all';
+        b.classList.toggle('active', isAll);
+        b.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+      });
+      currentCategory = 'all tools';
+      expanded = false;
+      filterTools();
+      if (searchInput) searchInput.focus();
+    });
+  }
+
+  if (toggleToolsView) {
+    toggleToolsView.addEventListener('click', () => { expanded = !expanded; filterTools(); });
+  }
+
   filterTools();
 });

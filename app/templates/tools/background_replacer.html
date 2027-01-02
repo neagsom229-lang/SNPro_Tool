@@ -2,54 +2,54 @@
 
 {% block title %}AI Background Replacer — SNPro{% endblock %}
 {% block tool_icon %}<i class="bi bi-images" aria-hidden="true"></i>{% endblock %}
-{% block tool_title %}AI Background Replacer{% endblock %}
-{% block tool_description %}Cut out a subject and place it onto a new background with a soft shadow and lighting match.{% endblock %}
+{% block tool_title %}{{ _('AI Background Replacer') }}{% endblock %}
+{% block tool_description %}{{ _('Cut out a subject and place it onto a new background with a soft shadow and lighting match.') }}{% endblock %}
 
 {% block form_content %}
 <div class="mb-3">
-  <label class="form-label fw-semibold" for="subject">Subject photo</label>
+  <label class="form-label fw-semibold" for="subject">{{ _("Subject photo") }}</label>
   <div class="upload-dropzone" data-for="subject">
     <i class="bi bi-person-bounding-box fs-1 text-primary" aria-hidden="true"></i>
-    <p class="dropzone-label mb-1 mt-2">Drag the subject photo here, or <span class="link-primary text-decoration-underline">browse</span></p>
+    <p class="dropzone-label mb-1 mt-2">{{ _("Drag the subject photo here, or") }} <span class="link-primary text-decoration-underline">{{ _("browse") }}</span></p>
     <small class="text-secondary">.png, .jpg, .jpeg, .webp, .bmp</small>
     <input type="file" id="subject" name="subject" class="d-none" accept=".png,.jpg,.jpeg,.webp,.bmp" required>
   </div>
 </div>
 
 <div class="mb-3">
-  <label class="form-label fw-semibold" for="background">New background photo</label>
+  <label class="form-label fw-semibold" for="background">{{ _("New background photo") }}</label>
   <div class="upload-dropzone" data-for="background">
     <i class="bi bi-image fs-1 text-primary" aria-hidden="true"></i>
-    <p class="dropzone-label mb-1 mt-2">Drag the new background here, or <span class="link-primary text-decoration-underline">browse</span></p>
+    <p class="dropzone-label mb-1 mt-2">{{ _("Drag the new background here, or") }} <span class="link-primary text-decoration-underline">{{ _("browse") }}</span></p>
     <small class="text-secondary">.png, .jpg, .jpeg, .webp, .bmp</small>
     <input type="file" id="background" name="background" class="d-none" accept=".png,.jpg,.jpeg,.webp,.bmp" required>
   </div>
 </div>
 
 <div class="mb-4">
-  <label class="form-label fw-semibold" for="light_direction">Match lighting from</label>
+  <label class="form-label fw-semibold" for="light_direction">{{ _("Match lighting from") }}</label>
   <select class="form-select" id="light_direction" name="light_direction">
-    <option value="none" selected>No adjustment</option>
-    <option value="left">Light from the left</option>
-    <option value="right">Light from the right</option>
-    <option value="top">Light from above</option>
-    <option value="bottom">Light from below</option>
+    <option value="none" selected>{{ _("No adjustment") }}</option>
+    <option value="left">{{ _("Light from the left") }}</option>
+    <option value="right">{{ _("Light from the right") }}</option>
+    <option value="top">{{ _("Light from above") }}</option>
+    <option value="bottom">{{ _("Light from below") }}</option>
   </select>
   <div class="form-text">A subtle brightness gradient – not a full relight, just enough to feel less pasted‑on.</div>
 </div>
 {% endblock %}
 
-{% block submit_label %}<i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Composite image{% endblock %}
+{% block submit_label %}<i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>{{ _("Composite image") }}{% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">
-  <li class="mb-2">We extract your subject from the first photo using AI.</li>
-  <li class="mb-2">The subject is placed onto your new background.</li>
-  <li class="mb-2">A soft shadow and lighting gradient are added to blend it naturally.</li>
+  <li class="mb-2">{{ _("We extract your subject from the first photo using AI.") }}</li>
+  <li class="mb-2">{{ _("The subject is placed onto your new background.") }}</li>
+  <li class="mb-2">{{ _("A soft shadow and lighting gradient are added to blend it naturally.") }}</li>
   <li>You get a high‑quality composite PNG.</li>
 </ol>
 {% endblock %}
 
 {% block tips %}
-<p class="mb-0">Choose subject photos with good contrast and clear separation.</p>
+<p class="mb-0">{{ _("Choose subject photos with good contrast and clear separation.") }}</p>
 {% endblock %}

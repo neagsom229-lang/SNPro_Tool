@@ -21,6 +21,14 @@
     </nav>
 
     <div class="mkt-nav-actions">
+      <div class="lang-switcher lang-switcher--mkt" aria-label="{{ _('Language') }}">
+        <form method="post" action="{{ url_for('main.set_language') }}" class="lang-switcher-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') if request.query_string else request.path }}">
+          <button type="submit" name="lang" value="en" class="lang-btn{% if current_locale == 'en' %} is-active{% endif %}" aria-pressed="{{ 'true' if current_locale == 'en' else 'false' }}" lang="en">EN</button>
+          <button type="submit" name="lang" value="km" class="lang-btn{% if current_locale == 'km' %} is-active{% endif %}" aria-pressed="{{ 'true' if current_locale == 'km' else 'false' }}" lang="km">?????</button>
+        </form>
+      </div>
       <button class="theme-toggle mkt-theme" type="button" data-theme-toggle
               title="Toggle theme" aria-label="Toggle light or dark theme">
         <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>

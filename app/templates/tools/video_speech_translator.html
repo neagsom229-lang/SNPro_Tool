@@ -2,35 +2,35 @@
 
 {% block title %}Video Speech Translator · SNPro{% endblock %}
 {% block tool_icon %}<i class="bi bi-file-play" aria-hidden="true"></i>{% endblock %}
-{% block tool_title %}Video Speech Translator{% endblock %}
-{% block tool_description %}Translate the spoken audio of a video into another language with dubbed speech and optional subtitles.{% endblock %}
+{% block tool_title %}{{ _('Video Speech Translator') }}{% endblock %}
+{% block tool_description %}{{ _('Translate the spoken audio of a video into another language with dubbed speech and optional subtitles.') }}{% endblock %}
 
 {% block form_content %}
 <div class="mb-3">
-  <label class="form-label fw-semibold" for="video-input">Video file</label>
+  <label class="form-label fw-semibold" for="video-input">{{ _("Video file") }}</label>
   <div class="upload-dropzone" data-for="video-input">
     <i class="bi bi-cloud-arrow-up fs-1 text-primary" aria-hidden="true"></i>
-    <p class="dropzone-label mb-1 mt-2">Drag &amp; drop a video here, or <span class="link-primary text-decoration-underline">browse</span></p>
-    <small class="text-secondary">Supported formats: .mp4 .mov .avi .mkv</small>
+    <p class="dropzone-label mb-1 mt-2">{{ _("Drag & drop a video here, or") }} <span class="link-primary text-decoration-underline">{{ _("browse") }}</span></p>
+    <small class="text-secondary">{{ _("Supported formats: .mp4 .mov .avi .mkv") }}</small>
     <input type="file" id="video-input" name="video" class="d-none" accept=".mp4,.mov,.avi,.mkv" required>
   </div>
 </div>
 
 <div class="row g-3 mt-3">
   <div class="col-md-6">
-    <label class="form-label fw-semibold" for="sourceLang">Source language</label>
+    <label class="form-label fw-semibold" for="sourceLang">{{ _("Source language") }}</label>
     <select name="source_lang" id="sourceLang" class="form-select">
-      <option value="">Auto-detect</option>
+      <option value="">{{ _("Auto-detect") }}</option>
       {% for code, label in languages.items() %}
       <option value="{{ code }}">{{ label }}</option>
       {% endfor %}
     </select>
-    <div class="form-text">Leave as "Auto-detect" for automatic language detection.</div>
+    <div class="form-text">{{ _("Leave as Auto-detect for automatic language detection.") }}</div>
   </div>
   <div class="col-md-6">
-    <label class="form-label fw-semibold" for="targetLang">Translate to</label>
+    <label class="form-label fw-semibold" for="targetLang">{{ _("Translate to") }}</label>
     <select name="target_lang" id="targetLang" class="form-select" required>
-      <option value="" disabled selected>Choose a language...</option>
+      <option value="" disabled selected>{{ _("Choose a language...") }}</option>
       {% for code, label in languages.items() %}
       <option value="{{ code }}">{{ label }}</option>
       {% endfor %}
@@ -40,7 +40,7 @@
     <div class="form-check">
       <input class="form-check-input" type="checkbox" name="generate_subtitles" id="generate-subtitles" checked>
       <label class="form-check-label" for="generate-subtitles">
-        Also generate subtitles (.srt) in the target language
+        {{ _("Also generate subtitles (.srt) in the target language") }}
       </label>
     </div>
   </div>
@@ -48,18 +48,18 @@
 {% endblock %}
 
 {% block submit_label %}
-<i class="bi bi-translate me-2" aria-hidden="true"></i>Translate Video
+<i class="bi bi-translate me-2" aria-hidden="true"></i>{{ _("Translate Video") }}
 {% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">
   <li class="mb-2">Upload a video with spoken audio (auto‑detected).</li>
-  <li class="mb-2">The speech is transcribed and translated into your target language.</li>
-  <li class="mb-2">A new voice track is generated and dubbed onto the video.</li>
-  <li>Optionally, matching subtitles are generated.</li>
+  <li class="mb-2">{{ _("The speech is transcribed and translated into your target language.") }}</li>
+  <li class="mb-2">{{ _("A new voice track is generated and dubbed onto the video.") }}</li>
+  <li>{{ _("Optionally, matching subtitles are generated.") }}</li>
 </ol>
 {% endblock %}
 
 {% block tips %}
-<p class="mb-0">Keep videos under 10 minutes for optimal processing speed.</p>
+<p class="mb-0">{{ _("Keep videos under 10 minutes for optimal processing speed.") }}</p>
 {% endblock %}

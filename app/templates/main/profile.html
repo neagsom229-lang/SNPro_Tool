@@ -1,76 +1,76 @@
 {% extends "base.html" %}
-{% block title %}Profile - SNPro{% endblock %}
+{% block title %}{{ _('Profile') }} - {{ _('SNPro') }}{% endblock %}
 {% block content %}
 <div class="account-workspace">
   <header class="page-header">
     <div class="page-header-copy">
-      <p class="page-eyebrow">Account</p>
-      <h1 class="page-title">Profile</h1>
-      <p class="page-subtitle">Manage your account details and password. Changes require your current password.</p>
+      <p class="page-eyebrow">{{ _("Account") }}</p>
+      <h1 class="page-title">{{ _("Profile") }}</h1>
+      <p class="page-subtitle">{{ _("Manage your account details and password. Changes require your current password.") }}</p>
     </div>
   </header>
 
   <div class="row g-4">
     <div class="col-lg-4">
       <section class="card-snpro p-4" aria-labelledby="accountSummaryHeading">
-        <h2 class="h6 mb-3" id="accountSummaryHeading">Account summary</h2>
+        <h2 class="h6 mb-3" id="accountSummaryHeading">{{ _("Account summary") }}</h2>
         <dl class="admin-dl">
-          <div><dt>Username</dt><dd>{{ user.username }}</dd></div>
-          <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
-          <div><dt>Full name</dt><dd>{{ user.full_name or 'Not set' }}</dd></div>
-          <div><dt>Email verified</dt><dd>{{ 'Yes' if user.is_verified else 'No' }}</dd></div>
-          <div><dt>Account type</dt><dd>{{ 'Admin' if user.is_admin else 'Standard' }}</dd></div>
-          <div><dt>Registered</dt><dd>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '—' }}</dd></div>
-          <div><dt>Last login</dt><dd>{{ user.last_login_at.strftime('%Y-%m-%d %H:%M UTC') if user.last_login_at else '—' }}</dd></div>
+          <div><dt>{{ _("Username") }}</dt><dd>{{ user.username }}</dd></div>
+          <div><dt>{{ _("Email") }}</dt><dd>{{ user.email }}</dd></div>
+          <div><dt>{{ _('Full name') }}</dt><dd>{{ user.full_name or _('Not set') }}</dd></div>
+          <div><dt>{{ _('Email verified') }}</dt><dd>{{ _('Yes') if user.is_verified else _('No') }}</dd></div>
+          <div><dt>{{ _('Account type') }}</dt><dd>{{ _('Admin') if user.is_admin else _('Standard') }}</dd></div>
+          <div><dt>{{ _('Registered') }}</dt><dd>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '?' }}</dd></div>
+          <div><dt>{{ _('Last login') }}</dt><dd>{{ user.last_login_at.strftime('%Y-%m-%d %H:%M UTC') if user.last_login_at else '?' }}</dd></div>
         </dl>
-        <p class="text-dim small mb-0 mt-3">Read-only summary. Use the form to update supported fields.</p>
+        <p class="text-dim small mb-0 mt-3">{{ _("Read-only summary. Use the form to update supported fields.") }}</p>
       </section>
     </div>
 
     <div class="col-lg-8">
       <section class="card-snpro p-4 p-md-5" aria-labelledby="editProfileHeading">
-        <h2 class="h5 mb-1" id="editProfileHeading">Edit profile</h2>
-        <p class="text-dim small mb-4">Username and email are editable. Current password is required for any profile save.</p>
+        <h2 class="h5 mb-1" id="editProfileHeading">{{ _("Edit profile") }}</h2>
+        <p class="text-dim small mb-4">{{ _("Username and email are editable. Current password is required for any profile save.") }}</p>
         <form method="post" novalidate>
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
           <div class="mb-3">
-            <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+            <label for="username" class="form-label">{{ _("Username") }} <span class="text-danger">*</span></label>
             <input type="text" class="form-control" id="username" name="username" value="{{ user.username }}" autocomplete="username" required>
           </div>
           <div class="mb-3">
-            <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+            <label for="email" class="form-label">{{ _("Email") }} <span class="text-danger">*</span></label>
             <input type="email" class="form-control" id="email" name="email" value="{{ user.email }}" autocomplete="email" required>
           </div>
 
           <hr class="my-4">
-          <h3 class="h6">Change password <span class="text-body-secondary fw-normal">(optional)</span></h3>
-          <p class="text-dim small">Leave new password blank to keep your current password.</p>
+          <h3 class="h6">{{ _("Change password") }} <span class="text-body-secondary fw-normal">{{ _("(optional)") }}</span></h3>
+          <p class="text-dim small">{{ _("Leave new password blank to keep your current password.") }}</p>
 
           <div class="mb-3">
-            <label for="current_password" class="form-label">Current password <span class="text-danger">*</span></label>
+            <label for="current_password" class="form-label">{{ _("Current password") }} <span class="text-danger">*</span></label>
             <div class="input-group">
               <input type="password" class="form-control" id="current_password" name="current_password" autocomplete="current-password" required>
-              <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#current_password" aria-label="Show current password"><i class="bi bi-eye" aria-hidden="true"></i></button>
+              <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#current_password" aria-label="{{ _('Show current password') }}"><i class="bi bi-eye" aria-hidden="true"></i></button>
             </div>
-            <div class="form-text">Required to confirm any profile change.</div>
+            <div class="form-text">{{ _("Required to confirm any profile change.") }}</div>
           </div>
           <div class="mb-3">
-            <label for="password" class="form-label">New password</label>
+            <label for="password" class="form-label">{{ _("New password") }}</label>
             <div class="input-group">
               <input type="password" class="form-control" id="password" name="password" autocomplete="new-password">
-              <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#password" aria-label="Show new password"><i class="bi bi-eye" aria-hidden="true"></i></button>
+              <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#password" aria-label="{{ _('Show new password') }}"><i class="bi bi-eye" aria-hidden="true"></i></button>
             </div>
           </div>
           <div class="mb-4">
-            <label for="confirm_password" class="form-label">Confirm new password</label>
+            <label for="confirm_password" class="form-label">{{ _("Confirm new password") }}</label>
             <div class="input-group">
               <input type="password" class="form-control" id="confirm_password" name="confirm_password" autocomplete="new-password">
-              <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#confirm_password" aria-label="Show confirm password"><i class="bi bi-eye" aria-hidden="true"></i></button>
+              <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#confirm_password" aria-label="{{ _('Show confirm password') }}"><i class="bi bi-eye" aria-hidden="true"></i></button>
             </div>
           </div>
 
-          <button type="submit" class="btn btn-accent">Save changes</button>
+          <button type="submit" class="btn btn-accent">{{ _("Save changes") }}</button>
         </form>
       </section>
     </div>

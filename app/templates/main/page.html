@@ -4,9 +4,9 @@
 <div class="account-workspace">
   <header class="page-header">
     <div class="page-header-copy">
-      <p class="page-eyebrow">SNPro</p>
+      <p class="page-eyebrow">{{ _('SNPro') }}</p>
       <h1 class="page-title">{{ title }}</h1>
-      <p class="page-subtitle">{% if kind == 'contact' %}Get help with your SNPro workspace and account.{% elif kind == 'legal' %}Important information about using SNPro.{% else %}Information about SNPro.{% endif %}</p>
+      <p class="page-subtitle">{% if kind == 'contact' %}{{ _('Get help with your SNPro workspace and account.') }}{% elif kind == 'legal' %}{{ _('Important information about using SNPro.') }}{% else %}{{ _('Information about SNPro.') }}{% endif %}</p>
     </div>
   </header>
 
@@ -16,27 +16,27 @@
 
       {% if kind == 'contact' %}
         <div class="mt-4 p-3 rounded-3 support-callout">
-          <h2 class="h6 mb-2">Workspace support</h2>
+          <h2 class="h6 mb-2">{{ _("Workspace support") }}</h2>
           {% if current_user.is_authenticated %}
-            <p class="mb-2 text-body-secondary">For account or workspace help, open Settings while signed in.</p>
-            <a class="btn btn-outline-snpro btn-sm" href="{{ url_for('main.settings') }}"><i class="bi bi-gear me-1" aria-hidden="true"></i>Open Settings</a>
+            <p class="mb-2 text-body-secondary">{{ _('For account or workspace help, open Settings while signed in.') }}</p>
+            <a class="btn btn-outline-snpro btn-sm" href="{{ url_for('main.settings') }}"><i class="bi bi-gear me-1" aria-hidden="true"></i>{{ _("Open Settings") }}</a>
           {% else %}
-            <p class="mb-2 text-body-secondary">Sign in to access your account settings and workspace support options.</p>
+            <p class="mb-2 text-body-secondary">{{ _('Sign in to access your account settings and workspace support options.') }}</p>
             <div class="d-flex gap-2 flex-wrap">
-              <a class="btn btn-outline-snpro btn-sm" href="{{ url_for('auth.login') }}"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Sign in</a>
-              <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('auth.register') }}">Create account</a>
+              <a class="btn btn-outline-snpro btn-sm" href="{{ url_for('auth.login') }}"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>{{ _("Sign in") }}</a>
+              <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('auth.register') }}">{{ _("Create account") }}</a>
             </div>
           {% endif %}
         </div>
       {% elif kind == 'legal' %}
         <div class="alert alert-warning small mt-4" role="note">
           <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-          <strong>Placeholder content.</strong> This page is a layout placeholder. Final {{ title|lower }} wording must be provided and reviewed by the owner/legal team before publication.
+          <strong>{{ _('Placeholder content.') }}</strong> {{ _('This page is a layout placeholder. Final content must be provided and reviewed before publication.') }}
         </div>
       {% endif %}
 
       <div class="mt-4">
-        <a href="{{ url_for('main.index') }}" class="btn btn-outline-snpro btn-sm"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to home</a>
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-snpro btn-sm"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ _("Back to home") }}</a>
       </div>
     </div>
   </div>
