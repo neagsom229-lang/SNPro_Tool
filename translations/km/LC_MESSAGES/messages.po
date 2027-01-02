@@ -1,0 +1,1826 @@
+# Khmer translations for PROJECT.
+# Copyright (C) 2027 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2027.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2027-01-02 12:15+0700\n"
+"PO-Revision-Date: 2027-01-02 12:15+0700\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: km\n"
+"Language-Team: km <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: app/auth/forms.py:21
+msgid ""
+"Password must contain at least one uppercase letter, one lowercase "
+"letter, one number, and one special character."
+msgstr ""
+
+#: app/auth/forms.py:27
+msgid "Username"
+msgstr "ឈ្មោះអ្នកប្រើ"
+
+#: app/auth/forms.py:32
+msgid "Letters, numbers, underscores, and hyphens only."
+msgstr "អនុញ្ញាតតែអក្សរ លេខ សញ្ញាគូសក្រោម និងសញ្ញาขีด។"
+
+#: app/auth/forms.py:35
+msgid "Full Name"
+msgstr "ឈ្មោះពេញ"
+
+#: app/auth/forms.py:36
+msgid "Email"
+msgstr "អ៊ីមែល"
+
+#: app/auth/forms.py:38
+msgid "Password"
+msgstr "ពាក្យសម្ងាត់"
+
+#: app/auth/forms.py:42
+#, python-format
+msgid "Password must be at least %(num)s characters."
+msgstr "ពាក្យសម្ងាត់ត្រូវមានយ៉ាងហោចណាស់ %(num)s តួអក្សរ។"
+
+#: app/auth/forms.py:47
+msgid "Confirm Password"
+msgstr "បញ្ជាក់ពាក្យសម្ងាត់"
+
+#: app/auth/forms.py:48
+msgid "Passwords must match"
+msgstr "ពាក្យសម្ងាត់ត្រូវតែដូចគ្នា"
+
+#: app/auth/forms.py:50
+msgid "Create Account"
+msgstr "បង្កើតគណនី"
+
+#: app/auth/forms.py:54
+msgid "Username or Email"
+msgstr "ឈ្មោះអ្នកប្រើ ឬអ៊ីមែល"
+
+#: app/auth/forms.py:56
+msgid "Remember me"
+msgstr "ចងចាំខ្ញុំ"
+
+#: app/auth/forms.py:57
+msgid "Sign In"
+msgstr "ចូលគណនី"
+
+#: app/auth/forms.py:61
+msgid "Email Address"
+msgstr "អាសយដ្ឋានអ៊ីមែល"
+
+#: app/auth/forms.py:62
+msgid "Send Reset Link"
+msgstr "ផ្ញើតំណកំណត់ឡើងវិញ"
+
+#: app/auth/forms.py:67
+msgid "New Password"
+msgstr "ពាក្យសម្ងាត់ថ្មី"
+
+#: app/auth/forms.py:76
+msgid "Confirm New Password"
+msgstr "បញ្ជាក់ពាក្យសម្ងាត់ថ្មី"
+
+#: app/auth/forms.py:79
+msgid "Reset Password"
+msgstr "កំណត់ពាក្យសម្ងាត់ឡើងវិញ"
+
+#: app/auth/forms.py:83
+msgid "Current Password"
+msgstr "ពាក្យសម្ងាត់បច្ចុប្បន្ន"
+
+#: app/auth/forms.py:97
+msgid "Update Password"
+msgstr "ធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់"
+
+#: app/auth/routes.py:48
+msgid "Username or email already taken."
+msgstr "ឈ្មោះអ្នកប្រើ ឬអ៊ីមែលត្រូវបានប្រើរួចហើយ។"
+
+#: app/auth/routes.py:80
+msgid "Verify Your SNPro System Account"
+msgstr "ផ្ទៀងផ្ទាត់គណនី SNPro System របស់អ្នក"
+
+#: app/auth/routes.py:86
+msgid ""
+"Account created successfully! Please check your email inbox to verify "
+"your account before logging in."
+msgstr ""
+
+#: app/auth/routes.py:88
+msgid ""
+"Account created and verified locally (email delivery is not configured). "
+"You can sign in now."
+msgstr ""
+
+#: app/auth/routes.py:102
+msgid "Invalid or expired verification link."
+msgstr "តំណផ្ទៀងផ្ទាត់មិនត្រឹមត្រូវ ឬផុតកំណត់។"
+
+#: app/auth/routes.py:110
+msgid "Email verified successfully! You can now sign in."
+msgstr "បានផ្ទៀងផ្ទាត់អ៊ីមែលដោយជោគជ័យ! ឥឡូវនេះអ្នកអាចចូលបាន។"
+
+#: app/auth/routes.py:130
+msgid "Google sign-in is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY."
+msgstr "ការចូលដោយ Google មិនទាន់ត្រូវបានកំណត់ទេ។ សូមកំណត់ SUPABASE_URL និង SUPABASE_ANON_KEY។"
+
+#: app/auth/routes.py:162
+msgid "Google sign-in was cancelled."
+msgstr "ការចូលដោយ Google ត្រូវបានបោះបង់។"
+
+#: app/auth/routes.py:170
+msgid "Google sign-in failed (missing code verifier)."
+msgstr "ការចូលដោយ Google បរាជ័យ (បាត់ code verifier)។"
+
+#: app/auth/routes.py:183
+msgid "Google sign-in failed (could not reach Supabase)."
+msgstr "ការចូលដោយ Google បរាជ័យ (មិនអាចភ្ជាប់ Supabase បាន)។"
+
+#: app/auth/routes.py:187
+msgid "Google sign-in failed. Please try again."
+msgstr "ការចូលដោយ Google បរាជ័យ។ សូមព្យាយាមម្តងទៀត។"
+
+#: app/auth/routes.py:197
+msgid "Google sign-in did not return an email."
+msgstr "ការចូលដោយ Google មិនបានផ្តល់អ៊ីមែលមកវិញទេ។"
+
+#: app/auth/routes.py:231
+msgid "Signed in with Google."
+msgstr "បានចូលដោយប្រើ Google។"
+
+#: app/auth/routes.py:250
+#, python-format
+msgid ""
+"Account is temporarily locked due to multiple failed login attempts. "
+"Please try again in %(minutes)s minutes."
+msgstr ""
+
+#: app/auth/routes.py:262
+msgid ""
+"Please verify your email address before logging in. Check your inbox for "
+"the verification link."
+msgstr ""
+
+#: app/auth/routes.py:274
+#, python-format
+msgid "Welcome back, %(name)s!"
+msgstr "សូមស្វាគមន៍ការត្រឡប់មកវិញ %(name)s!"
+
+#: app/auth/routes.py:282
+msgid ""
+"Too many failed login attempts. Your account has been locked for 15 "
+"minutes."
+msgstr ""
+
+#: app/auth/routes.py:285
+msgid "Invalid credentials."
+msgstr "ព័ត៌មានចូលមិនត្រឹមត្រូវ។"
+
+#: app/auth/routes.py:314
+msgid "Password Reset Request - SNPro System"
+msgstr "សំណើកំណត់ពាក្យសម្ងាត់ឡើងវិញ - SNPro System"
+
+#: app/auth/routes.py:321
+msgid "If an account with that email exists, a password reset link has been sent."
+msgstr "ប្រសិនបើមានគណនីដែលប្រើអ៊ីមែលនេះ តំណកំណត់ពាក្យសម្ងាត់ឡើងវិញត្រូវបានផ្ញើរួចហើយ។"
+
+#: app/auth/routes.py:335
+msgid "Invalid or expired password reset link."
+msgstr "តំណកំណត់ពាក្យសម្ងាត់ឡើងវិញមិនត្រឹមត្រូវ ឬផុតកំណត់។"
+
+#: app/auth/routes.py:347
+msgid "Your password has been successfully reset. You can now sign in."
+msgstr "ពាក្យសម្ងាត់របស់អ្នកត្រូវបានកំណត់ឡើងវិញដោយជោគជ័យ។ ឥឡូវនេះអ្នកអាចចូលបាន។"
+
+#: app/auth/routes.py:357
+msgid "You have been signed out."
+msgstr "អ្នកបានចាកចេញរួចហើយ។"
+
+#: app/main/routes.py:87
+msgid "Video Downloader"
+msgstr "ឧបករណ៍ទាញយកវីដេអូ"
+
+#: app/main/routes.py:87
+msgid ""
+"Download videos from YouTube, Facebook & TikTok via yt-dlp, with live "
+"progress."
+msgstr ""
+
+#: app/main/routes.py:88
+msgid "Speech to Text"
+msgstr "សំឡេងទៅអត្ថបទ"
+
+#: app/main/routes.py:88
+msgid "Upload an audio file and get an automatic transcription."
+msgstr "ផ្ទុកឡើងឯកសារអូឌីយ៉ូ ហើយទទួលបានការបម្លែងជាអត្ថបទដោយស្វ័យប្រវត្តិ។"
+
+#: app/main/routes.py:89
+msgid "Video to Frames"
+msgstr "វីដេអូទៅរូបភាព"
+
+#: app/main/routes.py:89
+msgid "Extract frames from a video and download them as a ZIP."
+msgstr "ដករូបភាពពីវីដេអូ ហើយទាញយកជា ZIP។"
+
+#: app/main/routes.py:90
+msgid "PDF to Word"
+msgstr "PDF ទៅ Word"
+
+#: app/main/routes.py:90
+msgid "Convert a PDF document into an editable Word (.docx) file."
+msgstr "បម្លែងឯកសារ PDF ទៅជាឯកសារ Word (.docx) ដែលអាចកែបាន។"
+
+#: app/main/routes.py:91
+msgid "Images to Video"
+msgstr "រូបភាពទៅវីដេអូ"
+
+#: app/main/routes.py:91
+msgid ""
+"Turn a folder of images into a slideshow video, with optional background "
+"music."
+msgstr ""
+
+#: app/main/routes.py:92
+msgid "QR Code Generator"
+msgstr "ឧបករណ៍បង្កើតកូដ QR"
+
+#: app/main/routes.py:92
+msgid "Generate and download a QR code from any text or URL — instantly."
+msgstr "?????? ??????????? QR ???????? ? URL ????? ? ???????"
+
+#: app/main/routes.py:93
+msgid "Text to Speech"
+msgstr "អត្ថបទទៅសំឡេង"
+
+#: app/main/routes.py:93
+msgid "Convert typed or pasted text into an MP3 voice file using gTTS."
+msgstr "បម្លែងអត្ថបទដែលវាយ ឬបិទភ្ជាប់ទៅជាឯកសារសំឡេង MP3 ដោយប្រើ gTTS។"
+
+#: app/main/routes.py:94
+msgid "AI Background Remover"
+msgstr "ឧបករណ៍លុបផ្ទៃខាងក្រោយ AI"
+
+#: app/main/routes.py:94
+msgid ""
+"Cut a photo's subject out from its background automatically, using an on-"
+"device AI model."
+msgstr ""
+
+#: app/main/routes.py:95
+msgid "AI Background Replacer"
+msgstr "ឧបករណ៍ប្តូរផ្ទៃខាងក្រោយ AI"
+
+#: app/main/routes.py:95
+msgid ""
+"Extract a subject and composite it onto a new background, with a soft "
+"shadow and lighting match."
+msgstr ""
+
+#: app/main/routes.py:96
+msgid "Photo Repair"
+msgstr "ជួសជុលរូបថត"
+
+#: app/main/routes.py:96
+msgid ""
+"Denoise, restore contrast, and sharpen an old or damaged photo — colors "
+"preserved."
+msgstr ""
+
+#: app/main/routes.py:97
+msgid "Remove / Replace Audio"
+msgstr "លុប / ជំនួសអូឌីយ៉ូ"
+
+#: app/main/routes.py:97
+msgid "Strip a video's audio track, or swap it for your own MP3/WAV."
+msgstr "លុបបទអូឌីយ៉ូរបស់វីដេអូ ឬជំនួសវាដោយ MP3/WAV របស់អ្នក។"
+
+#: app/main/routes.py:98
+msgid "Video Enhancer"
+msgstr "ឧបករណ៍បង្កើនគុណភាពវីដេអូ"
+
+#: app/main/routes.py:98
+msgid "Denoise, sharpen, resize, and smooth the motion of a video, up to 1080p."
+msgstr "កាត់សម្លេងរំខាន បង្កើនភាពច្បាស់ ប្តូរទំហំ និងធ្វើឱ្យចលនាវីដេអូរលូន រហូតដល់ 1080p។"
+
+#: app/main/routes.py:99
+msgid "Speech Translator"
+msgstr "ឧបករណ៍បកប្រែសំឡេង"
+
+#: app/main/routes.py:99
+msgid "Translate spoken audio into natural-sounding speech in any language."
+msgstr "បកប្រែអូឌីយ៉ូនិយាយទៅជាសំឡេងធម្មជាតិក្នុងភាសាណាមួយ។"
+
+#: app/main/routes.py:100
+msgid "Combine to PDF"
+msgstr "បញ្ចូលគ្នាជា PDF"
+
+#: app/main/routes.py:100
+msgid ""
+"Merge images, videos, text files, and existing PDFs into one ordered PDF "
+"document."
+msgstr ""
+
+#: app/main/routes.py:101
+msgid "Video Speech Translator"
+msgstr "ឧបករណ៍បកប្រែសំឡេងវីដេអូ"
+
+#: app/main/routes.py:101
+msgid ""
+"Translate the spoken audio of a video into another language with dubbed "
+"speech and optional subtitles."
+msgstr ""
+
+#: app/main/routes.py:102
+msgid "Auto-Edit Video"
+msgstr "កែវីដេអូស្វ័យប្រវត្តិ"
+
+#: app/main/routes.py:102
+msgid ""
+"Automatically edit raw footage into a polished video with AI-trimming, "
+"transitions, captions, and multiple export formats."
+msgstr ""
+
+#: app/main/routes.py:116 app/main/routes.py:167 app/main/routes.py:170
+msgid "Video"
+msgstr "វីដេអូ"
+
+#: app/main/routes.py:116
+msgid "Audio"
+msgstr "អូឌីយ៉ូ"
+
+#: app/main/routes.py:116
+msgid "Image"
+msgstr "រូបភាព"
+
+#: app/main/routes.py:116
+msgid "Document"
+msgstr "ឯកសារ"
+
+#: app/main/routes.py:127
+msgid "Save videos from YouTube, Facebook and TikTok."
+msgstr "រក្សាទុកវីដេអូពី YouTube, Facebook និង TikTok។"
+
+#: app/main/routes.py:128
+msgid "Turn voice notes and audio into text."
+msgstr "បម្លែងកំណត់ត្រាសំឡេង និងអូឌីយ៉ូទៅជាអត្ថបទ។"
+
+#: app/main/routes.py:129
+msgid "Pull still frames out of any clip."
+msgstr "ដករូបនិលពីវីដេអូណាមួយ។"
+
+#: app/main/routes.py:130
+msgid "Make a PDF editable as a Word document."
+msgstr "ធ្វើឱ្យ PDF អាចកែបានជាឯកសារ Word។"
+
+#: app/main/routes.py:131
+msgid "Turn a folder of images into a slideshow."
+msgstr "បម្លែងថតរូបភាពទៅជាវីដេអូស្លាយ។"
+
+#: app/main/routes.py:132
+msgid "Generate a QR code from any text or link."
+msgstr "បង្កើតកូដ QR ពីអត្ថបទ ឬតំណណាមួយ។"
+
+#: app/main/routes.py:133
+msgid "Read text aloud as an MP3 voice file."
+msgstr "អានអត្ថបទឱ្យឮជាឯកសារសំឡេង MP3។"
+
+#: app/main/routes.py:134
+msgid "Cut the subject out of a photo."
+msgstr "កាត់វត្ថុចេញពីរូបថត។"
+
+#: app/main/routes.py:135
+msgid "Swap a photo's background in one step."
+msgstr "ប្តូរផ្ទៃខាងក្រោយរូបថតក្នុងជំហានតែមួយ។"
+
+#: app/main/routes.py:136
+msgid "Restore, denoise and sharpen old photos."
+msgstr "ស្តារ កាត់សម្លេងរំខាន និងបង្កើនភាពច្បាស់រូបថតចាស់ៗ។"
+
+#: app/main/routes.py:137
+msgid "Strip or replace a video's audio track."
+msgstr "លុប ឬជំនួសបទអូឌីយ៉ូរបស់វីដេអូ។"
+
+#: app/main/routes.py:138
+msgid "Upscale and smooth rough footage."
+msgstr "បង្កើនគុណភាព និងធ្វើឱ្យវីដេអូរដុសរលូន។"
+
+#: app/main/routes.py:139
+msgid "Translate speech into another language."
+msgstr "បកប្រែសំឡេងទៅជាភាសាផ្សេង។"
+
+#: app/main/routes.py:140
+msgid "Merge files into one ordered PDF."
+msgstr "បញ្ចូលឯកសារទៅជា PDF តែមួយតាមលំដាប់។"
+
+#: app/main/routes.py:141
+msgid "Dub a video into another language."
+msgstr "បកប្រែសំឡេងវីដេអូទៅជាភាសាផ្សេង។"
+
+#: app/main/routes.py:142
+msgid "Turn raw footage into a polished edit."
+msgstr "បម្លែងវីដេអូឆៅទៅជាវីដេអូដែលបានកែសម្រួលស្អាត។"
+
+#: app/main/routes.py:156
+msgid "A YouTube, Facebook, TikTok, or other yt-dlp link"
+msgstr "តំណ YouTube, Facebook, TikTok ឬតំណ yt-dlp ផ្សេងទៀត"
+
+#: app/main/routes.py:156
+msgid "URL — no file upload"
+msgstr "URL — មិនចាំបាច់ផ្ទុកឯកសារ"
+
+#: app/main/routes.py:156
+msgid "No upload limit; the link must be publicly reachable"
+msgstr "គ្មានកម្រិតផ្ទុកឡើង; តំណត្រូវតែអាចចូលបានជាសាធារណៈ"
+
+#: app/main/routes.py:156
+msgid "MP4 video or MP3 audio"
+msgstr "វីដេអូ MP4 ឬអូឌីយ៉ូ MP3"
+
+#: app/main/routes.py:156
+msgid "Background job with live progress"
+msgstr "ការងារផ្ទៃខាងក្រោយជាមួយវឌ្ឍនភាពផ្ទាល់"
+
+#: app/main/routes.py:156
+msgid ""
+"Needs internet access. Private or age-restricted videos may require "
+"cookies. Up to 10 downloads per minute."
+msgstr ""
+
+#: app/main/routes.py:157 app/main/routes.py:168
+msgid "Audio file"
+msgstr "ឯកសារអូឌីយ៉ូ"
+
+#: app/main/routes.py:157
+msgid "MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4"
+msgstr "MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4"
+
+#: app/main/routes.py:157 app/main/routes.py:158 app/main/routes.py:160
+#: app/main/routes.py:163 app/main/routes.py:164 app/main/routes.py:165
+#: app/main/routes.py:166 app/main/routes.py:167 app/main/routes.py:169
+#: app/main/routes.py:170 app/main/routes.py:171
+msgid "Up to the site-wide upload limit"
+msgstr "រហូតដល់កម្រិតផ្ទុកឡើងរបស់គេហទំព័រ"
+
+#: app/main/routes.py:157
+msgid "Text transcript (.txt)"
+msgstr "អត្ថបទចម្លង (.txt)"
+
+#: app/main/routes.py:157
+msgid "AI transcription in the background"
+msgstr "ការបម្លែងជាអត្ថបទដោយ AI នៅផ្ទៃខាងក្រោយ"
+
+#: app/main/routes.py:157
+msgid ""
+"Clear speech transcribes best. Long files take longer and hold a worker "
+"slot."
+msgstr ""
+
+#: app/main/routes.py:158
+msgid "Video file"
+msgstr "ឯកសារវីដេអូ"
+
+#: app/main/routes.py:158 app/main/routes.py:167 app/main/routes.py:170
+msgid "MP4, MOV, MKV, AVI, WEBM"
+msgstr "MP4, MOV, MKV, AVI, WEBM"
+
+#: app/main/routes.py:158
+msgid "ZIP of PNG frames"
+msgstr "ZIP នៃរូបភាព PNG"
+
+#: app/main/routes.py:158 app/main/routes.py:159 app/main/routes.py:160
+#: app/main/routes.py:166 app/main/routes.py:169
+#: app/templates/tools/_tool_layout.html:35
+#: app/templates/tools/_tool_layout.html:90
+msgid "Background job"
+msgstr "ការងារផ្ទៃខាងក្រោយ"
+
+#: app/main/routes.py:158
+msgid ""
+"Long videos produce large ZIPs. The frame rate controls how many frames "
+"are extracted."
+msgstr ""
+
+#: app/main/routes.py:159
+msgid "PDF document"
+msgstr "ឯកសារ PDF"
+
+#: app/main/routes.py:159
+msgid "PDF"
+msgstr "PDF"
+
+#: app/main/routes.py:159
+msgid "500 MB per file, plus the site-wide request limit"
+msgstr "500 MB ក្នុងមួយឯកសារ បូកនឹងកម្រិតសំណើរបស់គេហទំព័រ"
+
+#: app/main/routes.py:159
+msgid "Word document (.docx)"
+msgstr "ឯកសារ Word (.docx)"
+
+#: app/main/routes.py:159
+msgid ""
+"Scanned pages need OCR and may be less accurate. Complex layouts can "
+"shift slightly."
+msgstr ""
+
+#: app/main/routes.py:160
+msgid "2 or more images, with optional music or voice"
+msgstr "រូបភាព 2 ឬច្រើន ជាមួយតន្ត្រី ឬសំឡេង (ស្រេចចិត្ត)"
+
+#: app/main/routes.py:160
+msgid "Images PNG, JPG, JPEG, WEBP, BMP; audio MP3, WAV, M4A, OGG, FLAC"
+msgstr "រូបភាព PNG, JPG, JPEG, WEBP, BMP; អូឌីយ៉ូ MP3, WAV, M4A, OGG, FLAC"
+
+#: app/main/routes.py:160
+msgid "MP4 slideshow video"
+msgstr "វីដេអូស្លាយ MP4"
+
+#: app/main/routes.py:160
+msgid ""
+"Images play in the order shown. Optional AI motion and voiceover add "
+"processing time."
+msgstr ""
+
+#: app/main/routes.py:161
+msgid "Text or a URL"
+msgstr "អត្ថបទ ឬ URL"
+
+#: app/main/routes.py:161 app/main/routes.py:162
+msgid "Text — no file upload"
+msgstr "អត្ថបទ — មិនចាំបាច់ផ្ទុកឯកសារ"
+
+#: app/main/routes.py:161
+msgid "No upload limit"
+msgstr "គ្មានកម្រិតផ្ទុកឡើង"
+
+#: app/main/routes.py:161
+msgid "PNG image"
+msgstr "រូបភាព PNG"
+
+#: app/main/routes.py:161 app/main/routes.py:162
+msgid "Instant"
+msgstr "ភ្លាមៗ"
+
+#: app/main/routes.py:161
+msgid ""
+"Shorter content scans more reliably. Very long content produces a denser "
+"code."
+msgstr ""
+
+#: app/main/routes.py:162
+msgid "Text"
+msgstr "អត្ថបទ"
+
+#: app/main/routes.py:162
+msgid "Up to 5,000 characters"
+msgstr "រហូតដល់ 5,000 តួអក្សរ"
+
+#: app/main/routes.py:162
+msgid "MP3 audio"
+msgstr "អូឌីយ៉ូ MP3"
+
+#: app/main/routes.py:162
+msgid ""
+"Google Text-to-Speech handles pronunciation. Long text takes a few "
+"seconds."
+msgstr ""
+
+#: app/main/routes.py:163 app/main/routes.py:165
+msgid "Photo"
+msgstr "រូបថត"
+
+#: app/main/routes.py:163 app/main/routes.py:164 app/main/routes.py:165
+msgid "PNG, JPG, JPEG, WEBP, BMP"
+msgstr "PNG, JPG, JPEG, WEBP, BMP"
+
+#: app/main/routes.py:163
+msgid "PNG with a transparent background"
+msgstr "PNG ដែលមានផ្ទៃខាងក្រោយថ្លា"
+
+#: app/main/routes.py:163 app/main/routes.py:164 app/main/routes.py:165
+msgid "AI processing in the background"
+msgstr "ដំណើរការ AI នៅផ្ទៃខាងក្រោយ"
+
+#: app/main/routes.py:163
+msgid ""
+"A clear subject works best. Fine hair and semi-transparent edges may need"
+" a touch-up."
+msgstr ""
+
+#: app/main/routes.py:164
+msgid "Subject photo and a background image"
+msgstr "រូបថតវត្ថុ និងរូបភាពផ្ទៃខាងក្រោយ"
+
+#: app/main/routes.py:164
+msgid "Composited PNG image"
+msgstr "រូបភាព PNG ដែលបានបញ្ចូលគ្នា"
+
+#: app/main/routes.py:164
+msgid ""
+"Two files are required. Lighting direction helps the subject blend into "
+"the scene. Up to 10 runs per minute."
+msgstr ""
+
+#: app/main/routes.py:165
+msgid "Restored image"
+msgstr "រូបភាពដែលបានស្តារ"
+
+#: app/main/routes.py:165
+msgid ""
+"Best for mild noise, fading, and blur. It restores detail; it cannot "
+"invent missing content."
+msgstr ""
+
+#: app/main/routes.py:166
+msgid "Video, with optional replacement audio"
+msgstr "វីដេអូ ជាមួយអូឌីយ៉ូជំនួស (ស្រេចចិត្ត)"
+
+#: app/main/routes.py:166
+msgid ""
+"Video MP4, MOV, MKV, AVI, WEBM; audio MP3, WAV, M4A, OGG, FLAC, AAC, WMA,"
+" AIFF, ALAC, OPUS, MP4"
+msgstr ""
+
+#: app/main/routes.py:166
+msgid "Video with audio removed or replaced"
+msgstr "វីដេអូដែលបានលុប ឬជំនួសអូឌីយ៉ូ"
+
+#: app/main/routes.py:166
+msgid "Leave the audio field empty to mute the video. Up to 10 runs per minute."
+msgstr "ទុកវាលអូឌីយ៉ូឱ្យទទេដើម្បីបិទសំឡេងវីដេអូ។ អតិបរមា 10 ដងក្នុងមួយនាទី។"
+
+#: app/main/routes.py:167
+msgid "Enhanced video, up to 1080p"
+msgstr "វីដេអូដែលបានបង្កើនគុណភាព រហូតដល់ 1080p"
+
+#: app/main/routes.py:167
+msgid "AI processing in the background (heavy)"
+msgstr "ដំណើរការ AI នៅផ្ទៃខាងក្រោយ (ធ្ងន់)"
+
+#: app/main/routes.py:167
+msgid ""
+"Choose only the enhancements you need; each pass adds time. Up to 6 runs "
+"per minute."
+msgstr ""
+
+#: app/main/routes.py:168
+msgid "MP3, WAV, M4A, OGG, FLAC"
+msgstr "MP3, WAV, M4A, OGG, FLAC"
+
+#: app/main/routes.py:168
+msgid "50 MB per file"
+msgstr "50 MB ក្នុងមួយឯកសារ"
+
+#: app/main/routes.py:168
+msgid "Translated speech (MP3)"
+msgstr "សំឡេងបកប្រែ (MP3)"
+
+#: app/main/routes.py:168 app/main/routes.py:170
+msgid "AI transcription and translation in the background"
+msgstr "ការបម្លែងជាអត្ថបទ និងបកប្រែដោយ AI នៅផ្ទៃខាងក្រោយ"
+
+#: app/main/routes.py:168
+msgid ""
+"Up to 5,000 characters of speech per run. Translation quality depends on "
+"the source audio."
+msgstr ""
+
+#: app/main/routes.py:169
+msgid "Images, videos, text files, or PDFs"
+msgstr "រូបភាព វីដេអូ ឯកសារអត្ថបទ ឬ PDF"
+
+#: app/main/routes.py:169
+msgid ""
+"Images PNG, JPG, JPEG, WEBP, BMP, GIF; video MP4, MOV, AVI, MKV; text "
+"TXT, MD, CSV, JSON; PDF"
+msgstr ""
+
+#: app/main/routes.py:169
+msgid "One combined PDF"
+msgstr "PDF រួមមួយ"
+
+#: app/main/routes.py:169
+msgid ""
+"Files combine in the listed order. Page size, orientation, headers, "
+"footers, and page numbers are configurable. Up to 10 runs per minute."
+msgstr ""
+
+#: app/main/routes.py:170
+msgid "Dubbed video, with optional subtitles"
+msgstr "វីដេអូបកប្រែសំឡេង ជាមួយចំណងជើងរង (ស្រេចចិត្ត)"
+
+#: app/main/routes.py:170
+msgid ""
+"Dubbing replaces speech, not background audio. Subtitles are optional. Up"
+" to 6 runs per minute."
+msgstr ""
+
+#: app/main/routes.py:171
+msgid "Video clips, optional music, optional template"
+msgstr "វីដេអូខ្លី តន្ត្រី (ស្រេចចិត្ត) គំរូ (ស្រេចចិត្ត)"
+
+#: app/main/routes.py:171
+msgid ""
+"Video MP4, MOV, MKV, AVI, WEBM; music MP3, WAV, M4A, OGG, FLAC, AAC, WMA,"
+" AIFF, ALAC, OPUS, MP4; template JSON"
+msgstr ""
+
+#: app/main/routes.py:171
+msgid "Edited video in multiple formats"
+msgstr "វីដេអូដែលបានកែក្នុងទម្រង់ច្រើន"
+
+#: app/main/routes.py:171
+msgid "AI editing in the background (heavy)"
+msgstr "???????? AI ?????????????? (?????)"
+
+#: app/main/routes.py:171
+msgid ""
+"Trims, captions, and auto-highlights are generated automatically. Up to 4"
+" runs per minute."
+msgstr ""
+
+#: app/main/routes.py:174
+msgid "Paste a link"
+msgstr "បិទភ្ជាប់តំណ"
+
+#: app/main/routes.py:174
+msgid "Choose video or audio"
+msgstr "ជ្រើសវីដេអូ ឬអូឌីយ៉ូ"
+
+#: app/main/routes.py:174
+msgid "Download the file"
+msgstr "ទាញយកឯកសារ"
+
+#: app/main/routes.py:175 app/main/routes.py:186
+msgid "Upload audio"
+msgstr "ផ្ទុកឡើងអូឌីយ៉ូ"
+
+#: app/main/routes.py:175
+msgid "Pick a language"
+msgstr "ជ្រើសភាសា"
+
+#: app/main/routes.py:175
+msgid "Copy the transcript"
+msgstr "ចម្លងអត្ថបទបម្លែង"
+
+#: app/main/routes.py:176 app/main/routes.py:184 app/main/routes.py:185
+#: app/main/routes.py:188
+msgid "Upload video"
+msgstr "ផ្ទុកឡើងវីដេអូ"
+
+#: app/main/routes.py:176
+msgid "Set frame rate"
+msgstr "កំណត់អត្រារូបភាព"
+
+#: app/main/routes.py:176
+msgid "Download ZIP"
+msgstr "ទាញយក ZIP"
+
+#: app/main/routes.py:177
+msgid "Upload PDF"
+msgstr "ផ្ទុកឡើង PDF"
+
+#: app/main/routes.py:177
+msgid "Convert"
+msgstr "បម្លែង"
+
+#: app/main/routes.py:177
+msgid "Download .docx"
+msgstr "ទាញយក .docx"
+
+#: app/main/routes.py:178
+msgid "Add images"
+msgstr "បន្ថែមរូបភាព"
+
+#: app/main/routes.py:178
+msgid "Set timing and music"
+msgstr "កំណត់ពេលវេលា និងតន្ត្រី"
+
+#: app/main/routes.py:178
+msgid "Render video"
+msgstr "បង្កើតវីដេអូ"
+
+#: app/main/routes.py:179
+msgid "Enter text or URL"
+msgstr "បញ្ចូលអត្ថបទ ឬ URL"
+
+#: app/main/routes.py:179
+msgid "Generate"
+msgstr "បង្កើត"
+
+#: app/main/routes.py:179 app/main/routes.py:181
+msgid "Download PNG"
+msgstr "ទាញយក PNG"
+
+#: app/main/routes.py:180
+msgid "Enter text"
+msgstr "បញ្ចូលអត្ថបទ"
+
+#: app/main/routes.py:180
+msgid "Choose voice and speed"
+msgstr "ជ្រើសសំឡេង និងល្បឿន"
+
+#: app/main/routes.py:180
+msgid "Download MP3"
+msgstr "ទាញយក MP3"
+
+#: app/main/routes.py:181 app/main/routes.py:183
+msgid "Upload a photo"
+msgstr "ផ្ទុកឡើងរូបថត"
+
+#: app/main/routes.py:181
+msgid "Remove background"
+msgstr "លុបផ្ទៃខាងក្រោយ"
+
+#: app/main/routes.py:182
+msgid "Upload subject and background"
+msgstr "ផ្ទុកឡើងវត្ថុ និងផ្ទៃខាងក្រោយ"
+
+#: app/main/routes.py:182
+msgid "Match the lighting"
+msgstr "កែពន្លឺឱ្យត្រូវគ្នា"
+
+#: app/main/routes.py:182 app/main/routes.py:183
+msgid "Download image"
+msgstr "ទាញយករូបភាព"
+
+#: app/main/routes.py:183
+msgid "Repair"
+msgstr "ជួសជុល"
+
+#: app/main/routes.py:184
+msgid "Remove or replace audio"
+msgstr "លុប ឬជំនួសអូឌីយ៉ូ"
+
+#: app/main/routes.py:184 app/main/routes.py:185
+msgid "Download video"
+msgstr "ទាញយកវីដេអូ"
+
+#: app/main/routes.py:185
+msgid "Choose enhancements"
+msgstr "ជ្រើសការបង្កើនគុណភាព"
+
+#: app/main/routes.py:186 app/main/routes.py:188
+msgid "Choose target language"
+msgstr "ជ្រើសភាសាគោលដៅ"
+
+#: app/main/routes.py:186
+msgid "Download speech"
+msgstr "ទាញយកសំឡេង"
+
+#: app/main/routes.py:187
+msgid "Add files"
+msgstr "បន្ថែមឯកសារ"
+
+#: app/main/routes.py:187
+msgid "Arrange and set options"
+msgstr "រៀបចំ និងកំណត់ជម្រើស"
+
+#: app/main/routes.py:187
+msgid "Build PDF"
+msgstr "បង្កើត PDF"
+
+#: app/main/routes.py:188
+msgid "Download dubbed video"
+msgstr "ទាញយកវីដេអូបកប្រែសំឡេង"
+
+#: app/main/routes.py:189
+msgid "Add clips"
+msgstr "បន្ថែមវីដេអូខ្លី"
+
+#: app/main/routes.py:189
+msgid "Pick a style"
+msgstr "ជ្រើសរចនាប័ទ្ម"
+
+#: app/main/routes.py:189
+msgid "Export video"
+msgstr "នាំចេញវីដេអូ"
+
+#: app/main/routes.py:202 app/main/routes.py:203 app/main/routes.py:206
+#: app/main/routes.py:207
+msgid "unknown"
+msgstr "មិនស្គាល់"
+
+#: app/main/routes.py:204
+msgid "unknown; global request cap applies"
+msgstr "មិនស្គាល់; អនុវត្តកម្រិតសំណើសរុប"
+
+#: app/main/routes.py:209
+msgid "Add your input"
+msgstr "បញ្ចូលទិន្នន័យរបស់អ្នក"
+
+#: app/main/routes.py:209
+msgid "Run the tool"
+msgstr "ដំណើរការឧបករណ៍"
+
+#: app/main/routes.py:209
+msgid "Download the result"
+msgstr "ទាញយកលទ្ធផល"
+
+#: app/main/routes.py:250 app/templates/base.html:96 app/templates/base.html:97
+msgid "Overview"
+msgstr "ទិដ្ឋភាពទូទៅ"
+
+#: app/main/routes.py:250 app/main/routes.py:251 app/main/routes.py:252
+#: app/main/routes.py:253 app/main/routes.py:254 app/main/routes.py:255
+msgid "Page"
+msgstr "ទំព័រ"
+
+#: app/main/routes.py:250
+msgid "Workspace dashboard"
+msgstr "ផ្ទាំងគ្រប់គ្រងកន្លែងធ្វើការ"
+
+#: app/main/routes.py:251 app/templates/base.html:101
+#: app/templates/base.html:102
+msgid "All Tools"
+msgstr "ឧបករណ៍ទាំងអស់"
+
+#: app/main/routes.py:251
+msgid "Browse the full tool catalog"
+msgstr "រកមើលបញ្ជីឧបករណ៍ពេញលេញ"
+
+#: app/main/routes.py:252 app/templates/base.html:111
+#: app/templates/base.html:112
+msgid "Active Jobs"
+msgstr "ការងារកំពុងដំណើរការ"
+
+#: app/main/routes.py:252
+msgid "Monitor running and queued jobs"
+msgstr "តាមដានការងារដែលកំពុងដំណើរការ និងកំពុងរង់ចាំ"
+
+#: app/main/routes.py:253 app/templates/base.html:116
+#: app/templates/base.html:117
+msgid "Job History"
+msgstr "ប្រវត្តិការងារ"
+
+#: app/main/routes.py:253
+msgid "View completed and past jobs"
+msgstr "មើលការងារដែលបានបញ្ចប់ និងការងារមុនៗ"
+
+#: app/main/routes.py:254 app/templates/base.html:125
+#: app/templates/base.html:126 app/templates/base.html:201
+#: app/templates/main/settings.html:52
+msgid "Profile"
+msgstr "ប្រវត្តិរូប"
+
+#: app/main/routes.py:254
+msgid "Manage your account"
+msgstr "គ្រប់គ្រងគណនីរបស់អ្នក"
+
+#: app/main/routes.py:255 app/templates/base.html:130
+#: app/templates/base.html:131 app/templates/base.html:202
+#: app/templates/main/settings.html:2 app/templates/main/settings.html:17
+msgid "Settings"
+msgstr "ការកំណត់"
+
+#: app/main/routes.py:255
+msgid "Workspace preferences"
+msgstr "ចំណូលចិត្តកន្លែងធ្វើការ"
+
+#: app/main/routes.py:259 app/templates/base.html:140
+msgid "Admin Dashboard"
+msgstr "ផ្ទាំងគ្រប់គ្រង"
+
+#: app/main/routes.py:259 app/main/routes.py:260 app/main/routes.py:261
+#: app/main/routes.py:262
+msgid "Admin"
+msgstr "អ្នកគ្រប់គ្រង"
+
+#: app/main/routes.py:259
+msgid "System overview"
+msgstr "ទិដ្ឋភាពទូទៅប្រព័ន្ធ"
+
+#: app/main/routes.py:260
+msgid "Admin Users"
+msgstr "?????????????? (Admin)"
+
+#: app/main/routes.py:260
+msgid "Manage users"
+msgstr "គ្រប់គ្រងអ្នកប្រើប្រាស់"
+
+#: app/main/routes.py:261
+msgid "Admin Jobs"
+msgstr "?????? (Admin)"
+
+#: app/main/routes.py:261
+msgid "All system jobs"
+msgstr "ការងារប្រព័ន្ធទាំងអស់"
+
+#: app/main/routes.py:262 app/templates/base.html:143
+msgid "System Info"
+msgstr "ព័ត៌មានប្រព័ន្ធ"
+
+#: app/main/routes.py:262
+msgid "Runtime and system details"
+msgstr "ព័ត៌មានពេលដំណើរការ និងប្រព័ន្ធ"
+
+#: app/main/routes.py:278
+msgid "Tool"
+msgstr "ឧបករណ៍"
+
+#: app/main/routes.py:294
+msgid "Job"
+msgstr "ការងារ"
+
+#: app/main/routes.py:296
+msgid "No input label"
+msgstr "គ្មានស្លាកបញ្ចូល"
+
+#: app/templates/base.html:7 app/templates/base.html:10
+msgid "SNPro - Media Processing Workspace"
+msgstr "SNPro - កន្លែងធ្វើការកែច្នៃមេឌៀ"
+
+#: app/templates/base.html:9
+#, python-format
+msgid "%(count)s professional media tools in one private workspace."
+msgstr "ឧបករណ៍មេឌៀអាជីពចំនួន %(count)s នៅក្នុងកន្លែងធ្វើការឯកជនតែមួយ។"
+
+#: app/templates/base.html:11
+msgid "Process video, audio, images, and documents in one premium workspace."
+msgstr "ដំណើរការវីដេអូ អូឌីយ៉ូ រូបភាព និងឯកសារ ក្នុងកន្លែងធ្វើការពិសេសតែមួយ។"
+
+#: app/templates/base.html:52
+msgid "Skip to main content"
+msgstr "រំលងទៅមាតិកាចម្បង"
+
+#: app/templates/base.html:76
+msgid "Sidebar navigation"
+msgstr "ការរុករករបារចំហៀង"
+
+#: app/templates/base.html:78
+msgid "SNPro home"
+msgstr "ទំព័រដើម SNPro"
+
+#: app/templates/base.html:87
+msgid "Close navigation"
+msgstr "បិទការរុករក"
+
+#: app/templates/base.html:93
+msgid "WORKSPACE"
+msgstr "កន្លែងធ្វើការ"
+
+#: app/templates/base.html:96 app/templates/base.html:97
+#: app/templates/base.html:219
+msgid "Home"
+msgstr "ទំព័រដើម"
+
+#: app/templates/base.html:108
+msgid "ACTIVITY"
+msgstr "សកម្មភាព"
+
+#: app/templates/base.html:122
+msgid "ACCOUNT"
+msgstr "គណនី"
+
+#: app/templates/base.html:138
+msgid "ADMIN"
+msgstr "អ្នកគ្រប់គ្រង"
+
+#: app/templates/base.html:140
+msgid "Dashboard"
+msgstr "ផ្ទាំងគ្រប់គ្រង"
+
+#: app/templates/base.html:141
+msgid "Users"
+msgstr "អ្នកប្រើប្រាស់"
+
+#: app/templates/base.html:142
+msgid "Jobs"
+msgstr "ការងារ"
+
+#: app/templates/base.html:154
+msgid "Personal workspace"
+msgstr "កន្លែងធ្វើការផ្ទាល់ខ្លួន"
+
+#: app/templates/base.html:157 app/templates/base.html:204
+#: app/templates/main/settings.html:73
+msgid "Sign out"
+msgstr "ចាកចេញ"
+
+#: app/templates/base.html:159
+msgid "Sign in to run tools and track jobs."
+msgstr "ចូលគណនីដើម្បីប្រើឧបករណ៍ និងតាមដានការងារ។"
+
+#: app/templates/auth/login.html:2 app/templates/auth/register.html:83
+#: app/templates/base.html:160 app/templates/base.html:208
+msgid "Sign in"
+msgstr "ចូលគណនី"
+
+#: app/templates/base.html:172
+msgid "Open search (Ctrl+K)"
+msgstr "បើកការស្វែងរក (Ctrl+K)"
+
+#: app/templates/base.html:174 app/templates/base.html:276
+msgid "Search tools, jobs, pages..."
+msgstr "ស្វែងរកឧបករណ៍ ការងារ ទំព័រ..."
+
+#: app/templates/base.html:180 app/templates/main/settings.html:24
+#: app/templates/partials/marketing_nav.html:24
+msgid "Language"
+msgstr "ភាសា"
+
+#: app/templates/base.html:188 app/templates/main/settings.html:39
+msgid "Toggle theme"
+msgstr "ប្តូររចនាប័ទ្ម"
+
+#: app/templates/base.html:195
+msgid "User menu"
+msgstr "ម៉ឺនុយអ្នកប្រើ"
+
+#: app/templates/auth/register.html:2 app/templates/base.html:209
+msgid "Create account"
+msgstr "បង្កើតគណនី"
+
+#: app/templates/base.html:235
+msgid "Back to top"
+msgstr "ត្រឡប់ទៅខាងលើ"
+
+#: app/templates/base.html:244
+#, python-format
+msgid "%(count)s media tools in one private workspace."
+msgstr "ឧបករណ៍មេឌៀចំនួន %(count)s នៅក្នុងកន្លែងធ្វើការឯកជនតែមួយ។"
+
+#: app/templates/base.html:245
+msgid "All rights reserved."
+msgstr "រក្សាសិទ្ធិគ្រប់យ៉ាង។"
+
+#: app/templates/base.html:248
+msgid "Links"
+msgstr "តំណភ្ជាប់"
+
+#: app/templates/base.html:250
+msgid "About"
+msgstr "អំពី"
+
+#: app/templates/base.html:251
+msgid "Contact"
+msgstr "ទំនាក់ទំនង"
+
+#: app/templates/base.html:252
+msgid "Terms"
+msgstr "លក្ខខណ្ឌ"
+
+#: app/templates/base.html:253
+msgid "Privacy"
+msgstr "ឯកជនភាព"
+
+#: app/templates/base.html:257
+msgid "Status"
+msgstr "ស្ថានភាព"
+
+#: app/templates/base.html:259
+msgid "Health check"
+msgstr "ពិនិត្យសុខភាព"
+
+#: app/templates/base.html:272 app/templates/base.html:275
+msgid "Search"
+msgstr "ស្វែងរក"
+
+#: app/templates/base.html:279
+msgid "Search results"
+msgstr "លទ្ធផលស្វែងរក"
+
+#: app/templates/base.html:280 app/templates/base.html:296
+msgid "Type to search tools, pages, and your jobs."
+msgstr "វាយដើម្បីស្វែងរកឧបករណ៍ ទំព័រ និងការងាររបស់អ្នក។"
+
+#: app/templates/base.html:283
+msgid "navigate"
+msgstr "រុករក"
+
+#: app/templates/base.html:284
+msgid "open"
+msgstr "បើក"
+
+#: app/templates/base.html:285
+msgid "close"
+msgstr "បិទ"
+
+#: app/templates/base.html:295
+msgid "No results found. Try a tool name, job, or page."
+msgstr "រកមិនឃើញលទ្ធផល។ សូមសាកល្បងឈ្មោះឧបករណ៍ ការងារ ឬទំព័រ។"
+
+#: app/templates/base.html:297
+#, python-format
+msgid "Showing %(shown)s of %(total)s tools"
+msgstr "បង្ហាញ %(shown)s ក្នុងចំណោម %(total)s ឧបករណ៍"
+
+#: app/templates/base.html:298
+#, python-format
+msgid "Showing top %(shown)s of %(total)s tools"
+msgstr "បង្ហាញ %(shown)s ឧបករណ៍ដំបូងក្នុងចំណោម %(total)s"
+
+#: app/templates/base.html:299
+msgid "Clear search and filters"
+msgstr "សម្អាតការស្វែងរក និងតម្រង"
+
+#: app/templates/base.html:300
+msgid "Show top 8"
+msgstr "បង្ហាញ 8 ដំបូង"
+
+#: app/templates/base.html:301
+msgid "Show all tools"
+msgstr "បង្ហាញឧបករណ៍ទាំងអស់"
+
+#: app/templates/base.html:302
+msgid "No tools match your search."
+msgstr "គ្មានឧបករណ៍ដែលត្រូវនឹងការស្វែងរករបស់អ្នកទេ។"
+
+#: app/templates/base.html:303
+msgid "Choose a file"
+msgstr "ជ្រើសឯកសារ"
+
+#: app/templates/base.html:304
+msgid "Choose files"
+msgstr "ជ្រើសឯកសារ"
+
+#: app/templates/base.html:305
+#, python-format
+msgid "Upload cap: %(size)s per request."
+msgstr "កម្រិតផ្ទុកឡើង៖ %(size)s ក្នុងមួយសំណើ។"
+
+#: app/templates/base.html:306
+msgid "Add some text first."
+msgstr "សូមបញ្ចូលអត្ថបទជាមុនសិន។"
+
+#: app/templates/base.html:307
+#, python-format
+msgid "Text is too long for on-device AI (max %(max)s characters)."
+msgstr "អត្ថបទវែងពេកសម្រាប់ AI នៅលើឧបករណ៍ (អតិបរមា %(max)s តួអក្សរ)។"
+
+#: app/templates/base.html:308
+msgid "Working on-device."
+msgstr "កំពុងដំណើរការនៅលើឧបករណ៍។"
+
+#: app/templates/base.html:309
+msgid "Preparing on-device model."
+msgstr "កំពុងរៀបចំម៉ូដែលនៅលើឧបករណ៍។"
+
+#: app/templates/base.html:310
+#, python-format
+msgid "Preparing on-device model. %(pct)s%%"
+msgstr "កំពុងរៀបចំម៉ូដែលនៅលើឧបករណ៍។ %(pct)s%%"
+
+#: app/templates/base.html:311
+msgid "Done ? on your device"
+msgstr "??????? ? ??????????????????"
+
+#: app/templates/base.html:312
+msgid "On-device AI is unavailable right now."
+msgstr "AI នៅលើឧបករណ៍មិនអាចប្រើបានទេនៅពេលនេះ។"
+
+#: app/templates/base.html:313
+msgid "Reverted."
+msgstr "បានត្រឡប់វិញ។"
+
+#: app/templates/base.html:314
+msgid "Connection lost. Retrying..."
+msgstr "បាត់ការតភ្ជាប់។ កំពុងព្យាយាមម្តងទៀត..."
+
+#: app/templates/base.html:315
+msgid "Job completed."
+msgstr "ការងារបានបញ្ចប់។"
+
+#: app/templates/base.html:316
+msgid "Job failed."
+msgstr "ការងារបរាជ័យ។"
+
+#: app/templates/base.html:317
+msgid "Job cancelled."
+msgstr "ការងារត្រូវបានបោះបង់។"
+
+#: app/templates/base.html:318
+msgid "Cancelling..."
+msgstr "កំពុងបោះបង់..."
+
+#: app/templates/base.html:319
+msgid "Cancel this job?"
+msgstr "បោះបង់ការងារនេះ?"
+
+#: app/templates/base.html:320
+msgid "Delete this job permanently?"
+msgstr "លុបការងារនេះជាអចិន្ត្រៃយ៍?"
+
+#: app/templates/base.html:321
+msgid "Copied!"
+msgstr "បានចម្លង!"
+
+#: app/templates/base.html:322
+msgid "Copy failed"
+msgstr "ការចម្លងបរាជ័យ"
+
+#: app/templates/base.html:323
+msgid "Loading..."
+msgstr "កំពុងផ្ទុក..."
+
+#: app/templates/base.html:324 utils.py:10
+msgid "Queued"
+msgstr "កំពុងរង់ចាំ"
+
+#: app/templates/base.html:325 utils.py:11
+msgid "Processing"
+msgstr "កំពុងដំណើរការ"
+
+#: app/templates/base.html:326 utils.py:13
+msgid "Completed"
+msgstr "បានបញ្ចប់"
+
+#: app/templates/base.html:327 utils.py:14
+msgid "Failed"
+msgstr "បរាជ័យ"
+
+#: app/templates/base.html:328 utils.py:15
+msgid "Cancelled"
+msgstr "បានបោះបង់"
+
+#: app/templates/auth/forgot_password.html:2
+msgid "Forgot password"
+msgstr "ភ្លេចពាក្យសម្ងាត់"
+
+#: app/templates/auth/forgot_password.html:2 app/templates/auth/login.html:2
+#: app/templates/auth/register.html:2 app/templates/auth/reset_password.html:2
+#: app/templates/main/settings.html:2
+msgid "SNPro"
+msgstr "SNPro"
+
+#: app/templates/auth/forgot_password.html:6 app/templates/auth/login.html:6
+#: app/templates/auth/register.html:6 app/templates/auth/reset_password.html:5
+msgid "SNPro Workspace"
+msgstr "កន្លែងធ្វើការ SNPro"
+
+#: app/templates/auth/forgot_password.html:7
+msgid "Reset your password"
+msgstr "កំណត់ពាក្យសម្ងាត់របស់អ្នកឡើងវិញ"
+
+#: app/templates/auth/forgot_password.html:8
+msgid ""
+"Enter your email address and we will send a reset link if an account "
+"exists."
+msgstr ""
+
+#: app/templates/auth/forgot_password.html:16
+#: app/templates/auth/register.html:32
+msgid "you@example.com"
+msgstr "you@example.com"
+
+#: app/templates/auth/forgot_password.html:26
+msgid "Remembered your password?"
+msgstr "ចាំពាក្យសម្ងាត់បានវិញ?"
+
+#: app/templates/auth/forgot_password.html:26
+msgid "Back to sign in"
+msgstr "ត្រឡប់ទៅការចូល"
+
+#: app/templates/auth/login.html:7
+msgid "Welcome back"
+msgstr "សូមស្វាគមន៍ការត្រឡប់មកវិញ"
+
+#: app/templates/auth/login.html:8
+msgid "Sign in to access your tools, jobs, and results."
+msgstr "ចូលដើម្បីប្រើឧបករណ៍ ការងារ និងលទ្ធផលរបស់អ្នក។"
+
+#: app/templates/auth/login.html:16
+msgid "Username or email"
+msgstr "????????????? ???????"
+
+#: app/templates/auth/login.html:25
+msgid "Forgot password?"
+msgstr "ភ្លេចពាក្យសម្ងាត់?"
+
+#: app/templates/auth/login.html:28
+msgid "Enter your password"
+msgstr "បញ្ចូលពាក្យសម្ងាត់របស់អ្នក"
+
+#: app/templates/auth/login.html:29 app/templates/auth/register.html:42
+#: app/templates/auth/reset_password.html:16
+msgid "Show password"
+msgstr "បង្ហាញពាក្យសម្ងាត់"
+
+#: app/templates/auth/login.html:47 app/templates/auth/register.html:69
+msgid "or"
+msgstr "ឬ"
+
+#: app/templates/auth/login.html:50
+msgid "Sign in with Google"
+msgstr "ចូលដោយប្រើ Google"
+
+#: app/templates/auth/login.html:53 app/templates/auth/register.html:75
+msgid "Google sign-in is not configured"
+msgstr "ការចូលដោយ Google មិនទាន់ត្រូវបានកំណត់"
+
+#: app/templates/auth/login.html:54 app/templates/auth/register.html:76
+msgid "Google sign-in unavailable"
+msgstr "ការចូលដោយ Google មិនអាចប្រើបាន"
+
+#: app/templates/auth/login.html:56 app/templates/auth/register.html:78
+msgid "Google sign-in is not configured in this environment."
+msgstr "ការចូលដោយ Google មិនទាន់ត្រូវបានកំណត់ក្នុងបរិយាកាសនេះទេ។"
+
+#: app/templates/auth/login.html:61
+msgid "No account yet?"
+msgstr "មិនទាន់មានគណនី?"
+
+#: app/templates/auth/login.html:61
+msgid "Create one"
+msgstr "បង្កើតមួយ"
+
+#: app/templates/auth/register.html:7
+msgid "Create your account"
+msgstr "បង្កើតគណនីរបស់អ្នក"
+
+#: app/templates/auth/register.html:8
+msgid "Get a private workspace for your media tools, jobs, and results."
+msgstr "ទទួលបានកន្លែងធ្វើការឯកជនសម្រាប់ឧបករណ៍មេឌៀ ការងារ និងលទ្ធផលរបស់អ្នក។"
+
+#: app/templates/auth/register.html:16
+msgid "Choose a username"
+msgstr "ជ្រើសឈ្មោះអ្នកប្រើ"
+
+#: app/templates/auth/register.html:41
+msgid "Create a strong password"
+msgstr "បង្កើតពាក្យសម្ងាត់ខ្លាំង"
+
+#: app/templates/auth/register.html:46
+msgid "At least 8 characters, with uppercase, lowercase, number, and symbol."
+msgstr "យ៉ាងហោចណាស់ 8 តួអក្សរ មានអក្សរធំ អក្សរតូច លេខ និងសញ្ញា។"
+
+#: app/templates/auth/register.html:55
+msgid "Repeat your password"
+msgstr "វាយពាក្យសម្ងាត់ម្តងទៀត"
+
+#: app/templates/auth/register.html:56
+#: app/templates/auth/reset_password.html:29
+msgid "Show confirm password"
+msgstr "បង្ហាញពាក្យសម្ងាត់បញ្ជាក់"
+
+#: app/templates/auth/register.html:72
+msgid "Continue with Google"
+msgstr "បន្តដោយប្រើ Google"
+
+#: app/templates/auth/register.html:83
+msgid "Already have an account?"
+msgstr "មានគណនីរួចហើយ?"
+
+#: app/templates/auth/reset_password.html:2
+msgid "Set new password"
+msgstr "កំណត់ពាក្យសម្ងាត់ថ្មី"
+
+#: app/templates/auth/reset_password.html:6
+msgid "Choose a new password"
+msgstr "ជ្រើសពាក្យសម្ងាត់ថ្មី"
+
+#: app/templates/auth/reset_password.html:7
+msgid "Enter and confirm your new password."
+msgstr "បញ្ចូល និងបញ្ជាក់ពាក្យសម្ងាត់ថ្មីរបស់អ្នក។"
+
+#: app/templates/auth/reset_password.html:15
+msgid "New password"
+msgstr "ពាក្យសម្ងាត់ថ្មី"
+
+#: app/templates/auth/reset_password.html:28
+msgid "Confirm new password"
+msgstr "បញ្ជាក់ពាក្យសម្ងាត់ថ្មី"
+
+#: app/templates/main/settings.html:16
+msgid "Account"
+msgstr "គណនី"
+
+#: app/templates/main/settings.html:18
+msgid ""
+"Manage appearance and account access. Only settings supported by this "
+"workspace are shown."
+msgstr ""
+
+#: app/templates/main/settings.html:25
+msgid "Choose the interface language. Your choice is saved to your account."
+msgstr "ជ្រើសរើសភាសាចំណុចប្រទាក់។ ជម្រើសរបស់អ្នកនឹងត្រូវរក្សាទុកក្នុងគណនីរបស់អ្នក។"
+
+#: app/templates/main/settings.html:32
+msgid "Applies to the whole workspace."
+msgstr "អនុវត្តចំពោះកន្លែងធ្វើការទាំងមូល។"
+
+#: app/templates/main/settings.html:36
+msgid "Appearance"
+msgstr "រូបរាង"
+
+#: app/templates/main/settings.html:37
+msgid ""
+"Theme preference is saved on this device using the existing workspace "
+"theme setting."
+msgstr ""
+
+#: app/templates/main/settings.html:39
+msgid "Toggle light or dark theme"
+msgstr "ប្តូររចនាប័ទ្មភ្លឺ ឬងងឹត"
+
+#: app/templates/main/settings.html:40
+msgid "Use system default theme"
+msgstr "ប្រើរចនាប័ទ្មលំនាំដើមប្រព័ន្ធ"
+
+#: app/templates/main/settings.html:40
+msgid "Use system default"
+msgstr "ប្រើលំនាំដើមប្រព័ន្ធ"
+
+#: app/templates/main/settings.html:42
+msgid "Applies to the current browser/device."
+msgstr "អនុវត្តចំពោះកម្មវិធីរុករក/ឧបករណ៍បច្ចុប្បន្ន។"
+
+#: app/templates/main/settings.html:46
+msgid "Account security"
+msgstr "សុវត្ថិភាពគណនី"
+
+#: app/templates/main/settings.html:47
+msgid ""
+"Password changes are handled on Profile. Current password is required and"
+" the form is CSRF-protected."
+msgstr ""
+
+#: app/templates/main/settings.html:48
+msgid "Manage password"
+msgstr "គ្រប់គ្រងពាក្យសម្ងាត់"
+
+#: app/templates/main/settings.html:53
+msgid "Update your username, email, or password from your profile page."
+msgstr "ធ្វើបច្ចុប្បន្នភាពឈ្មោះអ្នកប្រើ អ៊ីមែល ឬពាក្យសម្ងាត់ពីទំព័រប្រវត្តិរូបរបស់អ្នក។"
+
+#: app/templates/main/settings.html:54
+msgid "Open profile"
+msgstr "បើកប្រវត្តិរូប"
+
+#: app/templates/main/settings.html:58
+msgid "Activity"
+msgstr "????????"
+
+#: app/templates/main/settings.html:59
+msgid "Review job history and download completed results."
+msgstr "ពិនិត្យប្រវត្តិការងារ និងទាញយកលទ្ធផលដែលបានបញ្ចប់។"
+
+#: app/templates/main/settings.html:60
+msgid "View history"
+msgstr "មើលប្រវត្តិ"
+
+#: app/templates/main/settings.html:64
+msgid "Support"
+msgstr "ជំនួយ"
+
+#: app/templates/main/settings.html:65
+msgid "Get help or contact the team."
+msgstr "ទទួលជំនួយ ឬទាក់ទងក្រុមការងារ។"
+
+#: app/templates/main/settings.html:66
+msgid "Contact support"
+msgstr "ទាក់ទងផ្នែកជំនួយ"
+
+#: app/templates/main/settings.html:72
+#, python-format
+msgid "Signed in as %(username)s"
+msgstr "បានចូលជា %(username)s"
+
+#: app/templates/tools/_tool_layout.html:10
+msgid "Tools"
+msgstr "ឧបករណ៍"
+
+#: app/templates/tools/_tool_layout.html:27
+msgid "AI-assisted"
+msgstr "មានជំនួយ AI"
+
+#: app/templates/tools/_tool_layout.html:32
+msgid "Tool summary"
+msgstr "សង្ខេបឧបករណ៍"
+
+#: app/templates/tools/_tool_layout.html:33
+msgid "Your input"
+msgstr "ទិន្នន័យបញ្ចូលរបស់អ្នក"
+
+#: app/templates/tools/_tool_layout.html:34
+#: app/templates/tools/_tool_layout.html:89
+msgid "Result file"
+msgstr "ឯកសារលទ្ធផល"
+
+#: app/templates/tools/_tool_layout.html:36
+msgid "Private to your account"
+msgstr "ឯកជនសម្រាប់គណនីរបស់អ្នក"
+
+#: app/templates/tools/_tool_layout.html:40
+msgid "Jump to tool configuration"
+msgstr "លោតទៅការកំណត់ឧបករណ៍"
+
+#: app/templates/tools/_tool_layout.html:42
+msgid "Configure"
+msgstr "កំណត់រចនាសម្ព័ន្ធ"
+
+#: app/templates/tools/_tool_layout.html:53
+msgid "Workflow"
+msgstr "លំហូរការងារ"
+
+#: app/templates/tools/_tool_layout.html:63
+msgid ""
+"Runs in the background - follow it live on the job page, even if you "
+"close this tab."
+msgstr ""
+
+#: app/templates/tools/_tool_layout.html:68
+msgid "Submission summary"
+msgstr "សង្ខេបការដាក់ស្នើ"
+
+#: app/templates/tools/_tool_layout.html:72
+msgid "Files stay private to your account. Nothing is shared publicly."
+msgstr "ឯកសារនៅតែឯកជនសម្រាប់គណនីរបស់អ្នក។ គ្មានអ្វីត្រូវបានចែករំលែកជាសាធារណៈទេ។"
+
+#: app/templates/tools/_tool_layout.html:73
+msgid ""
+"Review your input and settings, then run the job. You can track progress "
+"on the job page."
+msgstr ""
+
+#: app/templates/tools/_tool_layout.html:75
+msgid "Shortcut: Ctrl+Enter"
+msgstr "ផ្លូវកាត់៖ Ctrl+Enter"
+
+#: app/templates/tools/_tool_layout.html:76
+msgid "Run tool"
+msgstr "ដំណើរការឧបករណ៍"
+
+#: app/templates/tools/_tool_layout.html:84
+msgid "Tool guidance"
+msgstr "ការណែនាំឧបករណ៍"
+
+#: app/templates/tools/_tool_layout.html:86
+msgid "At a glance"
+msgstr "មើលភ្លាមៗ"
+
+#: app/templates/tools/_tool_layout.html:88
+msgid "Input"
+msgstr "ទិន្នន័យបញ្ចូល"
+
+#: app/templates/tools/_tool_layout.html:88
+msgid "See the form"
+msgstr "មើលទម្រង់"
+
+#: app/templates/tools/_tool_layout.html:89
+msgid "Output"
+msgstr "លទ្ធផល"
+
+#: app/templates/tools/_tool_layout.html:90
+msgid "Runs"
+msgstr "របៀបដំណើរការ"
+
+#: app/templates/tools/_tool_layout.html:91
+msgid "Limits"
+msgstr "កម្រិត"
+
+#: app/templates/tools/_tool_layout.html:91
+msgid "Global request cap applies"
+msgstr "អនុវត្តកម្រិតសំណើសរុប"
+
+#: app/templates/tools/_tool_layout.html:96
+msgid "How it works"
+msgstr "របៀបដំណើរការ"
+
+#: app/templates/tools/_tool_layout.html:99
+msgid "Add your input, run the tool, then download the result from the job page."
+msgstr "បញ្ចូលទិន្នន័យរបស់អ្នក ដំណើរការឧបករណ៍ បន្ទាប់មកទាញយកលទ្ធផលពីទំព័រការងារ។"
+
+#: app/templates/tools/_tool_layout.html:105
+msgid "Supported formats"
+msgstr "ទម្រង់ដែលគាំទ្រ"
+
+#: app/templates/tools/_tool_layout.html:109
+msgid "Input:"
+msgstr "ទិន្នន័យបញ្ចូល៖"
+
+#: app/templates/tools/_tool_layout.html:110
+msgid "Formats:"
+msgstr "ទម្រង់៖"
+
+#: app/templates/tools/_tool_layout.html:112
+msgid "See the upload control for accepted types."
+msgstr "សូមមើលការគ្រប់គ្រងផ្ទុកឡើងសម្រាប់ប្រភេទដែលទទួលយក។"
+
+#: app/templates/tools/_tool_layout.html:119
+msgid "Tips & limits"
+msgstr "គន្លឹះ និងកម្រិត"
+
+#: app/templates/tools/_tool_layout.html:122
+msgid ""
+"Use a clear, well-formed file for the best result. Unsupported files are "
+"rejected."
+msgstr ""
+
+#: app/templates/tools/_tool_layout.html:133
+msgid "Need a hand?"
+msgstr "ត្រូវការជំនួយ?"
+
+#: app/templates/tools/_tool_layout.html:134
+msgid ""
+"Every run is saved as a job. Track progress, retry, or download past "
+"results."
+msgstr ""
+
+#: app/templates/tools/_tool_layout.html:136
+msgid "View my jobs"
+msgstr "មើលការងាររបស់ខ្ញុំ"
+
+#: app/templates/tools/_tool_layout.html:142
+msgid "Recent runs"
+msgstr "ការដំណើរការថ្មីៗ"
+
+#: utils.py:12
+msgid "Cancelling"
+msgstr "កំពុងបោះបង់"
+
+
+msgid "Workspace"
+msgstr "?????????????"
+
+msgid "Choose a tool, upload your file, and get a result. %(count)s tools available across video, audio, image, document, and AI workflows."
+msgstr "??????????? ?????????????????? ????????????????? ????????? %(count)s ?????????? ??????? ?????? ????? ?????????????? AI?"
+
+msgid "Active jobs"
+msgstr "???????????????????"
+
+msgid "History"
+msgstr "????????"
+
+msgid "Find the right tool"
+msgstr "??????????????????????????"
+
+msgid "Search by name or purpose, then filter by category."
+msgstr "??????????????? ???????? ???????????????????????"
+
+msgid "%(count)s tools"
+msgstr "%(count)s ??????"
+
+msgid "Category filters"
+msgstr "???????????"
+
+msgid "Search tools"
+msgstr "?????????????"
+
+msgid "Search tools..."
+msgstr "?????????????..."
+
+msgid "Clear"
+msgstr "??????"
+
+msgid "Start tool"
+msgstr "???????????????"
+
+msgid "No matching tools"
+msgstr "???????????????????????"
+
+msgid "Try a different name, category, or clear your filters."
+msgstr "??????????????? ??????????? ?????????????????????"
+
+msgid "Clear filters"
+msgstr "???????????"
+
+msgid "Explore Tools"
+msgstr "?????????????"
+
+msgid "Process, enhance, and manage your media files in one private workspace."
+msgstr "???????? ???????????? ?????????????????????????????????????????????????????????"
+
+msgid "Available Tools"
+msgstr "????????????"
+
+msgid "Completed Today"
+msgstr "????????????????"
+
+msgid "Needs Attention"
+msgstr "?????????????????????????"
+
+msgid "Tool Catalog"
+msgstr "???????????"
+
+msgid "Quickly find and launch the tool you need."
+msgstr "??????? ?????????????????????????????????????????????"
+
+msgid "Tool categories"
+msgstr "????????????"
+
+msgid "Your current processing tasks."
+msgstr "????????????????????????????????????"
+
+msgid "Open active jobs"
+msgstr "??????????????????????"
+
+msgid "View all"
+msgstr "??????????"
+
+msgid "Could not refresh job status."
+msgstr "?????????????????????????????????????"
+
+msgid "Retry"
+msgstr "??????????????"
+
+msgid "View All Tools"
+msgstr "????????????????"
