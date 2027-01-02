@@ -1,401 +1,781 @@
 ﻿key,English,Khmer,page,review
-"Password must contain at least one uppercase letter, one lowercase letter, one n","Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character.",,Auth (forms),
-Username,Username,ឈ្មោះអ្នកប្រើ,Auth (forms),
-"Letters, numbers, underscores, and hyphens only.","Letters, numbers, underscores, and hyphens only.",អនុញ្ញាតតែអក្សរ លេខ សញ្ញាគូសក្រោម និងសញ្ញาขีด។,Auth (forms),
-Full Name,Full Name,ឈ្មោះពេញ,Auth (forms),
-Email,Email,អ៊ីមែល,Auth (forms),
-Password,Password,ពាក្យសម្ងាត់,Auth (forms),
-Password must be at least %(num)s characters.,Password must be at least %(num)s characters.,ពាក្យសម្ងាត់ត្រូវមានយ៉ាងហោចណាស់ %(num)s តួអក្សរ។,Auth (forms),
-Confirm Password,Confirm Password,បញ្ជាក់ពាក្យសម្ងាត់,Auth (forms),
-Passwords must match,Passwords must match,ពាក្យសម្ងាត់ត្រូវតែដូចគ្នា,Auth (forms),
-Create Account,Create Account,បង្កើតគណនី,Auth (forms),
-Username or Email,Username or Email,ឈ្មោះអ្នកប្រើ ឬអ៊ីមែល,Auth (forms),
-Remember me,Remember me,ចងចាំខ្ញុំ,Auth (forms),
-Sign In,Sign In,ចូលគណនី,Auth (forms),
-Email Address,Email Address,អាសយដ្ឋានអ៊ីមែល,Auth (forms),
-Send Reset Link,Send Reset Link,ផ្ញើតំណកំណត់ឡើងវិញ,Auth (forms),
-New Password,New Password,ពាក្យសម្ងាត់ថ្មី,Auth (forms),
-Confirm New Password,Confirm New Password,បញ្ជាក់ពាក្យសម្ងាត់ថ្មី,Auth (forms),
-Reset Password,Reset Password,កំណត់ពាក្យសម្ងាត់ឡើងវិញ,Auth (forms),
-Current Password,Current Password,ពាក្យសម្ងាត់បច្ចុប្បន្ន,Auth (forms),
-Update Password,Update Password,ធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់,Auth (forms),
-Username or email already taken.,Username or email already taken.,ឈ្មោះអ្នកប្រើ ឬអ៊ីមែលត្រូវបានប្រើរួចហើយ។,Auth (messages),
-Verify Your SNPro System Account,Verify Your SNPro System Account,ផ្ទៀងផ្ទាត់គណនី SNPro System របស់អ្នក,Auth (messages),
-Account created successfully! Please check your email inbox to verify your accou,Account created successfully! Please check your email inbox to verify your account before logging in.,,Auth (messages),
-Account created and verified locally (email delivery is not configured). You can,Account created and verified locally (email delivery is not configured). You can sign in now.,,Auth (messages),
-Invalid or expired verification link.,Invalid or expired verification link.,តំណផ្ទៀងផ្ទាត់មិនត្រឹមត្រូវ ឬផុតកំណត់។,Auth (messages),
-Email verified successfully! You can now sign in.,Email verified successfully! You can now sign in.,បានផ្ទៀងផ្ទាត់អ៊ីមែលដោយជោគជ័យ! ឥឡូវនេះអ្នកអាចចូលបាន។,Auth (messages),
-Google sign-in is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.,Google sign-in is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.,ការចូលដោយ Google មិនទាន់ត្រូវបានកំណត់ទេ។ សូមកំណត់ SUPABASE_URL និង SUPABASE_ANON_KEY។,Auth (messages),
-Google sign-in was cancelled.,Google sign-in was cancelled.,ការចូលដោយ Google ត្រូវបានបោះបង់។,Auth (messages),
-Google sign-in failed (missing code verifier).,Google sign-in failed (missing code verifier).,ការចូលដោយ Google បរាជ័យ (បាត់ code verifier)។,Auth (messages),
-Google sign-in failed (could not reach Supabase).,Google sign-in failed (could not reach Supabase).,ការចូលដោយ Google បរាជ័យ (មិនអាចភ្ជាប់ Supabase បាន)។,Auth (messages),
-Google sign-in failed. Please try again.,Google sign-in failed. Please try again.,ការចូលដោយ Google បរាជ័យ។ សូមព្យាយាមម្តងទៀត។,Auth (messages),
-Google sign-in did not return an email.,Google sign-in did not return an email.,ការចូលដោយ Google មិនបានផ្តល់អ៊ីមែលមកវិញទេ។,Auth (messages),
-Signed in with Google.,Signed in with Google.,បានចូលដោយប្រើ Google។,Auth (messages),
-Account is temporarily locked due to multiple failed login attempts. Please try ,Account is temporarily locked due to multiple failed login attempts. Please try again in %(minutes)s minutes.,,Auth (messages),
-Please verify your email address before logging in. Check your inbox for the ver,Please verify your email address before logging in. Check your inbox for the verification link.,,Auth (messages),
-"Welcome back, %(name)s!","Welcome back, %(name)s!",សូមស្វាគមន៍ការត្រឡប់មកវិញ %(name)s!,Auth (messages),
-Too many failed login attempts. Your account has been locked for 15 minutes.,Too many failed login attempts. Your account has been locked for 15 minutes.,,Auth (messages),
-Invalid credentials.,Invalid credentials.,ព័ត៌មានចូលមិនត្រឹមត្រូវ។,Auth (messages),
-Password Reset Request - SNPro System,Password Reset Request - SNPro System,សំណើកំណត់ពាក្យសម្ងាត់ឡើងវិញ - SNPro System,Auth (messages),
-"If an account with that email exists, a password reset link has been sent.","If an account with that email exists, a password reset link has been sent.",ប្រសិនបើមានគណនីដែលប្រើអ៊ីមែលនេះ តំណកំណត់ពាក្យសម្ងាត់ឡើងវិញត្រូវបានផ្ញើរួចហើយ។,Auth (messages),
-Invalid or expired password reset link.,Invalid or expired password reset link.,តំណកំណត់ពាក្យសម្ងាត់ឡើងវិញមិនត្រឹមត្រូវ ឬផុតកំណត់។,Auth (messages),
-Your password has been successfully reset. You can now sign in.,Your password has been successfully reset. You can now sign in.,ពាក្យសម្ងាត់របស់អ្នកត្រូវបានកំណត់ឡើងវិញដោយជោគជ័យ។ ឥឡូវនេះអ្នកអាចចូលបាន។,Auth (messages),
-You have been signed out.,You have been signed out.,អ្នកបានចាកចេញរួចហើយ។,Auth (messages),
-Video Downloader,Video Downloader,ឧបករណ៍ទាញយកវីដេអូ,Main (messages/catalog),
-"Download videos from YouTube, Facebook & TikTok via yt-dlp, with live progress.","Download videos from YouTube, Facebook & TikTok via yt-dlp, with live progress.",,Main (messages/catalog),
-Speech to Text,Speech to Text,សំឡេងទៅអត្ថបទ,Main (messages/catalog),
-Upload an audio file and get an automatic transcription.,Upload an audio file and get an automatic transcription.,ផ្ទុកឡើងឯកសារអូឌីយ៉ូ ហើយទទួលបានការបម្លែងជាអត្ថបទដោយស្វ័យប្រវត្តិ។,Main (messages/catalog),
-Video to Frames,Video to Frames,វីដេអូទៅរូបភាព,Main (messages/catalog),
-Extract frames from a video and download them as a ZIP.,Extract frames from a video and download them as a ZIP.,ដករូបភាពពីវីដេអូ ហើយទាញយកជា ZIP។,Main (messages/catalog),
-PDF to Word,PDF to Word,PDF ទៅ Word,Main (messages/catalog),
-Convert a PDF document into an editable Word (.docx) file.,Convert a PDF document into an editable Word (.docx) file.,បម្លែងឯកសារ PDF ទៅជាឯកសារ Word (.docx) ដែលអាចកែបាន។,Main (messages/catalog),
-Images to Video,Images to Video,រូបភាពទៅវីដេអូ,Main (messages/catalog),
-"Turn a folder of images into a slideshow video, with optional background music.","Turn a folder of images into a slideshow video, with optional background music.",,Main (messages/catalog),
-QR Code Generator,QR Code Generator,ឧបករណ៍បង្កើតកូដ QR,Main (messages/catalog),
-Generate and download a QR code from any text or URL — instantly.,Generate and download a QR code from any text or URL — instantly.,?????? ??????????? QR ???????? ? URL ????? ? ???????,Main (messages/catalog),
-Text to Speech,Text to Speech,អត្ថបទទៅសំឡេង,Main (messages/catalog),
-Convert typed or pasted text into an MP3 voice file using gTTS.,Convert typed or pasted text into an MP3 voice file using gTTS.,បម្លែងអត្ថបទដែលវាយ ឬបិទភ្ជាប់ទៅជាឯកសារសំឡេង MP3 ដោយប្រើ gTTS។,Main (messages/catalog),
-AI Background Remover,AI Background Remover,ឧបករណ៍លុបផ្ទៃខាងក្រោយ AI,Main (messages/catalog),
-"Cut a photo's subject out from its background automatically, using an on-device ","Cut a photo's subject out from its background automatically, using an on-device AI model.",,Main (messages/catalog),
-AI Background Replacer,AI Background Replacer,ឧបករណ៍ប្តូរផ្ទៃខាងក្រោយ AI,Main (messages/catalog),
-"Extract a subject and composite it onto a new background, with a soft shadow and","Extract a subject and composite it onto a new background, with a soft shadow and lighting match.",,Main (messages/catalog),
-Photo Repair,Photo Repair,ជួសជុលរូបថត,Main (messages/catalog),
-"Denoise, restore contrast, and sharpen an old or damaged photo — colors preserve","Denoise, restore contrast, and sharpen an old or damaged photo — colors preserved.",,Main (messages/catalog),
-Remove / Replace Audio,Remove / Replace Audio,លុប / ជំនួសអូឌីយ៉ូ,Main (messages/catalog),
-"Strip a video's audio track, or swap it for your own MP3/WAV.","Strip a video's audio track, or swap it for your own MP3/WAV.",លុបបទអូឌីយ៉ូរបស់វីដេអូ ឬជំនួសវាដោយ MP3/WAV របស់អ្នក។,Main (messages/catalog),
-Video Enhancer,Video Enhancer,ឧបករណ៍បង្កើនគុណភាពវីដេអូ,Main (messages/catalog),
-"Denoise, sharpen, resize, and smooth the motion of a video, up to 1080p.","Denoise, sharpen, resize, and smooth the motion of a video, up to 1080p.",កាត់សម្លេងរំខាន បង្កើនភាពច្បាស់ ប្តូរទំហំ និងធ្វើឱ្យចលនាវីដេអូរលូន រហូតដល់ 1080p។,Main (messages/catalog),
-Speech Translator,Speech Translator,ឧបករណ៍បកប្រែសំឡេង,Main (messages/catalog),
-Translate spoken audio into natural-sounding speech in any language.,Translate spoken audio into natural-sounding speech in any language.,បកប្រែអូឌីយ៉ូនិយាយទៅជាសំឡេងធម្មជាតិក្នុងភាសាណាមួយ។,Main (messages/catalog),
-Combine to PDF,Combine to PDF,បញ្ចូលគ្នាជា PDF,Main (messages/catalog),
-"Merge images, videos, text files, and existing PDFs into one ordered PDF documen","Merge images, videos, text files, and existing PDFs into one ordered PDF document.",,Main (messages/catalog),
-Video Speech Translator,Video Speech Translator,ឧបករណ៍បកប្រែសំឡេងវីដេអូ,Main (messages/catalog),
-Translate the spoken audio of a video into another language with dubbed speech a,Translate the spoken audio of a video into another language with dubbed speech and optional subtitles.,,Main (messages/catalog),
-Auto-Edit Video,Auto-Edit Video,កែវីដេអូស្វ័យប្រវត្តិ,Main (messages/catalog),
-"Automatically edit raw footage into a polished video with AI-trimming, transitio","Automatically edit raw footage into a polished video with AI-trimming, transitions, captions, and multiple export formats.",,Main (messages/catalog),
-Video,Video,វីដេអូ,Main (messages/catalog),
-Audio,Audio,អូឌីយ៉ូ,Main (messages/catalog),
-Image,Image,រូបភាព,Main (messages/catalog),
-Document,Document,ឯកសារ,Main (messages/catalog),
-"Save videos from YouTube, Facebook and TikTok.","Save videos from YouTube, Facebook and TikTok.","រក្សាទុកវីដេអូពី YouTube, Facebook និង TikTok។",Main (messages/catalog),
-Turn voice notes and audio into text.,Turn voice notes and audio into text.,បម្លែងកំណត់ត្រាសំឡេង និងអូឌីយ៉ូទៅជាអត្ថបទ។,Main (messages/catalog),
-Pull still frames out of any clip.,Pull still frames out of any clip.,ដករូបនិលពីវីដេអូណាមួយ។,Main (messages/catalog),
-Make a PDF editable as a Word document.,Make a PDF editable as a Word document.,ធ្វើឱ្យ PDF អាចកែបានជាឯកសារ Word។,Main (messages/catalog),
-Turn a folder of images into a slideshow.,Turn a folder of images into a slideshow.,បម្លែងថតរូបភាពទៅជាវីដេអូស្លាយ។,Main (messages/catalog),
-Generate a QR code from any text or link.,Generate a QR code from any text or link.,បង្កើតកូដ QR ពីអត្ថបទ ឬតំណណាមួយ។,Main (messages/catalog),
-Read text aloud as an MP3 voice file.,Read text aloud as an MP3 voice file.,អានអត្ថបទឱ្យឮជាឯកសារសំឡេង MP3។,Main (messages/catalog),
-Cut the subject out of a photo.,Cut the subject out of a photo.,កាត់វត្ថុចេញពីរូបថត។,Main (messages/catalog),
-Swap a photo's background in one step.,Swap a photo's background in one step.,ប្តូរផ្ទៃខាងក្រោយរូបថតក្នុងជំហានតែមួយ។,Main (messages/catalog),
-"Restore, denoise and sharpen old photos.","Restore, denoise and sharpen old photos.",ស្តារ កាត់សម្លេងរំខាន និងបង្កើនភាពច្បាស់រូបថតចាស់ៗ។,Main (messages/catalog),
-Strip or replace a video's audio track.,Strip or replace a video's audio track.,លុប ឬជំនួសបទអូឌីយ៉ូរបស់វីដេអូ។,Main (messages/catalog),
-Upscale and smooth rough footage.,Upscale and smooth rough footage.,បង្កើនគុណភាព និងធ្វើឱ្យវីដេអូរដុសរលូន។,Main (messages/catalog),
-Translate speech into another language.,Translate speech into another language.,បកប្រែសំឡេងទៅជាភាសាផ្សេង។,Main (messages/catalog),
-Merge files into one ordered PDF.,Merge files into one ordered PDF.,បញ្ចូលឯកសារទៅជា PDF តែមួយតាមលំដាប់។,Main (messages/catalog),
-Dub a video into another language.,Dub a video into another language.,បកប្រែសំឡេងវីដេអូទៅជាភាសាផ្សេង។,Main (messages/catalog),
-Turn raw footage into a polished edit.,Turn raw footage into a polished edit.,បម្លែងវីដេអូឆៅទៅជាវីដេអូដែលបានកែសម្រួលស្អាត។,Main (messages/catalog),
-"A YouTube, Facebook, TikTok, or other yt-dlp link","A YouTube, Facebook, TikTok, or other yt-dlp link","តំណ YouTube, Facebook, TikTok ឬតំណ yt-dlp ផ្សេងទៀត",Main (messages/catalog),
-URL — no file upload,URL — no file upload,URL — មិនចាំបាច់ផ្ទុកឯកសារ,Main (messages/catalog),
-No upload limit; the link must be publicly reachable,No upload limit; the link must be publicly reachable,គ្មានកម្រិតផ្ទុកឡើង; តំណត្រូវតែអាចចូលបានជាសាធារណៈ,Main (messages/catalog),
-MP4 video or MP3 audio,MP4 video or MP3 audio,វីដេអូ MP4 ឬអូឌីយ៉ូ MP3,Main (messages/catalog),
-Background job with live progress,Background job with live progress,ការងារផ្ទៃខាងក្រោយជាមួយវឌ្ឍនភាពផ្ទាល់,Main (messages/catalog),
-Needs internet access. Private or age-restricted videos may require cookies. Up ,Needs internet access. Private or age-restricted videos may require cookies. Up to 10 downloads per minute.,,Main (messages/catalog),
-Audio file,Audio file,ឯកសារអូឌីយ៉ូ,Main (messages/catalog),
-"MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4","MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4","MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4",Main (messages/catalog),
-Up to the site-wide upload limit,Up to the site-wide upload limit,រហូតដល់កម្រិតផ្ទុកឡើងរបស់គេហទំព័រ,Main (messages/catalog),
-Text transcript (.txt),Text transcript (.txt),អត្ថបទចម្លង (.txt),Main (messages/catalog),
-AI transcription in the background,AI transcription in the background,ការបម្លែងជាអត្ថបទដោយ AI នៅផ្ទៃខាងក្រោយ,Main (messages/catalog),
-Clear speech transcribes best. Long files take longer and hold a worker slot.,Clear speech transcribes best. Long files take longer and hold a worker slot.,,Main (messages/catalog),
-Video file,Video file,ឯកសារវីដេអូ,Main (messages/catalog),
-"MP4, MOV, MKV, AVI, WEBM","MP4, MOV, MKV, AVI, WEBM","MP4, MOV, MKV, AVI, WEBM",Main (messages/catalog),
-ZIP of PNG frames,ZIP of PNG frames,ZIP នៃរូបភាព PNG,Main (messages/catalog),
-Background job,Background job,ការងារផ្ទៃខាងក្រោយ,Tool pages (layout),
-Long videos produce large ZIPs. The frame rate controls how many frames are extr,Long videos produce large ZIPs. The frame rate controls how many frames are extracted.,,Main (messages/catalog),
-PDF document,PDF document,ឯកសារ PDF,Main (messages/catalog),
-PDF,PDF,PDF,Main (messages/catalog),
-"500 MB per file, plus the site-wide request limit","500 MB per file, plus the site-wide request limit",500 MB ក្នុងមួយឯកសារ បូកនឹងកម្រិតសំណើរបស់គេហទំព័រ,Main (messages/catalog),
-Word document (.docx),Word document (.docx),ឯកសារ Word (.docx),Main (messages/catalog),
-Scanned pages need OCR and may be less accurate. Complex layouts can shift sligh,Scanned pages need OCR and may be less accurate. Complex layouts can shift slightly.,,Main (messages/catalog),
-"2 or more images, with optional music or voice","2 or more images, with optional music or voice",រូបភាព 2 ឬច្រើន ជាមួយតន្ត្រី ឬសំឡេង (ស្រេចចិត្ត),Main (messages/catalog),
-"Images PNG, JPG, JPEG, WEBP, BMP; audio MP3, WAV, M4A, OGG, FLAC","Images PNG, JPG, JPEG, WEBP, BMP; audio MP3, WAV, M4A, OGG, FLAC","រូបភាព PNG, JPG, JPEG, WEBP, BMP; អូឌីយ៉ូ MP3, WAV, M4A, OGG, FLAC",Main (messages/catalog),
-MP4 slideshow video,MP4 slideshow video,វីដេអូស្លាយ MP4,Main (messages/catalog),
-Images play in the order shown. Optional AI motion and voiceover add processing ,Images play in the order shown. Optional AI motion and voiceover add processing time.,,Main (messages/catalog),
-Text or a URL,Text or a URL,អត្ថបទ ឬ URL,Main (messages/catalog),
-Text — no file upload,Text — no file upload,អត្ថបទ — មិនចាំបាច់ផ្ទុកឯកសារ,Main (messages/catalog),
-No upload limit,No upload limit,គ្មានកម្រិតផ្ទុកឡើង,Main (messages/catalog),
-PNG image,PNG image,រូបភាព PNG,Main (messages/catalog),
-Instant,Instant,ភ្លាមៗ,Main (messages/catalog),
-Shorter content scans more reliably. Very long content produces a denser code.,Shorter content scans more reliably. Very long content produces a denser code.,,Main (messages/catalog),
-Text,Text,អត្ថបទ,Main (messages/catalog),
-"Up to 5,000 characters","Up to 5,000 characters","រហូតដល់ 5,000 តួអក្សរ",Main (messages/catalog),
-MP3 audio,MP3 audio,អូឌីយ៉ូ MP3,Main (messages/catalog),
-Google Text-to-Speech handles pronunciation. Long text takes a few seconds.,Google Text-to-Speech handles pronunciation. Long text takes a few seconds.,,Main (messages/catalog),
-Photo,Photo,រូបថត,Main (messages/catalog),
-"PNG, JPG, JPEG, WEBP, BMP","PNG, JPG, JPEG, WEBP, BMP","PNG, JPG, JPEG, WEBP, BMP",Main (messages/catalog),
-PNG with a transparent background,PNG with a transparent background,PNG ដែលមានផ្ទៃខាងក្រោយថ្លា,Main (messages/catalog),
-AI processing in the background,AI processing in the background,ដំណើរការ AI នៅផ្ទៃខាងក្រោយ,Main (messages/catalog),
-A clear subject works best. Fine hair and semi-transparent edges may need a touc,A clear subject works best. Fine hair and semi-transparent edges may need a touch-up.,,Main (messages/catalog),
-Subject photo and a background image,Subject photo and a background image,រូបថតវត្ថុ និងរូបភាពផ្ទៃខាងក្រោយ,Main (messages/catalog),
-Composited PNG image,Composited PNG image,រូបភាព PNG ដែលបានបញ្ចូលគ្នា,Main (messages/catalog),
-Two files are required. Lighting direction helps the subject blend into the scen,Two files are required. Lighting direction helps the subject blend into the scene. Up to 10 runs per minute.,,Main (messages/catalog),
-Restored image,Restored image,រូបភាពដែលបានស្តារ,Main (messages/catalog),
-"Best for mild noise, fading, and blur. It restores detail; it cannot invent miss","Best for mild noise, fading, and blur. It restores detail; it cannot invent missing content.",,Main (messages/catalog),
-"Video, with optional replacement audio","Video, with optional replacement audio",វីដេអូ ជាមួយអូឌីយ៉ូជំនួស (ស្រេចចិត្ត),Main (messages/catalog),
-"Video MP4, MOV, MKV, AVI, WEBM; audio MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ","Video MP4, MOV, MKV, AVI, WEBM; audio MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4",,Main (messages/catalog),
-Video with audio removed or replaced,Video with audio removed or replaced,វីដេអូដែលបានលុប ឬជំនួសអូឌីយ៉ូ,Main (messages/catalog),
-Leave the audio field empty to mute the video. Up to 10 runs per minute.,Leave the audio field empty to mute the video. Up to 10 runs per minute.,ទុកវាលអូឌីយ៉ូឱ្យទទេដើម្បីបិទសំឡេងវីដេអូ។ អតិបរមា 10 ដងក្នុងមួយនាទី។,Main (messages/catalog),
-"Enhanced video, up to 1080p","Enhanced video, up to 1080p",វីដេអូដែលបានបង្កើនគុណភាព រហូតដល់ 1080p,Main (messages/catalog),
-AI processing in the background (heavy),AI processing in the background (heavy),ដំណើរការ AI នៅផ្ទៃខាងក្រោយ (ធ្ងន់),Main (messages/catalog),
-Choose only the enhancements you need; each pass adds time. Up to 6 runs per min,Choose only the enhancements you need; each pass adds time. Up to 6 runs per minute.,,Main (messages/catalog),
-"MP3, WAV, M4A, OGG, FLAC","MP3, WAV, M4A, OGG, FLAC","MP3, WAV, M4A, OGG, FLAC",Main (messages/catalog),
-50 MB per file,50 MB per file,50 MB ក្នុងមួយឯកសារ,Main (messages/catalog),
-Translated speech (MP3),Translated speech (MP3),សំឡេងបកប្រែ (MP3),Main (messages/catalog),
-AI transcription and translation in the background,AI transcription and translation in the background,ការបម្លែងជាអត្ថបទ និងបកប្រែដោយ AI នៅផ្ទៃខាងក្រោយ,Main (messages/catalog),
-"Up to 5,000 characters of speech per run. Translation quality depends on the sou","Up to 5,000 characters of speech per run. Translation quality depends on the source audio.",,Main (messages/catalog),
-"Images, videos, text files, or PDFs","Images, videos, text files, or PDFs",រូបភាព វីដេអូ ឯកសារអត្ថបទ ឬ PDF,Main (messages/catalog),
-"Images PNG, JPG, JPEG, WEBP, BMP, GIF; video MP4, MOV, AVI, MKV; text TXT, MD, C","Images PNG, JPG, JPEG, WEBP, BMP, GIF; video MP4, MOV, AVI, MKV; text TXT, MD, CSV, JSON; PDF",,Main (messages/catalog),
-One combined PDF,One combined PDF,PDF រួមមួយ,Main (messages/catalog),
-"Files combine in the listed order. Page size, orientation, headers, footers, and","Files combine in the listed order. Page size, orientation, headers, footers, and page numbers are configurable. Up to 10 runs per minute.",,Main (messages/catalog),
-"Dubbed video, with optional subtitles","Dubbed video, with optional subtitles",វីដេអូបកប្រែសំឡេង ជាមួយចំណងជើងរង (ស្រេចចិត្ត),Main (messages/catalog),
-"Dubbing replaces speech, not background audio. Subtitles are optional. Up to 6 r","Dubbing replaces speech, not background audio. Subtitles are optional. Up to 6 runs per minute.",,Main (messages/catalog),
-"Video clips, optional music, optional template","Video clips, optional music, optional template",វីដេអូខ្លី តន្ត្រី (ស្រេចចិត្ត) គំរូ (ស្រេចចិត្ត),Main (messages/catalog),
-"Video MP4, MOV, MKV, AVI, WEBM; music MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ","Video MP4, MOV, MKV, AVI, WEBM; music MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4; template JSON",,Main (messages/catalog),
-Edited video in multiple formats,Edited video in multiple formats,វីដេអូដែលបានកែក្នុងទម្រង់ច្រើន,Main (messages/catalog),
-AI editing in the background (heavy),AI editing in the background (heavy),???????? AI ?????????????? (?????),Main (messages/catalog),
-"Trims, captions, and auto-highlights are generated automatically. Up to 4 runs p","Trims, captions, and auto-highlights are generated automatically. Up to 4 runs per minute.",,Main (messages/catalog),
-Paste a link,Paste a link,បិទភ្ជាប់តំណ,Main (messages/catalog),
-Choose video or audio,Choose video or audio,ជ្រើសវីដេអូ ឬអូឌីយ៉ូ,Main (messages/catalog),
-Download the file,Download the file,ទាញយកឯកសារ,Main (messages/catalog),
-Upload audio,Upload audio,ផ្ទុកឡើងអូឌីយ៉ូ,Main (messages/catalog),
-Pick a language,Pick a language,ជ្រើសភាសា,Main (messages/catalog),
-Copy the transcript,Copy the transcript,ចម្លងអត្ថបទបម្លែង,Main (messages/catalog),
-Upload video,Upload video,ផ្ទុកឡើងវីដេអូ,Main (messages/catalog),
-Set frame rate,Set frame rate,កំណត់អត្រារូបភាព,Main (messages/catalog),
-Download ZIP,Download ZIP,ទាញយក ZIP,Main (messages/catalog),
-Upload PDF,Upload PDF,ផ្ទុកឡើង PDF,Main (messages/catalog),
-Convert,Convert,បម្លែង,Main (messages/catalog),
-Download .docx,Download .docx,ទាញយក .docx,Main (messages/catalog),
-Add images,Add images,បន្ថែមរូបភាព,Main (messages/catalog),
-Set timing and music,Set timing and music,កំណត់ពេលវេលា និងតន្ត្រី,Main (messages/catalog),
-Render video,Render video,បង្កើតវីដេអូ,Main (messages/catalog),
-Enter text or URL,Enter text or URL,បញ្ចូលអត្ថបទ ឬ URL,Main (messages/catalog),
-Generate,Generate,បង្កើត,Main (messages/catalog),
-Download PNG,Download PNG,ទាញយក PNG,Main (messages/catalog),
-Enter text,Enter text,បញ្ចូលអត្ថបទ,Main (messages/catalog),
-Choose voice and speed,Choose voice and speed,ជ្រើសសំឡេង និងល្បឿន,Main (messages/catalog),
-Download MP3,Download MP3,ទាញយក MP3,Main (messages/catalog),
-Upload a photo,Upload a photo,ផ្ទុកឡើងរូបថត,Main (messages/catalog),
-Remove background,Remove background,លុបផ្ទៃខាងក្រោយ,Main (messages/catalog),
-Upload subject and background,Upload subject and background,ផ្ទុកឡើងវត្ថុ និងផ្ទៃខាងក្រោយ,Main (messages/catalog),
-Match the lighting,Match the lighting,កែពន្លឺឱ្យត្រូវគ្នា,Main (messages/catalog),
-Download image,Download image,ទាញយករូបភាព,Main (messages/catalog),
-Repair,Repair,ជួសជុល,Main (messages/catalog),
-Remove or replace audio,Remove or replace audio,លុប ឬជំនួសអូឌីយ៉ូ,Main (messages/catalog),
-Download video,Download video,ទាញយកវីដេអូ,Main (messages/catalog),
-Choose enhancements,Choose enhancements,ជ្រើសការបង្កើនគុណភាព,Main (messages/catalog),
-Choose target language,Choose target language,ជ្រើសភាសាគោលដៅ,Main (messages/catalog),
-Download speech,Download speech,ទាញយកសំឡេង,Main (messages/catalog),
-Add files,Add files,បន្ថែមឯកសារ,Main (messages/catalog),
-Arrange and set options,Arrange and set options,រៀបចំ និងកំណត់ជម្រើស,Main (messages/catalog),
-Build PDF,Build PDF,បង្កើត PDF,Main (messages/catalog),
-Download dubbed video,Download dubbed video,ទាញយកវីដេអូបកប្រែសំឡេង,Main (messages/catalog),
-Add clips,Add clips,បន្ថែមវីដេអូខ្លី,Main (messages/catalog),
-Pick a style,Pick a style,ជ្រើសរចនាប័ទ្ម,Main (messages/catalog),
-Export video,Export video,នាំចេញវីដេអូ,Main (messages/catalog),
-unknown,unknown,មិនស្គាល់,Main (messages/catalog),
-unknown; global request cap applies,unknown; global request cap applies,មិនស្គាល់; អនុវត្តកម្រិតសំណើសរុប,Main (messages/catalog),
-Add your input,Add your input,បញ្ចូលទិន្នន័យរបស់អ្នក,Main (messages/catalog),
-Run the tool,Run the tool,ដំណើរការឧបករណ៍,Main (messages/catalog),
-Download the result,Download the result,ទាញយកលទ្ធផល,Main (messages/catalog),
-Overview,Overview,ទិដ្ឋភាពទូទៅ,Layout (all pages),
-Page,Page,ទំព័រ,Main (messages/catalog),
-Workspace dashboard,Workspace dashboard,ផ្ទាំងគ្រប់គ្រងកន្លែងធ្វើការ,Main (messages/catalog),
-All Tools,All Tools,ឧបករណ៍ទាំងអស់,Layout (all pages),
-Browse the full tool catalog,Browse the full tool catalog,រកមើលបញ្ជីឧបករណ៍ពេញលេញ,Main (messages/catalog),
-Active Jobs,Active Jobs,ការងារកំពុងដំណើរការ,Layout (all pages),
-Monitor running and queued jobs,Monitor running and queued jobs,តាមដានការងារដែលកំពុងដំណើរការ និងកំពុងរង់ចាំ,Main (messages/catalog),
-Job History,Job History,ប្រវត្តិការងារ,Layout (all pages),
-View completed and past jobs,View completed and past jobs,មើលការងារដែលបានបញ្ចប់ និងការងារមុនៗ,Main (messages/catalog),
-Profile,Profile,ប្រវត្តិរូប,Settings,
-Manage your account,Manage your account,គ្រប់គ្រងគណនីរបស់អ្នក,Main (messages/catalog),
-Settings,Settings,ការកំណត់,Settings,
-Workspace preferences,Workspace preferences,ចំណូលចិត្តកន្លែងធ្វើការ,Main (messages/catalog),
-Admin Dashboard,Admin Dashboard,ផ្ទាំងគ្រប់គ្រង,Layout (all pages),
-Admin,Admin,អ្នកគ្រប់គ្រង,Main (messages/catalog),
-System overview,System overview,ទិដ្ឋភាពទូទៅប្រព័ន្ធ,Main (messages/catalog),
-Admin Users,Admin Users,?????????????? (Admin),Main (messages/catalog),REVIEW: admin label phrasing
-Manage users,Manage users,គ្រប់គ្រងអ្នកប្រើប្រាស់,Main (messages/catalog),
-Admin Jobs,Admin Jobs,?????? (Admin),Main (messages/catalog),REVIEW: admin label phrasing
-All system jobs,All system jobs,ការងារប្រព័ន្ធទាំងអស់,Main (messages/catalog),
-System Info,System Info,ព័ត៌មានប្រព័ន្ធ,Layout (all pages),
-Runtime and system details,Runtime and system details,ព័ត៌មានពេលដំណើរការ និងប្រព័ន្ធ,Main (messages/catalog),
-Tool,Tool,ឧបករណ៍,Main (messages/catalog),
-Job,Job,ការងារ,Main (messages/catalog),
-No input label,No input label,គ្មានស្លាកបញ្ចូល,Main (messages/catalog),
-SNPro - Media Processing Workspace,SNPro - Media Processing Workspace,SNPro - កន្លែងធ្វើការកែច្នៃមេឌៀ,Layout (all pages),
-%(count)s professional media tools in one private workspace.,%(count)s professional media tools in one private workspace.,ឧបករណ៍មេឌៀអាជីពចំនួន %(count)s នៅក្នុងកន្លែងធ្វើការឯកជនតែមួយ។,Layout (all pages),
-"Process video, audio, images, and documents in one premium workspace.","Process video, audio, images, and documents in one premium workspace.",ដំណើរការវីដេអូ អូឌីយ៉ូ រូបភាព និងឯកសារ ក្នុងកន្លែងធ្វើការពិសេសតែមួយ។,Layout (all pages),
-Skip to main content,Skip to main content,រំលងទៅមាតិកាចម្បង,Layout (all pages),
-Sidebar navigation,Sidebar navigation,ការរុករករបារចំហៀង,Layout (all pages),
-SNPro home,SNPro home,ទំព័រដើម SNPro,Layout (all pages),
-Close navigation,Close navigation,បិទការរុករក,Layout (all pages),
-WORKSPACE,WORKSPACE,កន្លែងធ្វើការ,Layout (all pages),
-Home,Home,ទំព័រដើម,Layout (all pages),
-ACTIVITY,ACTIVITY,សកម្មភាព,Layout (all pages),
-ACCOUNT,ACCOUNT,គណនី,Layout (all pages),
-ADMIN,ADMIN,អ្នកគ្រប់គ្រង,Layout (all pages),
-Dashboard,Dashboard,ផ្ទាំងគ្រប់គ្រង,Layout (all pages),
-Users,Users,អ្នកប្រើប្រាស់,Layout (all pages),
-Jobs,Jobs,ការងារ,Layout (all pages),
-Personal workspace,Personal workspace,កន្លែងធ្វើការផ្ទាល់ខ្លួន,Layout (all pages),
-Sign out,Sign out,ចាកចេញ,Settings,
-Sign in to run tools and track jobs.,Sign in to run tools and track jobs.,ចូលគណនីដើម្បីប្រើឧបករណ៍ និងតាមដានការងារ។,Layout (all pages),
-Sign in,Sign in,ចូលគណនី,Layout (all pages),
-Open search (Ctrl+K),Open search (Ctrl+K),បើកការស្វែងរក (Ctrl+K),Layout (all pages),
-"Search tools, jobs, pages...","Search tools, jobs, pages...",ស្វែងរកឧបករណ៍ ការងារ ទំព័រ...,Layout (all pages),
-Language,Language,ភាសា,various,
-Toggle theme,Toggle theme,ប្តូររចនាប័ទ្ម,Settings,
-User menu,User menu,ម៉ឺនុយអ្នកប្រើ,Layout (all pages),
-Create account,Create account,បង្កើតគណនី,Register,
-Back to top,Back to top,ត្រឡប់ទៅខាងលើ,Layout (all pages),
-%(count)s media tools in one private workspace.,%(count)s media tools in one private workspace.,ឧបករណ៍មេឌៀចំនួន %(count)s នៅក្នុងកន្លែងធ្វើការឯកជនតែមួយ។,Layout (all pages),
-All rights reserved.,All rights reserved.,រក្សាសិទ្ធិគ្រប់យ៉ាង។,Layout (all pages),
-Links,Links,តំណភ្ជាប់,Layout (all pages),
-About,About,អំពី,Layout (all pages),
-Contact,Contact,ទំនាក់ទំនង,Layout (all pages),
-Terms,Terms,លក្ខខណ្ឌ,Layout (all pages),
-Privacy,Privacy,ឯកជនភាព,Layout (all pages),
-Status,Status,ស្ថានភាព,Layout (all pages),
-Health check,Health check,ពិនិត្យសុខភាព,Layout (all pages),
-Search,Search,ស្វែងរក,Layout (all pages),
-Search results,Search results,លទ្ធផលស្វែងរក,Layout (all pages),
-"Type to search tools, pages, and your jobs.","Type to search tools, pages, and your jobs.",វាយដើម្បីស្វែងរកឧបករណ៍ ទំព័រ និងការងាររបស់អ្នក។,Layout (all pages),
-navigate,navigate,រុករក,Layout (all pages),
-open,open,បើក,Layout (all pages),
-close,close,បិទ,Layout (all pages),
-"No results found. Try a tool name, job, or page.","No results found. Try a tool name, job, or page.",រកមិនឃើញលទ្ធផល។ សូមសាកល្បងឈ្មោះឧបករណ៍ ការងារ ឬទំព័រ។,Layout (all pages),
-Showing %(shown)s of %(total)s tools,Showing %(shown)s of %(total)s tools,បង្ហាញ %(shown)s ក្នុងចំណោម %(total)s ឧបករណ៍,Layout (all pages),
-Showing top %(shown)s of %(total)s tools,Showing top %(shown)s of %(total)s tools,បង្ហាញ %(shown)s ឧបករណ៍ដំបូងក្នុងចំណោម %(total)s,Layout (all pages),
-Clear search and filters,Clear search and filters,សម្អាតការស្វែងរក និងតម្រង,Layout (all pages),
-Show top 8,Show top 8,បង្ហាញ 8 ដំបូង,Layout (all pages),
-Show all tools,Show all tools,បង្ហាញឧបករណ៍ទាំងអស់,Layout (all pages),
-No tools match your search.,No tools match your search.,គ្មានឧបករណ៍ដែលត្រូវនឹងការស្វែងរករបស់អ្នកទេ។,Layout (all pages),
-Choose a file,Choose a file,ជ្រើសឯកសារ,Layout (all pages),
-Choose files,Choose files,ជ្រើសឯកសារ,Layout (all pages),
-Upload cap: %(size)s per request.,Upload cap: %(size)s per request.,កម្រិតផ្ទុកឡើង៖ %(size)s ក្នុងមួយសំណើ។,Layout (all pages),
-Add some text first.,Add some text first.,សូមបញ្ចូលអត្ថបទជាមុនសិន។,Layout (all pages),
-Text is too long for on-device AI (max %(max)s characters).,Text is too long for on-device AI (max %(max)s characters).,អត្ថបទវែងពេកសម្រាប់ AI នៅលើឧបករណ៍ (អតិបរមា %(max)s តួអក្សរ)។,Layout (all pages),
-Working on-device.,Working on-device.,កំពុងដំណើរការនៅលើឧបករណ៍។,Layout (all pages),
-Preparing on-device model.,Preparing on-device model.,កំពុងរៀបចំម៉ូដែលនៅលើឧបករណ៍។,Layout (all pages),
-Preparing on-device model. %(pct)s%%,Preparing on-device model. %(pct)s%%,កំពុងរៀបចំម៉ូដែលនៅលើឧបករណ៍។ %(pct)s%%,Layout (all pages),
-Done ? on your device,Done ? on your device,??????? ? ??????????????????,Layout (all pages),
-On-device AI is unavailable right now.,On-device AI is unavailable right now.,AI នៅលើឧបករណ៍មិនអាចប្រើបានទេនៅពេលនេះ។,Layout (all pages),
-Reverted.,Reverted.,បានត្រឡប់វិញ។,Layout (all pages),
-Connection lost. Retrying...,Connection lost. Retrying...,បាត់ការតភ្ជាប់។ កំពុងព្យាយាមម្តងទៀត...,Layout (all pages),
-Job completed.,Job completed.,ការងារបានបញ្ចប់។,Layout (all pages),
-Job failed.,Job failed.,ការងារបរាជ័យ។,Layout (all pages),
-Job cancelled.,Job cancelled.,ការងារត្រូវបានបោះបង់។,Layout (all pages),
-Cancelling...,Cancelling...,កំពុងបោះបង់...,Layout (all pages),
-Cancel this job?,Cancel this job?,បោះបង់ការងារនេះ?,Layout (all pages),
-Delete this job permanently?,Delete this job permanently?,លុបការងារនេះជាអចិន្ត្រៃយ៍?,Layout (all pages),
-Copied!,Copied!,បានចម្លង!,Layout (all pages),
-Copy failed,Copy failed,ការចម្លងបរាជ័យ,Layout (all pages),
-Loading...,Loading...,កំពុងផ្ទុក...,Layout (all pages),
-Queued,Queued,កំពុងរង់ចាំ,Layout (all pages),
-Processing,Processing,កំពុងដំណើរការ,Layout (all pages),
-Completed,Completed,បានបញ្ចប់,Layout (all pages),
-Failed,Failed,បរាជ័យ,Layout (all pages),
-Cancelled,Cancelled,បានបោះបង់,Layout (all pages),
-Forgot password,Forgot password,ភ្លេចពាក្យសម្ងាត់,Forgot password,
-SNPro,SNPro,SNPro,Settings,
-SNPro Workspace,SNPro Workspace,កន្លែងធ្វើការ SNPro,Register,
-Reset your password,Reset your password,កំណត់ពាក្យសម្ងាត់របស់អ្នកឡើងវិញ,Forgot password,
-Enter your email address and we will send a reset link if an account exists.,Enter your email address and we will send a reset link if an account exists.,,Forgot password,
-you@example.com,you@example.com,you@example.com,Register,
-Remembered your password?,Remembered your password?,ចាំពាក្យសម្ងាត់បានវិញ?,Forgot password,
-Back to sign in,Back to sign in,ត្រឡប់ទៅការចូល,Forgot password,
-Welcome back,Welcome back,សូមស្វាគមន៍ការត្រឡប់មកវិញ,Login,
-"Sign in to access your tools, jobs, and results.","Sign in to access your tools, jobs, and results.",ចូលដើម្បីប្រើឧបករណ៍ ការងារ និងលទ្ធផលរបស់អ្នក។,Login,
-Username or email,Username or email,????????????? ???????,Login,
-Forgot password?,Forgot password?,ភ្លេចពាក្យសម្ងាត់?,Login,
-Enter your password,Enter your password,បញ្ចូលពាក្យសម្ងាត់របស់អ្នក,Login,
-Show password,Show password,បង្ហាញពាក្យសម្ងាត់,Reset password,
-or,or,ឬ,Login,
-Sign in with Google,Sign in with Google,ចូលដោយប្រើ Google,Login,
-Google sign-in is not configured,Google sign-in is not configured,ការចូលដោយ Google មិនទាន់ត្រូវបានកំណត់,Login,
-Google sign-in unavailable,Google sign-in unavailable,ការចូលដោយ Google មិនអាចប្រើបាន,Login,
-Google sign-in is not configured in this environment.,Google sign-in is not configured in this environment.,ការចូលដោយ Google មិនទាន់ត្រូវបានកំណត់ក្នុងបរិយាកាសនេះទេ។,Login,
-No account yet?,No account yet?,មិនទាន់មានគណនី?,Login,
-Create one,Create one,បង្កើតមួយ,Login,
-Create your account,Create your account,បង្កើតគណនីរបស់អ្នក,Register,
-"Get a private workspace for your media tools, jobs, and results.","Get a private workspace for your media tools, jobs, and results.",ទទួលបានកន្លែងធ្វើការឯកជនសម្រាប់ឧបករណ៍មេឌៀ ការងារ និងលទ្ធផលរបស់អ្នក។,Register,
-Choose a username,Choose a username,ជ្រើសឈ្មោះអ្នកប្រើ,Register,
-Create a strong password,Create a strong password,បង្កើតពាក្យសម្ងាត់ខ្លាំង,Register,
-"At least 8 characters, with uppercase, lowercase, number, and symbol.","At least 8 characters, with uppercase, lowercase, number, and symbol.",យ៉ាងហោចណាស់ 8 តួអក្សរ មានអក្សរធំ អក្សរតូច លេខ និងសញ្ញា។,Register,
-Repeat your password,Repeat your password,វាយពាក្យសម្ងាត់ម្តងទៀត,Register,
-Show confirm password,Show confirm password,បង្ហាញពាក្យសម្ងាត់បញ្ជាក់,Reset password,
-Continue with Google,Continue with Google,បន្តដោយប្រើ Google,Register,
-Already have an account?,Already have an account?,មានគណនីរួចហើយ?,Register,
-Set new password,Set new password,កំណត់ពាក្យសម្ងាត់ថ្មី,Reset password,
-Choose a new password,Choose a new password,ជ្រើសពាក្យសម្ងាត់ថ្មី,Reset password,
-Enter and confirm your new password.,Enter and confirm your new password.,បញ្ចូល និងបញ្ជាក់ពាក្យសម្ងាត់ថ្មីរបស់អ្នក។,Reset password,
-New password,New password,ពាក្យសម្ងាត់ថ្មី,Reset password,
-Confirm new password,Confirm new password,បញ្ជាក់ពាក្យសម្ងាត់ថ្មី,Reset password,
-Account,Account,គណនី,Settings,
-Manage appearance and account access. Only settings supported by this workspace ,Manage appearance and account access. Only settings supported by this workspace are shown.,,Settings,
-Choose the interface language. Your choice is saved to your account.,Choose the interface language. Your choice is saved to your account.,ជ្រើសរើសភាសាចំណុចប្រទាក់។ ជម្រើសរបស់អ្នកនឹងត្រូវរក្សាទុកក្នុងគណនីរបស់អ្នក។,Settings,
-Applies to the whole workspace.,Applies to the whole workspace.,អនុវត្តចំពោះកន្លែងធ្វើការទាំងមូល។,Settings,
-Appearance,Appearance,រូបរាង,Settings,
-Theme preference is saved on this device using the existing workspace theme sett,Theme preference is saved on this device using the existing workspace theme setting.,,Settings,
-Toggle light or dark theme,Toggle light or dark theme,ប្តូររចនាប័ទ្មភ្លឺ ឬងងឹត,Settings,
-Use system default theme,Use system default theme,ប្រើរចនាប័ទ្មលំនាំដើមប្រព័ន្ធ,Settings,
-Use system default,Use system default,ប្រើលំនាំដើមប្រព័ន្ធ,Settings,
-Applies to the current browser/device.,Applies to the current browser/device.,អនុវត្តចំពោះកម្មវិធីរុករក/ឧបករណ៍បច្ចុប្បន្ន។,Settings,
-Account security,Account security,សុវត្ថិភាពគណនី,Settings,
-Password changes are handled on Profile. Current password is required and the fo,Password changes are handled on Profile. Current password is required and the form is CSRF-protected.,,Settings,
-Manage password,Manage password,គ្រប់គ្រងពាក្យសម្ងាត់,Settings,
-"Update your username, email, or password from your profile page.","Update your username, email, or password from your profile page.",ធ្វើបច្ចុប្បន្នភាពឈ្មោះអ្នកប្រើ អ៊ីមែល ឬពាក្យសម្ងាត់ពីទំព័រប្រវត្តិរូបរបស់អ្នក។,Settings,
-Open profile,Open profile,បើកប្រវត្តិរូប,Settings,
-Activity,Activity,????????,Settings,
-Review job history and download completed results.,Review job history and download completed results.,ពិនិត្យប្រវត្តិការងារ និងទាញយកលទ្ធផលដែលបានបញ្ចប់។,Settings,
-View history,View history,មើលប្រវត្តិ,Settings,
-Support,Support,ជំនួយ,Settings,
-Get help or contact the team.,Get help or contact the team.,ទទួលជំនួយ ឬទាក់ទងក្រុមការងារ។,Settings,
-Contact support,Contact support,ទាក់ទងផ្នែកជំនួយ,Settings,
-Signed in as %(username)s,Signed in as %(username)s,បានចូលជា %(username)s,Settings,
-Tools,Tools,ឧបករណ៍,Tool pages (layout),
-AI-assisted,AI-assisted,មានជំនួយ AI,Tool pages (layout),
-Tool summary,Tool summary,សង្ខេបឧបករណ៍,Tool pages (layout),
-Your input,Your input,ទិន្នន័យបញ្ចូលរបស់អ្នក,Tool pages (layout),
-Result file,Result file,ឯកសារលទ្ធផល,Tool pages (layout),
-Private to your account,Private to your account,ឯកជនសម្រាប់គណនីរបស់អ្នក,Tool pages (layout),
-Jump to tool configuration,Jump to tool configuration,លោតទៅការកំណត់ឧបករណ៍,Tool pages (layout),
-Configure,Configure,កំណត់រចនាសម្ព័ន្ធ,Tool pages (layout),
-Workflow,Workflow,លំហូរការងារ,Tool pages (layout),
-"Runs in the background - follow it live on the job page, even if you close this ","Runs in the background - follow it live on the job page, even if you close this tab.",,Tool pages (layout),
-Submission summary,Submission summary,សង្ខេបការដាក់ស្នើ,Tool pages (layout),
-Files stay private to your account. Nothing is shared publicly.,Files stay private to your account. Nothing is shared publicly.,ឯកសារនៅតែឯកជនសម្រាប់គណនីរបស់អ្នក។ គ្មានអ្វីត្រូវបានចែករំលែកជាសាធារណៈទេ។,Tool pages (layout),
-"Review your input and settings, then run the job. You can track progress on the ","Review your input and settings, then run the job. You can track progress on the job page.",,Tool pages (layout),
-Shortcut: Ctrl+Enter,Shortcut: Ctrl+Enter,ផ្លូវកាត់៖ Ctrl+Enter,Tool pages (layout),
-Run tool,Run tool,ដំណើរការឧបករណ៍,Tool pages (layout),
-Tool guidance,Tool guidance,ការណែនាំឧបករណ៍,Tool pages (layout),
-At a glance,At a glance,មើលភ្លាមៗ,Tool pages (layout),
-Input,Input,ទិន្នន័យបញ្ចូល,Tool pages (layout),
-See the form,See the form,មើលទម្រង់,Tool pages (layout),
-Output,Output,លទ្ធផល,Tool pages (layout),
-Runs,Runs,របៀបដំណើរការ,Tool pages (layout),
-Limits,Limits,កម្រិត,Tool pages (layout),
-Global request cap applies,Global request cap applies,អនុវត្តកម្រិតសំណើសរុប,Tool pages (layout),
-How it works,How it works,របៀបដំណើរការ,Tool pages (layout),
-"Add your input, run the tool, then download the result from the job page.","Add your input, run the tool, then download the result from the job page.",បញ្ចូលទិន្នន័យរបស់អ្នក ដំណើរការឧបករណ៍ បន្ទាប់មកទាញយកលទ្ធផលពីទំព័រការងារ។,Tool pages (layout),
-Supported formats,Supported formats,ទម្រង់ដែលគាំទ្រ,Tool pages (layout),
-Input:,Input:,ទិន្នន័យបញ្ចូល៖,Tool pages (layout),
-Formats:,Formats:,ទម្រង់៖,Tool pages (layout),
-See the upload control for accepted types.,See the upload control for accepted types.,សូមមើលការគ្រប់គ្រងផ្ទុកឡើងសម្រាប់ប្រភេទដែលទទួលយក។,Tool pages (layout),
-Tips & limits,Tips & limits,គន្លឹះ និងកម្រិត,Tool pages (layout),
-"Use a clear, well-formed file for the best result. Unsupported files are rejecte","Use a clear, well-formed file for the best result. Unsupported files are rejected.",,Tool pages (layout),
-Need a hand?,Need a hand?,ត្រូវការជំនួយ?,Tool pages (layout),
-"Every run is saved as a job. Track progress, retry, or download past results.","Every run is saved as a job. Track progress, retry, or download past results.",,Tool pages (layout),
-View my jobs,View my jobs,មើលការងាររបស់ខ្ញុំ,Tool pages (layout),
-Recent runs,Recent runs,ការដំណើរការថ្មីៗ,Tool pages (layout),
-Cancelling,Cancelling,កំពុងបោះបង់,Job status,
+Bad request,Bad request,សំណើមិនត្រឹមត្រូវ,general,ok
+The request could not be understood. Please check your input and try again.,The request could not be understood. Please check your input and try again.,សំណើមិនអាចយល់បានទេ។ សូមពិនិត្យមើលព័ត៌មានដែលបានបញ្ចូល ហើយព្យាយាមម្តងទៀត។,general,ok
+Access denied,Access denied,ការចូលប្រើត្រូវបានបដិសេធ,general,ok
+You do not have permission to access this page.,You do not have permission to access this page.,អ្នកមិនមានសិទ្ធិចូលប្រើទំព័រនេះទេ។,general,ok
+Page not found,Page not found,រកមិនឃើញទំព័រ,general,ok
+The page you requested could not be found. It may have moved or the link may be incorrect.,The page you requested could not be found. It may have moved or the link may be incorrect.,រកមិនឃើញទំព័រដែលអ្នកបានស្នើទេ។ វាអាចត្រូវបានផ្លាស់ទី ឬតំណមិនត្រឹមត្រូវ។,general,ok
+Something went wrong,Something went wrong,មានអ្វីមួយខុសប្រក្រតី,general,ok
+"An unexpected error occurred. Please try again, or return to the workspace.","An unexpected error occurred. Please try again, or return to the workspace.",មានកំហុសមិនបានរំពឹងទុក។ សូមព្យាយាមម្តងទៀត ឬត្រឡប់ទៅកន្លែងធ្វើការ។,workspace,ok
+"Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character.","Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character.",ពាក្យសម្ងាត់ត្រូវតែមានអក្សរធំយ៉ាងហោចណាស់មួយ អក្សរតូចមួយ លេខមួយ និងតួអក្សរពិសេសមួយ។,tools/document,ok
+Username,Username,ឈ្មោះអ្នកប្រើ,general,ok
+"Letters, numbers, underscores, and hyphens only.","Letters, numbers, underscores, and hyphens only.",អនុញ្ញាតតែអក្សរ លេខ សញ្ញាគូសក្រោម និងសញ្ញาขีด។,general,ok
+Full Name,Full Name,ឈ្មោះពេញ,general,ok
+Email,Email,អ៊ីមែល,auth/account,ok
+Password,Password,ពាក្យសម្ងាត់,tools/document,ok
+Password must be at least %(num)s characters.,Password must be at least %(num)s characters.,ពាក្យសម្ងាត់ត្រូវមានយ៉ាងហោចណាស់ %(num)s តួអក្សរ។,tools/document,ok
+Confirm Password,Confirm Password,បញ្ជាក់ពាក្យសម្ងាត់,tools/document,ok
+Passwords must match,Passwords must match,ពាក្យសម្ងាត់ត្រូវតែដូចគ្នា,tools/document,ok
+Create Account,Create Account,បង្កើតគណនី,auth/account,ok
+Username or Email,Username or Email,ឈ្មោះអ្នកប្រើ ឬអ៊ីមែល,auth/account,ok
+Remember me,Remember me,ចងចាំខ្ញុំ,general,ok
+Sign In,Sign In,ចូលគណនី,auth/account,ok
+Email Address,Email Address,អាសយដ្ឋានអ៊ីមែល,auth/account,ok
+Send Reset Link,Send Reset Link,ផ្ញើតំណកំណត់ឡើងវិញ,general,ok
+New Password,New Password,ពាក្យសម្ងាត់ថ្មី,tools/document,ok
+Confirm New Password,Confirm New Password,បញ្ជាក់ពាក្យសម្ងាត់ថ្មី,tools/document,ok
+Reset Password,Reset Password,កំណត់ពាក្យសម្ងាត់ឡើងវិញ,tools/document,ok
+Current Password,Current Password,ពាក្យសម្ងាត់បច្ចុប្បន្ន,tools/document,ok
+Update Password,Update Password,ធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់,tools/document,ok
+Username or email already taken.,Username or email already taken.,ឈ្មោះអ្នកប្រើ ឬអ៊ីមែលត្រូវបានប្រើរួចហើយ។,auth/account,ok
+Verify Your SNPro System Account,Verify Your SNPro System Account,ផ្ទៀងផ្ទាត់គណនី SNPro System របស់អ្នក,auth/account,ok
+Account created successfully! Please check your email inbox to verify your account before logging in.,Account created successfully! Please check your email inbox to verify your account before logging in.,បានបង្កើតគណនីដោយជោគជ័យ! សូមពិនិត្យប្រអប់អ៊ីមែលរបស់អ្នកដើម្បីផ្ទៀងផ្ទាត់គណនីមុនពេលចូល។,auth/account,ok
+Account created and verified locally (email delivery is not configured). You can sign in now.,Account created and verified locally (email delivery is not configured). You can sign in now.,គណនីត្រូវបានបង្កើត និងផ្ទៀងផ្ទាត់ក្នុងប្រព័ន្ធ (មិនបានកំណត់ការផ្ញើអ៊ីមែល)។ អ្នកអាចចូលបានឥឡូវនេះ។,auth/account,ok
+Invalid or expired verification link.,Invalid or expired verification link.,តំណផ្ទៀងផ្ទាត់មិនត្រឹមត្រូវ ឬផុតកំណត់។,general,ok
+Email verified successfully! You can now sign in.,Email verified successfully! You can now sign in.,បានផ្ទៀងផ្ទាត់អ៊ីមែលដោយជោគជ័យ! ឥឡូវនេះអ្នកអាចចូលបាន។,auth/account,ok
+Google sign-in is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.,Google sign-in is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.,ការចូលដោយ Google មិនទាន់ត្រូវបានកំណត់ទេ។ សូមកំណត់ SUPABASE_URL និង SUPABASE_ANON_KEY។,general,ok
+Google sign-in was cancelled.,Google sign-in was cancelled.,ការចូលដោយ Google ត្រូវបានបោះបង់។,jobs,ok
+Google sign-in failed (missing code verifier).,Google sign-in failed (missing code verifier).,ការចូលដោយ Google បរាជ័យ (បាត់ code verifier)។,jobs,ok
+Google sign-in failed (could not reach Supabase).,Google sign-in failed (could not reach Supabase).,ការចូលដោយ Google បរាជ័យ (មិនអាចភ្ជាប់ Supabase បាន)។,jobs,ok
+Google sign-in failed. Please try again.,Google sign-in failed. Please try again.,ការចូលដោយ Google បរាជ័យ។ សូមព្យាយាមម្តងទៀត។,jobs,ok
+Google sign-in did not return an email.,Google sign-in did not return an email.,ការចូលដោយ Google មិនបានផ្តល់អ៊ីមែលមកវិញទេ។,auth/account,ok
+Signed in with Google.,Signed in with Google.,បានចូលដោយប្រើ Google។,general,ok
+Account is temporarily locked due to multiple failed login attempts. Please try again in %(minutes)s minutes.,Account is temporarily locked due to multiple failed login attempts. Please try again in %(minutes)s minutes.,គណនីត្រូវបានចាក់សោបណ្តោះអាសន្នដោយសារការព្យាយាមចូលបរាជ័យច្រើនដង។ សូមព្យាយាមម្តងទៀតក្នុងរយៈពេល %(minutes)s នាទី។,jobs,ok
+Please verify your email address before logging in. Check your inbox for the verification link.,Please verify your email address before logging in. Check your inbox for the verification link.,សូមផ្ទៀងផ្ទាត់អាសយដ្ឋានអ៊ីមែលរបស់អ្នកមុនពេលចូល។ សូមពិនិត្យប្រអប់សំបុត្រសម្រាប់តំណផ្ទៀងផ្ទាត់។,auth/account,ok
+"Welcome back, %(name)s!","Welcome back, %(name)s!",សូមស្វាគមន៍ការត្រឡប់មកវិញ %(name)s!,general,ok
+Too many failed login attempts. Your account has been locked for 15 minutes.,Too many failed login attempts. Your account has been locked for 15 minutes.,ការព្យាយាមចូលបរាជ័យច្រើនពេក។ គណនីរបស់អ្នកត្រូវបានចាក់សោរយៈពេល 15 នាទី។,jobs,ok
+Invalid credentials.,Invalid credentials.,ព័ត៌មានចូលមិនត្រឹមត្រូវ។,general,ok
+Password Reset Request - SNPro System,Password Reset Request - SNPro System,សំណើកំណត់ពាក្យសម្ងាត់ឡើងវិញ - SNPro System,tools/document,ok
+"If an account with that email exists, a password reset link has been sent.","If an account with that email exists, a password reset link has been sent.",ប្រសិនបើមានគណនីដែលប្រើអ៊ីមែលនេះ តំណកំណត់ពាក្យសម្ងាត់ឡើងវិញត្រូវបានផ្ញើរួចហើយ។,tools/document,ok
+Invalid or expired password reset link.,Invalid or expired password reset link.,តំណកំណត់ពាក្យសម្ងាត់ឡើងវិញមិនត្រឹមត្រូវ ឬផុតកំណត់។,tools/document,ok
+Your password has been successfully reset. You can now sign in.,Your password has been successfully reset. You can now sign in.,ពាក្យសម្ងាត់របស់អ្នកត្រូវបានកំណត់ឡើងវិញដោយជោគជ័យ។ ឥឡូវនេះអ្នកអាចចូលបាន។,tools/document,ok
+You have been signed out.,You have been signed out.,អ្នកបានចាកចេញរួចហើយ។,general,ok
+Video Downloader,Video Downloader,ឧបករណ៍ទាញយកវីដេអូ,tools/video,ok
+"Download videos from YouTube, Facebook & TikTok via yt-dlp, with live progress.","Download videos from YouTube, Facebook & TikTok via yt-dlp, with live progress.","ទាញយកវីដេអូពី YouTube, Facebook និង TikTok តាមរយៈ yt-dlp ជាមួយវឌ្ឍនភាពផ្ទាល់។",tools/video,ok
+Speech to Text,Speech to Text,សំឡេងទៅអត្ថបទ,tools/audio,ok
+Upload an audio file and get an automatic transcription.,Upload an audio file and get an automatic transcription.,ផ្ទុកឡើងឯកសារអូឌីយ៉ូ ហើយទទួលបានការបម្លែងជាអត្ថបទដោយស្វ័យប្រវត្តិ។,tools/audio,ok
+Video to Frames,Video to Frames,វីដេអូទៅរូបភាព,tools/video,ok
+Extract frames from a video and download them as a ZIP.,Extract frames from a video and download them as a ZIP.,ដករូបភាពពីវីដេអូ ហើយទាញយកជា ZIP។,tools/video,ok
+PDF to Word,PDF to Word,PDF ទៅ Word,tools/document,ok
+Convert a PDF document into an editable Word (.docx) file.,Convert a PDF document into an editable Word (.docx) file.,បម្លែងឯកសារ PDF ទៅជាឯកសារ Word (.docx) ដែលអាចកែបាន។,tools/document,ok
+Images to Video,Images to Video,រូបភាពទៅវីដេអូ,tools/image+qr,ok
+"Turn a folder of images into a slideshow video, with optional background music.","Turn a folder of images into a slideshow video, with optional background music.",បម្លែងរូបភាពជាស្លាយវីដេអូ ជាមួយតន្ត្រីផ្ទៃខាងក្រោយស្រេចចិត្ត។,tools/image+qr,ok
+QR Code Generator,QR Code Generator,ឧបករណ៍បង្កើតកូដ QR,tools/image+qr,ok
+Generate and download a QR code from any text or URL — instantly.,Generate and download a QR code from any text or URL — instantly.,?????? ??????????? QR ???????? ? URL ????? ? ???????,tools/image+qr,ok
+Text to Speech,Text to Speech,អត្ថបទទៅសំឡេង,tools/audio,ok
+Convert typed or pasted text into an MP3 voice file using gTTS.,Convert typed or pasted text into an MP3 voice file using gTTS.,បម្លែងអត្ថបទដែលវាយ ឬបិទភ្ជាប់ទៅជាឯកសារសំឡេង MP3 ដោយប្រើ gTTS។,tools/audio,ok
+AI Background Remover,AI Background Remover,ឧបករណ៍លុបផ្ទៃខាងក្រោយ AI,tools/image+qr,ok
+"Cut a photo's subject out from its background automatically, using an on-device AI model.","Cut a photo's subject out from its background automatically, using an on-device AI model.",កាត់វត្ថុក្នុងរូបភាពចេញពីផ្ទៃខាងក្រោយដោយស្វ័យប្រវត្តិ ដោយប្រើម៉ូដែល AI ក្នុងឧបករណ៍។,tools/image+qr,ok
+AI Background Replacer,AI Background Replacer,ឧបករណ៍ប្តូរផ្ទៃខាងក្រោយ AI,tools/image+qr,ok
+"Extract a subject and composite it onto a new background, with a soft shadow and lighting match.","Extract a subject and composite it onto a new background, with a soft shadow and lighting match.",ដកវត្ថុចេញ ហើយដាក់លើផ្ទៃខាងក្រោយថ្មី ជាមួយស្រមោលទន់ និងការផ្គូផ្គងពន្លឺ។,tools/image+qr,ok
+Photo Repair,Photo Repair,ជួសជុលរូបថត,tools/image+qr,ok
+"Denoise, restore contrast, and sharpen an old or damaged photo — colors preserved.","Denoise, restore contrast, and sharpen an old or damaged photo — colors preserved.",កាត់សម្លេងរំខាន ស្តារកម្រិតពណ៌ និងធ្វើឱ្យរូបភាពចាស់ ឬខូចច្បាស់ឡើង — រក្សាពណ៌ដើម។,tools/image+qr,ok
+Remove / Replace Audio,Remove / Replace Audio,លុប / ជំនួសអូឌីយ៉ូ,tools/audio,ok
+"Strip a video's audio track, or swap it for your own MP3/WAV.","Strip a video's audio track, or swap it for your own MP3/WAV.",លុបបទអូឌីយ៉ូរបស់វីដេអូ ឬជំនួសវាដោយ MP3/WAV របស់អ្នក។,tools/audio,ok
+Video Enhancer,Video Enhancer,ឧបករណ៍បង្កើនគុណភាពវីដេអូ,tools/video,ok
+"Denoise, sharpen, resize, and smooth the motion of a video, up to 1080p.","Denoise, sharpen, resize, and smooth the motion of a video, up to 1080p.",កាត់សម្លេងរំខាន បង្កើនភាពច្បាស់ ប្តូរទំហំ និងធ្វើឱ្យចលនាវីដេអូរលូន រហូតដល់ 1080p។,tools/video,ok
+Speech Translator,Speech Translator,ឧបករណ៍បកប្រែសំឡេង,tools/audio,ok
+Translate spoken audio into natural-sounding speech in any language.,Translate spoken audio into natural-sounding speech in any language.,បកប្រែអូឌីយ៉ូនិយាយទៅជាសំឡេងធម្មជាតិក្នុងភាសាណាមួយ។,tools/audio,ok
+Combine to PDF,Combine to PDF,បញ្ចូលគ្នាជា PDF,tools/document,ok
+"Merge images, videos, text files, and existing PDFs into one ordered PDF document.","Merge images, videos, text files, and existing PDFs into one ordered PDF document.",បញ្ចូលរូបភាព វីដេអូ ឯកសារអត្ថបទ និង PDF ដែលមានស្រាប់ទៅជាឯកសារ PDF តែមួយតាមលំដាប់។,tools/image+qr,ok
+Video Speech Translator,Video Speech Translator,ឧបករណ៍បកប្រែសំឡេងវីដេអូ,tools/audio,ok
+Translate the spoken audio of a video into another language with dubbed speech and optional subtitles.,Translate the spoken audio of a video into another language with dubbed speech and optional subtitles.,បកប្រែសំឡេងនិយាយក្នុងវីដេអូទៅជាភាសាផ្សេង ជាមួយសំឡេងបកស្រាយ និងចំណងជើងរងស្រេចចិត្ត។,tools/audio,ok
+Auto-Edit Video,Auto-Edit Video,កែវីដេអូស្វ័យប្រវត្តិ,tools/video,ok
+"Automatically edit raw footage into a polished video with AI-trimming, transitions, captions, and multiple export format","Automatically edit raw footage into a polished video with AI-trimming, transitions, captions, and multiple export formats.",កែសម្រួលវីដេអូឆៅទៅជាវីដេអូរួចរាល់ដោយស្វ័យប្រវត្តិ ជាមួយការកាត់ដោយ AI ការផ្លាស់ប្តូរ ចំណងជើងរង និងទម្រង់នាំចេញច្រើន។,tools/video,ok
+Video,Video,វីដេអូ,tools/video,ok
+Audio,Audio,អូឌីយ៉ូ,tools/audio,ok
+Image,Image,រូបភាព,tools/image+qr,ok
+Document,Document,ឯកសារ,tools/document,ok
+"Save videos from YouTube, Facebook and TikTok.","Save videos from YouTube, Facebook and TikTok.","រក្សាទុកវីដេអូពី YouTube, Facebook និង TikTok។",tools/video,ok
+Turn voice notes and audio into text.,Turn voice notes and audio into text.,បម្លែងកំណត់ត្រាសំឡេង និងអូឌីយ៉ូទៅជាអត្ថបទ។,tools/audio,ok
+Pull still frames out of any clip.,Pull still frames out of any clip.,ដករូបនិលពីវីដេអូណាមួយ។,tools/video,ok
+Make a PDF editable as a Word document.,Make a PDF editable as a Word document.,ធ្វើឱ្យ PDF អាចកែបានជាឯកសារ Word។,tools/document,ok
+Turn a folder of images into a slideshow.,Turn a folder of images into a slideshow.,បម្លែងថតរូបភាពទៅជាវីដេអូស្លាយ។,tools/image+qr,ok
+Generate a QR code from any text or link.,Generate a QR code from any text or link.,បង្កើតកូដ QR ពីអត្ថបទ ឬតំណណាមួយ។,tools/image+qr,ok
+Read text aloud as an MP3 voice file.,Read text aloud as an MP3 voice file.,អានអត្ថបទឱ្យឮជាឯកសារសំឡេង MP3។,tools/audio,ok
+Cut the subject out of a photo.,Cut the subject out of a photo.,កាត់វត្ថុចេញពីរូបថត។,tools/image+qr,ok
+Swap a photo's background in one step.,Swap a photo's background in one step.,ប្តូរផ្ទៃខាងក្រោយរូបថតក្នុងជំហានតែមួយ។,tools/image+qr,ok
+"Restore, denoise and sharpen old photos.","Restore, denoise and sharpen old photos.",ស្តារ កាត់សម្លេងរំខាន និងបង្កើនភាពច្បាស់រូបថតចាស់ៗ។,tools/image+qr,ok
+Strip or replace a video's audio track.,Strip or replace a video's audio track.,លុប ឬជំនួសបទអូឌីយ៉ូរបស់វីដេអូ។,tools/audio,ok
+Upscale and smooth rough footage.,Upscale and smooth rough footage.,បង្កើនគុណភាព និងធ្វើឱ្យវីដេអូរដុសរលូន។,general,ok
+Translate speech into another language.,Translate speech into another language.,បកប្រែសំឡេងទៅជាភាសាផ្សេង។,tools/audio,ok
+Merge files into one ordered PDF.,Merge files into one ordered PDF.,បញ្ចូលឯកសារទៅជា PDF តែមួយតាមលំដាប់។,tools/document,ok
+Dub a video into another language.,Dub a video into another language.,បកប្រែសំឡេងវីដេអូទៅជាភាសាផ្សេង។,tools/video,ok
+Turn raw footage into a polished edit.,Turn raw footage into a polished edit.,បម្លែងវីដេអូឆៅទៅជាវីដេអូដែលបានកែសម្រួលស្អាត។,general,ok
+"A YouTube, Facebook, TikTok, or other yt-dlp link","A YouTube, Facebook, TikTok, or other yt-dlp link","តំណ YouTube, Facebook, TikTok ឬតំណ yt-dlp ផ្សេងទៀត",tools/video,ok
+URL — no file upload,URL — no file upload,URL — មិនចាំបាច់ផ្ទុកឯកសារ,general,ok
+No upload limit; the link must be publicly reachable,No upload limit; the link must be publicly reachable,គ្មានកម្រិតផ្ទុកឡើង; តំណត្រូវតែអាចចូលបានជាសាធារណៈ,general,ok
+MP4 video or MP3 audio,MP4 video or MP3 audio,វីដេអូ MP4 ឬអូឌីយ៉ូ MP3,tools/audio,ok
+Background job with live progress,Background job with live progress,ការងារផ្ទៃខាងក្រោយជាមួយវឌ្ឍនភាពផ្ទាល់,jobs,ok
+Needs internet access. Private or age-restricted videos may require cookies. Up to 10 downloads per minute.,Needs internet access. Private or age-restricted videos may require cookies. Up to 10 downloads per minute.,ត្រូវការអ៊ីនធឺណិត។ វីដេអូឯកជន ឬកំណត់អាយុអាចត្រូវការ cookies។ រហូតដល់ 10 ការទាញយកក្នុងមួយនាទី។,tools/video,ok
+Audio file,Audio file,ឯកសារអូឌីយ៉ូ,tools/audio,ok
+"MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4","MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4","MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4",tools/audio,ok
+Up to the site-wide upload limit,Up to the site-wide upload limit,រហូតដល់កម្រិតផ្ទុកឡើងរបស់គេហទំព័រ,general,ok
+Text transcript (.txt),Text transcript (.txt),អត្ថបទចម្លង (.txt),tools/audio,ok
+AI transcription in the background,AI transcription in the background,ការបម្លែងជាអត្ថបទដោយ AI នៅផ្ទៃខាងក្រោយ,tools/image+qr,ok
+Clear speech transcribes best. Long files take longer and hold a worker slot.,Clear speech transcribes best. Long files take longer and hold a worker slot.,សំឡេងច្បាស់លាស់បម្លែងបានល្អបំផុត។ ឯកសារវែងចំណាយពេលយូរជាង និងកាន់កន្លែង worker។,tools/audio,ok
+Video file,Video file,ឯកសារវីដេអូ,tools/video,ok
+"MP4, MOV, MKV, AVI, WEBM","MP4, MOV, MKV, AVI, WEBM","MP4, MOV, MKV, AVI, WEBM",general,ok
+ZIP of PNG frames,ZIP of PNG frames,ZIP នៃរូបភាព PNG,tools/video,ok
+Background job,Background job,ការងារផ្ទៃខាងក្រោយ,jobs,ok
+Long videos produce large ZIPs. The frame rate controls how many frames are extracted.,Long videos produce large ZIPs. The frame rate controls how many frames are extracted.,វីដេអូវែងបង្កើត ZIP ធំ។ អត្រាស៊ុមគ្រប់គ្រងចំនួនស៊ុមដែលដកចេញ។,tools/video,ok
+PDF document,PDF document,ឯកសារ PDF,tools/document,ok
+PDF,PDF,PDF,tools/document,ok
+"500 MB per file, plus the site-wide request limit","500 MB per file, plus the site-wide request limit",500 MB ក្នុងមួយឯកសារ បូកនឹងកម្រិតសំណើរបស់គេហទំព័រ,general,ok
+Word document (.docx),Word document (.docx),ឯកសារ Word (.docx),tools/document,ok
+Scanned pages need OCR and may be less accurate. Complex layouts can shift slightly.,Scanned pages need OCR and may be less accurate. Complex layouts can shift slightly.,ទំព័រស្កេនត្រូវការ OCR ហើយអាចមិនសូវត្រឹមត្រូវ។ ប្លង់ស្មុគស្មាញអាចប្ដូរទីតាំងបន្តិច។,general,ok
+"2 or more images, with optional music or voice","2 or more images, with optional music or voice",រូបភាព 2 ឬច្រើន ជាមួយតន្ត្រី ឬសំឡេង (ស្រេចចិត្ត),tools/image+qr,ok
+"Images PNG, JPG, JPEG, WEBP, BMP; audio MP3, WAV, M4A, OGG, FLAC","Images PNG, JPG, JPEG, WEBP, BMP; audio MP3, WAV, M4A, OGG, FLAC","រូបភាព PNG, JPG, JPEG, WEBP, BMP; អូឌីយ៉ូ MP3, WAV, M4A, OGG, FLAC",tools/image+qr,ok
+MP4 slideshow video,MP4 slideshow video,វីដេអូស្លាយ MP4,tools/video,ok
+Images play in the order shown. Optional AI motion and voiceover add processing time.,Images play in the order shown. Optional AI motion and voiceover add processing time.,រូបភាពលេងតាមលំដាប់ដែលបង្ហាញ។ ចលនា AI និងសំឡេងបរិយាយស្រេចចិត្តបន្ថែមពេលដំណើរការ។,jobs,ok
+Text or a URL,Text or a URL,អត្ថបទ ឬ URL,general,ok
+Text — no file upload,Text — no file upload,អត្ថបទ — មិនចាំបាច់ផ្ទុកឯកសារ,general,ok
+No upload limit,No upload limit,គ្មានកម្រិតផ្ទុកឡើង,general,ok
+PNG image,PNG image,រូបភាព PNG,tools/image+qr,ok
+Instant,Instant,ភ្លាមៗ,general,ok
+Shorter content scans more reliably. Very long content produces a denser code.,Shorter content scans more reliably. Very long content produces a denser code.,មាតិកាខ្លីស្កេនបានជឿជាក់ជាង។ មាតិកាវែងខ្លាំងបង្កើតកូដក្រាស់ជាង។,general,ok
+Text,Text,អត្ថបទ,general,ok
+"Up to 5,000 characters","Up to 5,000 characters","រហូតដល់ 5,000 តួអក្សរ",general,ok
+MP3 audio,MP3 audio,អូឌីយ៉ូ MP3,tools/audio,ok
+Google Text-to-Speech handles pronunciation. Long text takes a few seconds.,Google Text-to-Speech handles pronunciation. Long text takes a few seconds.,Google Text-to-Speech គ្រប់គ្រងការបញ្ចេញសំឡេង។ អត្ថបទវែងចំណាយពេលពីរបីវិនាទី។,tools/audio,ok
+Photo,Photo,រូបថត,tools/image+qr,ok
+"PNG, JPG, JPEG, WEBP, BMP","PNG, JPG, JPEG, WEBP, BMP","PNG, JPG, JPEG, WEBP, BMP",general,ok
+PNG with a transparent background,PNG with a transparent background,PNG ដែលមានផ្ទៃខាងក្រោយថ្លា,tools/image+qr,ok
+AI processing in the background,AI processing in the background,ដំណើរការ AI នៅផ្ទៃខាងក្រោយ,jobs,ok
+A clear subject works best. Fine hair and semi-transparent edges may need a touch-up.,A clear subject works best. Fine hair and semi-transparent edges may need a touch-up.,វត្ថុច្បាស់លាស់ដំណើរការល្អបំផុត។ សក់ល្អិត និងគែមពាក់កណ្តាលថ្លាអាចត្រូវការកែបន្តិច។,general,ok
+Subject photo and a background image,Subject photo and a background image,រូបថតវត្ថុ និងរូបភាពផ្ទៃខាងក្រោយ,tools/image+qr,ok
+Composited PNG image,Composited PNG image,រូបភាព PNG ដែលបានបញ្ចូលគ្នា,tools/image+qr,ok
+Two files are required. Lighting direction helps the subject blend into the scene. Up to 10 runs per minute.,Two files are required. Lighting direction helps the subject blend into the scene. Up to 10 runs per minute.,ត្រូវការឯកសារ 2។ ទិសពន្លឺជួយឱ្យវត្ថុលាយចូលឈុត។ រហូតដល់ 10 ដងក្នុងមួយនាទី។,general,ok
+Restored image,Restored image,រូបភាពដែលបានស្តារ,tools/image+qr,ok
+"Best for mild noise, fading, and blur. It restores detail; it cannot invent missing content.","Best for mild noise, fading, and blur. It restores detail; it cannot invent missing content.",ល្អបំផុតសម្រាប់សម្លេងរំខានតិច ស្រពោន និងព្រិល។ វាស្តារព័ត៌មានលម្អិត ប៉ុន្តែមិនអាចបង្កើតមាតិកាដែលបាត់បានទេ។,general,ok
+"Video, with optional replacement audio","Video, with optional replacement audio",វីដេអូ ជាមួយអូឌីយ៉ូជំនួស (ស្រេចចិត្ត),tools/audio,ok
+"Video MP4, MOV, MKV, AVI, WEBM; audio MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4","Video MP4, MOV, MKV, AVI, WEBM; audio MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4","វីដេអូ MP4, MOV, MKV, AVI, WEBM; អូឌីយ៉ូ MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4",tools/audio,ok
+Video with audio removed or replaced,Video with audio removed or replaced,វីដេអូដែលបានលុប ឬជំនួសអូឌីយ៉ូ,tools/audio,ok
+Leave the audio field empty to mute the video. Up to 10 runs per minute.,Leave the audio field empty to mute the video. Up to 10 runs per minute.,ទុកវាលអូឌីយ៉ូឱ្យទទេដើម្បីបិទសំឡេងវីដេអូ។ អតិបរមា 10 ដងក្នុងមួយនាទី។,tools/audio,ok
+"Enhanced video, up to 1080p","Enhanced video, up to 1080p",វីដេអូដែលបានបង្កើនគុណភាព រហូតដល់ 1080p,tools/video,ok
+AI processing in the background (heavy),AI processing in the background (heavy),ដំណើរការ AI នៅផ្ទៃខាងក្រោយ (ធ្ងន់),jobs,ok
+Choose only the enhancements you need; each pass adds time. Up to 6 runs per minute.,Choose only the enhancements you need; each pass adds time. Up to 6 runs per minute.,ជ្រើសរើសតែការបង្កើនគុណភាពដែលអ្នកត្រូវការ؛ រាល់ដំណាក់កាលបន្ថែមពេល។ រហូតដល់ 6 ដងក្នុងមួយនាទី។,tools/video,ok
+"MP3, WAV, M4A, OGG, FLAC","MP3, WAV, M4A, OGG, FLAC","MP3, WAV, M4A, OGG, FLAC",tools/audio,ok
+50 MB per file,50 MB per file,50 MB ក្នុងមួយឯកសារ,general,ok
+Translated speech (MP3),Translated speech (MP3),សំឡេងបកប្រែ (MP3),tools/audio,ok
+AI transcription and translation in the background,AI transcription and translation in the background,ការបម្លែងជាអត្ថបទ និងបកប្រែដោយ AI នៅផ្ទៃខាងក្រោយ,tools/image+qr,ok
+"Up to 5,000 characters of speech per run. Translation quality depends on the source audio.","Up to 5,000 characters of speech per run. Translation quality depends on the source audio.","រហូតដល់ 5,000 តួអក្សរនៃសំឡេងនិយាយក្នុងមួយដង។ គុណភាពបកប្រែអាស្រ័យលើអូឌីយ៉ូដើម។",tools/audio,ok
+"Images, videos, text files, or PDFs","Images, videos, text files, or PDFs",រូបភាព វីដេអូ ឯកសារអត្ថបទ ឬ PDF,tools/image+qr,ok
+"Images PNG, JPG, JPEG, WEBP, BMP, GIF; video MP4, MOV, AVI, MKV; text TXT, MD, CSV, JSON; PDF","Images PNG, JPG, JPEG, WEBP, BMP, GIF; video MP4, MOV, AVI, MKV; text TXT, MD, CSV, JSON; PDF","រូបភាព PNG, JPG, JPEG, WEBP, BMP, GIF; វីដេអូ MP4, MOV, AVI, MKV; អត្ថបទ TXT, MD, CSV, JSON; PDF",tools/image+qr,ok
+One combined PDF,One combined PDF,PDF រួមមួយ,tools/document,ok
+"Files combine in the listed order. Page size, orientation, headers, footers, and page numbers are configurable. Up to 10","Files combine in the listed order. Page size, orientation, headers, footers, and page numbers are configurable. Up to 10 runs per minute.",ឯកសារបញ្ចូលគ្នាតាមលំដាប់ដែលបានរាយ។ ទំហំទំព័រ ទិស បឋមកថា បាតកថា និងលេខទំព័រអាចកំណត់បាន។ រហូតដល់ 10 ដងក្នុងមួយនាទី។,general,ok
+"Dubbed video, with optional subtitles","Dubbed video, with optional subtitles",វីដេអូបកប្រែសំឡេង ជាមួយចំណងជើងរង (ស្រេចចិត្ត),tools/video,ok
+"Dubbing replaces speech, not background audio. Subtitles are optional. Up to 6 runs per minute.","Dubbing replaces speech, not background audio. Subtitles are optional. Up to 6 runs per minute.",ការបកសំឡេងជំនួសសំឡេងនិយាយ មិនមែនអូឌីយ៉ូផ្ទៃខាងក្រោយទេ។ ចំណងជើងរងជាជម្រើស។ រហូតដល់ 6 ដងក្នុងមួយនាទី។,tools/image+qr,ok
+"Video clips, optional music, optional template","Video clips, optional music, optional template",វីដេអូខ្លី តន្ត្រី (ស្រេចចិត្ត) គំរូ (ស្រេចចិត្ត),tools/video,ok
+"Video MP4, MOV, MKV, AVI, WEBM; music MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4; template JSON","Video MP4, MOV, MKV, AVI, WEBM; music MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4; template JSON","វីដេអូ MP4, MOV, MKV, AVI, WEBM; តន្ត្រី MP3, WAV, M4A, OGG, FLAC, AAC, WMA, AIFF, ALAC, OPUS, MP4; គំរូ JSON",tools/audio,ok
+Edited video in multiple formats,Edited video in multiple formats,វីដេអូដែលបានកែក្នុងទម្រង់ច្រើន,tools/video,ok
+AI editing in the background (heavy),AI editing in the background (heavy),???????? AI ?????????????? (?????),tools/image+qr,ok
+"Trims, captions, and auto-highlights are generated automatically. Up to 4 runs per minute.","Trims, captions, and auto-highlights are generated automatically. Up to 4 runs per minute.",ការកាត់ ចំណងជើងរង និងចំណុចសំខាន់ស្វ័យប្រវត្តិត្រូវបានបង្កើតដោយស្វ័យប្រវត្តិ។ រហូតដល់ 4 ដងក្នុងមួយនាទី។,general,ok
+Paste a link,Paste a link,បិទភ្ជាប់តំណ,general,ok
+Choose video or audio,Choose video or audio,ជ្រើសវីដេអូ ឬអូឌីយ៉ូ,tools/audio,ok
+Download the file,Download the file,ទាញយកឯកសារ,tools/video,ok
+Upload audio,Upload audio,ផ្ទុកឡើងអូឌីយ៉ូ,tools/audio,ok
+Pick a language,Pick a language,ជ្រើសភាសា,general,ok
+Copy the transcript,Copy the transcript,ចម្លងអត្ថបទបម្លែង,tools/audio,ok
+Upload video,Upload video,ផ្ទុកឡើងវីដេអូ,tools/video,ok
+Set frame rate,Set frame rate,កំណត់អត្រារូបភាព,tools/video,ok
+Download ZIP,Download ZIP,ទាញយក ZIP,tools/video,ok
+Upload PDF,Upload PDF,ផ្ទុកឡើង PDF,tools/document,ok
+Convert,Convert,បម្លែង,general,ok
+Download .docx,Download .docx,ទាញយក .docx,tools/video,ok
+Add images,Add images,បន្ថែមរូបភាព,tools/image+qr,ok
+Set timing and music,Set timing and music,កំណត់ពេលវេលា និងតន្ត្រី,general,ok
+Render video,Render video,បង្កើតវីដេអូ,tools/video,ok
+Enter text or URL,Enter text or URL,បញ្ចូលអត្ថបទ ឬ URL,general,ok
+Generate,Generate,បង្កើត,general,ok
+Download PNG,Download PNG,ទាញយក PNG,tools/video,ok
+Enter text,Enter text,បញ្ចូលអត្ថបទ,general,ok
+Choose voice and speed,Choose voice and speed,ជ្រើសសំឡេង និងល្បឿន,tools/audio,ok
+Download MP3,Download MP3,ទាញយក MP3,tools/audio,ok
+Upload a photo,Upload a photo,ផ្ទុកឡើងរូបថត,tools/image+qr,ok
+Remove background,Remove background,លុបផ្ទៃខាងក្រោយ,tools/image+qr,ok
+Upload subject and background,Upload subject and background,ផ្ទុកឡើងវត្ថុ និងផ្ទៃខាងក្រោយ,tools/image+qr,ok
+Match the lighting,Match the lighting,កែពន្លឺឱ្យត្រូវគ្នា,general,ok
+Download image,Download image,ទាញយករូបភាព,tools/image+qr,ok
+Repair,Repair,ជួសជុល,general,ok
+Remove or replace audio,Remove or replace audio,លុប ឬជំនួសអូឌីយ៉ូ,tools/audio,ok
+Download video,Download video,ទាញយកវីដេអូ,tools/video,ok
+Choose enhancements,Choose enhancements,ជ្រើសការបង្កើនគុណភាព,tools/video,ok
+Choose target language,Choose target language,ជ្រើសភាសាគោលដៅ,general,ok
+Download speech,Download speech,ទាញយកសំឡេង,tools/audio,ok
+Add files,Add files,បន្ថែមឯកសារ,general,ok
+Arrange and set options,Arrange and set options,រៀបចំ និងកំណត់ជម្រើស,general,ok
+Build PDF,Build PDF,បង្កើត PDF,tools/document,ok
+Download dubbed video,Download dubbed video,ទាញយកវីដេអូបកប្រែសំឡេង,tools/video,ok
+Add clips,Add clips,បន្ថែមវីដេអូខ្លី,tools/video,ok
+Pick a style,Pick a style,ជ្រើសរចនាប័ទ្ម,general,ok
+Export video,Export video,នាំចេញវីដេអូ,tools/video,ok
+unknown,unknown,មិនស្គាល់,general,ok
+unknown; global request cap applies,unknown; global request cap applies,មិនស្គាល់; អនុវត្តកម្រិតសំណើសរុប,general,ok
+Add your input,Add your input,បញ្ចូលទិន្នន័យរបស់អ្នក,general,ok
+Run the tool,Run the tool,ដំណើរការឧបករណ៍,general,ok
+Download the result,Download the result,ទាញយកលទ្ធផល,tools/video,ok
+Overview,Overview,ទិដ្ឋភាពទូទៅ,general,ok
+Page,Page,ទំព័រ,general,ok
+Workspace dashboard,Workspace dashboard,ផ្ទាំងគ្រប់គ្រងកន្លែងធ្វើការ,workspace,ok
+All Tools,All Tools,ឧបករណ៍ទាំងអស់,general,ok
+Browse the full tool catalog,Browse the full tool catalog,រកមើលបញ្ជីឧបករណ៍ពេញលេញ,general,ok
+Active Jobs,Active Jobs,ការងារកំពុងដំណើរការ,jobs,ok
+Monitor running and queued jobs,Monitor running and queued jobs,តាមដានការងារដែលកំពុងដំណើរការ និងកំពុងរង់ចាំ,jobs,ok
+Job History,Job History,ប្រវត្តិការងារ,jobs,ok
+View completed and past jobs,View completed and past jobs,មើលការងារដែលបានបញ្ចប់ និងការងារមុនៗ,jobs,ok
+Profile,Profile,ប្រវត្តិរូប,workspace,ok
+Manage your account,Manage your account,គ្រប់គ្រងគណនីរបស់អ្នក,auth/account,ok
+Settings,Settings,ការកំណត់,workspace,ok
+Workspace preferences,Workspace preferences,ចំណូលចិត្តកន្លែងធ្វើការ,workspace,ok
+Admin Dashboard,Admin Dashboard,ផ្ទាំងគ្រប់គ្រង,workspace,ok
+Admin,Admin,អ្នកគ្រប់គ្រង,general,ok
+System overview,System overview,ទិដ្ឋភាពទូទៅប្រព័ន្ធ,general,ok
+Admin Users,Admin Users,?????????????? (Admin),general,ok
+Manage users,Manage users,គ្រប់គ្រងអ្នកប្រើប្រាស់,general,ok
+Admin Jobs,Admin Jobs,?????? (Admin),jobs,ok
+All system jobs,All system jobs,ការងារប្រព័ន្ធទាំងអស់,jobs,ok
+System Info,System Info,ព័ត៌មានប្រព័ន្ធ,general,ok
+Runtime and system details,Runtime and system details,ព័ត៌មានពេលដំណើរការ និងប្រព័ន្ធ,general,ok
+Tool,Tool,ឧបករណ៍,general,ok
+Job,Job,ការងារ,jobs,ok
+No input label,No input label,គ្មានស្លាកបញ្ចូល,general,ok
+Username and email are required.,Username and email are required.,តម្រូវឱ្យមានឈ្មោះអ្នកប្រើ និងអ៊ីមែល។,auth/account,ok
+Current password is required and must be correct.,Current password is required and must be correct.,តម្រូវឱ្យបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្ន ហើយត្រូវតែត្រឹមត្រូវ។,tools/document,ok
+Username or email already in use.,Username or email already in use.,ឈ្មោះអ្នកប្រើ ឬអ៊ីមែលត្រូវបានប្រើរួចហើយ។,auth/account,ok
+Passwords do not match.,Passwords do not match.,ពាក្យសម្ងាត់មិនត្រូវគ្នាទេ។,tools/document,ok
+SNPro - Media Processing Workspace,SNPro - Media Processing Workspace,SNPro - កន្លែងធ្វើការកែច្នៃមេឌៀ,workspace,ok
+%(count)s professional media tools in one private workspace.,%(count)s professional media tools in one private workspace.,ឧបករណ៍មេឌៀអាជីពចំនួន %(count)s នៅក្នុងកន្លែងធ្វើការឯកជនតែមួយ។,workspace,ok
+"Process video, audio, images, and documents in one premium workspace.","Process video, audio, images, and documents in one premium workspace.",ដំណើរការវីដេអូ អូឌីយ៉ូ រូបភាព និងឯកសារ ក្នុងកន្លែងធ្វើការពិសេសតែមួយ។,workspace,ok
+Skip to main content,Skip to main content,រំលងទៅមាតិកាចម្បង,general,ok
+Sidebar navigation,Sidebar navigation,ការរុករករបារចំហៀង,general,ok
+SNPro home,SNPro home,ទំព័រដើម SNPro,general,ok
+Close navigation,Close navigation,បិទការរុករក,general,ok
+WORKSPACE,WORKSPACE,កន្លែងធ្វើការ,workspace,ok
+Home,Home,ទំព័រដើម,general,ok
+ACTIVITY,ACTIVITY,សកម្មភាព,general,ok
+ACCOUNT,ACCOUNT,គណនី,auth/account,ok
+ADMIN,ADMIN,អ្នកគ្រប់គ្រង,general,ok
+Dashboard,Dashboard,ផ្ទាំងគ្រប់គ្រង,workspace,ok
+Users,Users,អ្នកប្រើប្រាស់,general,ok
+Jobs,Jobs,ការងារ,jobs,ok
+Personal workspace,Personal workspace,កន្លែងធ្វើការផ្ទាល់ខ្លួន,workspace,ok
+Sign out,Sign out,ចាកចេញ,general,ok
+Sign in to run tools and track jobs.,Sign in to run tools and track jobs.,ចូលគណនីដើម្បីប្រើឧបករណ៍ និងតាមដានការងារ។,jobs,ok
+Sign in,Sign in,ចូលគណនី,auth/account,ok
+Open search (Ctrl+K),Open search (Ctrl+K),បើកការស្វែងរក (Ctrl+K),general,ok
+"Search tools, jobs, pages...","Search tools, jobs, pages...",ស្វែងរកឧបករណ៍ ការងារ ទំព័រ...,jobs,ok
+Language,Language,ភាសា,general,ok
+Toggle theme,Toggle theme,ប្តូររចនាប័ទ្ម,general,ok
+User menu,User menu,ម៉ឺនុយអ្នកប្រើ,general,ok
+Create account,Create account,បង្កើតគណនី,auth/account,ok
+Back to top,Back to top,ត្រឡប់ទៅខាងលើ,general,ok
+%(count)s media tools in one private workspace.,%(count)s media tools in one private workspace.,ឧបករណ៍មេឌៀចំនួន %(count)s នៅក្នុងកន្លែងធ្វើការឯកជនតែមួយ។,workspace,ok
+All rights reserved.,All rights reserved.,រក្សាសិទ្ធិគ្រប់យ៉ាង។,general,ok
+Links,Links,តំណភ្ជាប់,general,ok
+About,About,អំពី,workspace,ok
+Contact,Contact,ទំនាក់ទំនង,general,ok
+Terms,Terms,លក្ខខណ្ឌ,general,ok
+Privacy,Privacy,ឯកជនភាព,general,ok
+Status,Status,ស្ថានភាព,general,ok
+Health check,Health check,ពិនិត្យសុខភាព,general,ok
+Search,Search,ស្វែងរក,general,ok
+Search results,Search results,លទ្ធផលស្វែងរក,general,ok
+"Type to search tools, pages, and your jobs.","Type to search tools, pages, and your jobs.",វាយដើម្បីស្វែងរកឧបករណ៍ ទំព័រ និងការងាររបស់អ្នក។,jobs,ok
+navigate,navigate,រុករក,general,ok
+open,open,បើក,general,ok
+close,close,បិទ,general,ok
+"No results found. Try a tool name, job, or page.","No results found. Try a tool name, job, or page.",រកមិនឃើញលទ្ធផល។ សូមសាកល្បងឈ្មោះឧបករណ៍ ការងារ ឬទំព័រ។,jobs,ok
+Showing %(shown)s of %(total)s tools,Showing %(shown)s of %(total)s tools,បង្ហាញ %(shown)s ក្នុងចំណោម %(total)s ឧបករណ៍,general,ok
+Showing top %(shown)s of %(total)s tools,Showing top %(shown)s of %(total)s tools,បង្ហាញ %(shown)s ឧបករណ៍ដំបូងក្នុងចំណោម %(total)s,general,ok
+Clear search and filters,Clear search and filters,សម្អាតការស្វែងរក និងតម្រង,general,ok
+Show top 8,Show top 8,បង្ហាញ 8 ដំបូង,general,ok
+Show all tools,Show all tools,បង្ហាញឧបករណ៍ទាំងអស់,general,ok
+No tools match your search.,No tools match your search.,គ្មានឧបករណ៍ដែលត្រូវនឹងការស្វែងរករបស់អ្នកទេ។,general,ok
+Choose a file,Choose a file,ជ្រើសឯកសារ,general,ok
+Choose files,Choose files,ជ្រើសឯកសារ,general,ok
+Upload cap: %(size)s per request.,Upload cap: %(size)s per request.,កម្រិតផ្ទុកឡើង៖ %(size)s ក្នុងមួយសំណើ។,general,ok
+Add some text first.,Add some text first.,សូមបញ្ចូលអត្ថបទជាមុនសិន។,general,ok
+Text is too long for on-device AI (max %(max)s characters).,Text is too long for on-device AI (max %(max)s characters).,អត្ថបទវែងពេកសម្រាប់ AI នៅលើឧបករណ៍ (អតិបរមា %(max)s តួអក្សរ)។,general,ok
+Working on-device.,Working on-device.,កំពុងដំណើរការនៅលើឧបករណ៍។,general,ok
+Preparing on-device model.,Preparing on-device model.,កំពុងរៀបចំម៉ូដែលនៅលើឧបករណ៍។,general,ok
+Preparing on-device model. %(pct)s%%,Preparing on-device model. %(pct)s%%,កំពុងរៀបចំម៉ូដែលនៅលើឧបករណ៍។ %(pct)s%%,general,ok
+Done ? on your device,Done ? on your device,??????? ? ??????????????????,general,ok
+On-device AI is unavailable right now.,On-device AI is unavailable right now.,AI នៅលើឧបករណ៍មិនអាចប្រើបានទេនៅពេលនេះ។,general,ok
+Reverted.,Reverted.,បានត្រឡប់វិញ។,general,ok
+Connection lost. Retrying...,Connection lost. Retrying...,បាត់ការតភ្ជាប់។ កំពុងព្យាយាមម្តងទៀត...,general,ok
+Job completed.,Job completed.,ការងារបានបញ្ចប់។,jobs,ok
+Job failed.,Job failed.,ការងារបរាជ័យ។,jobs,ok
+Job cancelled.,Job cancelled.,ការងារត្រូវបានបោះបង់។,jobs,ok
+Cancelling...,Cancelling...,កំពុងបោះបង់...,jobs,ok
+Cancel this job?,Cancel this job?,បោះបង់ការងារនេះ?,jobs,ok
+Delete this job permanently?,Delete this job permanently?,លុបការងារនេះជាអចិន្ត្រៃយ៍?,jobs,ok
+Copied!,Copied!,បានចម្លង!,general,ok
+Copy failed,Copy failed,ការចម្លងបរាជ័យ,jobs,ok
+Loading...,Loading...,កំពុងផ្ទុក...,general,ok
+Queued,Queued,កំពុងរង់ចាំ,jobs,ok
+Processing,Processing,កំពុងដំណើរការ,jobs,ok
+Completed,Completed,បានបញ្ចប់,jobs,ok
+Failed,Failed,បរាជ័យ,jobs,ok
+Cancelled,Cancelled,បានបោះបង់,jobs,ok
+Forgot password,Forgot password,ភ្លេចពាក្យសម្ងាត់,tools/document,ok
+SNPro,SNPro,SNPro,general,ok
+SNPro Workspace,SNPro Workspace,កន្លែងធ្វើការ SNPro,workspace,ok
+Reset your password,Reset your password,កំណត់ពាក្យសម្ងាត់របស់អ្នកឡើងវិញ,tools/document,ok
+Enter your email address and we will send a reset link if an account exists.,Enter your email address and we will send a reset link if an account exists.,បញ្ចូលអាសយដ្ឋានអ៊ីមែលរបស់អ្នក ហើយយើងនឹងផ្ញើតំណកំណត់ឡើងវិញ ប្រសិនបើមានគណនី។,auth/account,ok
+you@example.com,you@example.com,you@example.com,general,ok
+Remembered your password?,Remembered your password?,ចាំពាក្យសម្ងាត់បានវិញ?,tools/document,ok
+Back to sign in,Back to sign in,ត្រឡប់ទៅការចូល,auth/account,ok
+Welcome back,Welcome back,សូមស្វាគមន៍ការត្រឡប់មកវិញ,general,ok
+"Sign in to access your tools, jobs, and results.","Sign in to access your tools, jobs, and results.",ចូលដើម្បីប្រើឧបករណ៍ ការងារ និងលទ្ធផលរបស់អ្នក។,jobs,ok
+Username or email,Username or email,????????????? ???????,auth/account,ok
+Forgot password?,Forgot password?,ភ្លេចពាក្យសម្ងាត់?,tools/document,ok
+Enter your password,Enter your password,បញ្ចូលពាក្យសម្ងាត់របស់អ្នក,tools/document,ok
+Show password,Show password,បង្ហាញពាក្យសម្ងាត់,tools/document,ok
+or,or,ឬ,general,ok
+Sign in with Google,Sign in with Google,ចូលដោយប្រើ Google,auth/account,ok
+Google sign-in is not configured,Google sign-in is not configured,ការចូលដោយ Google មិនទាន់ត្រូវបានកំណត់,general,ok
+Google sign-in unavailable,Google sign-in unavailable,ការចូលដោយ Google មិនអាចប្រើបាន,general,ok
+Google sign-in is not configured in this environment.,Google sign-in is not configured in this environment.,ការចូលដោយ Google មិនទាន់ត្រូវបានកំណត់ក្នុងបរិយាកាសនេះទេ។,general,ok
+No account yet?,No account yet?,មិនទាន់មានគណនី?,auth/account,ok
+Create one,Create one,បង្កើតមួយ,general,ok
+Create your account,Create your account,បង្កើតគណនីរបស់អ្នក,auth/account,ok
+"Get a private workspace for your media tools, jobs, and results.","Get a private workspace for your media tools, jobs, and results.",ទទួលបានកន្លែងធ្វើការឯកជនសម្រាប់ឧបករណ៍មេឌៀ ការងារ និងលទ្ធផលរបស់អ្នក។,workspace,ok
+Choose a username,Choose a username,ជ្រើសឈ្មោះអ្នកប្រើ,general,ok
+Create a strong password,Create a strong password,បង្កើតពាក្យសម្ងាត់ខ្លាំង,tools/document,ok
+"At least 8 characters, with uppercase, lowercase, number, and symbol.","At least 8 characters, with uppercase, lowercase, number, and symbol.",យ៉ាងហោចណាស់ 8 តួអក្សរ មានអក្សរធំ អក្សរតូច លេខ និងសញ្ញា។,general,ok
+Repeat your password,Repeat your password,វាយពាក្យសម្ងាត់ម្តងទៀត,tools/document,ok
+Show confirm password,Show confirm password,បង្ហាញពាក្យសម្ងាត់បញ្ជាក់,tools/document,ok
+Continue with Google,Continue with Google,បន្តដោយប្រើ Google,general,ok
+Already have an account?,Already have an account?,មានគណនីរួចហើយ?,auth/account,ok
+Set new password,Set new password,កំណត់ពាក្យសម្ងាត់ថ្មី,tools/document,ok
+Choose a new password,Choose a new password,ជ្រើសពាក្យសម្ងាត់ថ្មី,tools/document,ok
+Enter and confirm your new password.,Enter and confirm your new password.,បញ្ចូល និងបញ្ជាក់ពាក្យសម្ងាត់ថ្មីរបស់អ្នក។,tools/document,ok
+New password,New password,ពាក្យសម្ងាត់ថ្មី,tools/document,ok
+Confirm new password,Confirm new password,បញ្ជាក់ពាក្យសម្ងាត់ថ្មី,tools/document,ok
+Error %(code)s,Error %(code)s,កំហុស %(code)s,general,ok
+Go to workspace,Go to workspace,ទៅកន្លែងធ្វើការ,workspace,ok
+Go to home,Go to home,ទៅទំព័រដើម,general,ok
+Browse tools,Browse tools,រកមើលឧបករណ៍,general,ok
+Learn more,Learn more,ស្វែងយល់បន្ថែម,general,ok
+Job history,Job history,ប្រវត្តិការងារ,jobs,ok
+About SNPro,About SNPro,អំពី SNPro,workspace,ok
+A practical workspace for media jobs,A practical workspace for media jobs,កន្លែងធ្វើការជាក់ស្តែងសម្រាប់ការងារមេឌៀ,workspace,ok
+"SNPro brings video, audio, image, document, and QR tools into one private account — so you can upload, process, track jo","SNPro brings video, audio, image, document, and QR tools into one private account — so you can upload, process, track jobs, and download results in one place.",SNPro រួមបញ្ចូលឧបករណ៍វីដេអូ អូឌីយ៉ូ រូបភាព ឯកសារ និង QR ទៅក្នុងគណនីឯកជនតែមួយ — ដូច្នេះអ្នកអាចផ្ទុកឡើង ដំណើរការ តាមដានការងារ និងទាញយកលទ្ធផលនៅកន្លែងតែមួយ។,jobs,ok
+Open Dashboard,Open Dashboard,បើកផ្ទាំងគ្រប់គ្រង,workspace,ok
+"16 tools, one workspace","16 tools, one workspace",ឧបករណ៍ 16 ក្នុងកន្លែងធ្វើការតែមួយ,workspace,ok
+"Video, audio, image, document, and QR workflows are organized in one consistent interface.","Video, audio, image, document, and QR workflows are organized in one consistent interface.",លំហូរការងារវីដេអូ អូឌីយ៉ូ រូបភាព ឯកសារ និង QR ត្រូវបានរៀបចំនៅក្នុងចំណុចប្រទាក់តែមួយដែលស្របគ្នា។,tools/image+qr,ok
+Private by account,Private by account,ឯកជនតាមគណនី,auth/account,ok
+Files and job results are scoped to your account. Access controls protect job resources.,Files and job results are scoped to your account. Access controls protect job resources.,ឯកសារ និងលទ្ធផលការងារត្រូវបានកំណត់សម្រាប់គណនីរបស់អ្នក។ ការគ្រប់គ្រងការចូលប្រើការពារធនធានការងារ។,jobs,ok
+Track real jobs,Track real jobs,តាមដានការងារពិតប្រាកដ,jobs,ok
+"Background jobs show real status, progress updates, and results when processing completes.","Background jobs show real status, progress updates, and results when processing completes.",ការងារផ្ទៃខាងក្រោយបង្ហាញស្ថានភាពពិត វឌ្ឍនភាព និងលទ្ធផលនៅពេលដំណើរការបញ្ចប់។,jobs,ok
+What's inside,What's inside,មានអ្វីខ្លះនៅខាងក្នុង,general,ok
+Ready to start?,Ready to start?,រួចរាល់ចាប់ផ្តើមហើយឬនៅ?,general,ok
+Create an account or sign in to access your workspace.,Create an account or sign in to access your workspace.,បង្កើតគណនី ឬចូលគណនីដើម្បីប្រើកន្លែងធ្វើការរបស់អ្នក។,workspace,ok
+Go to Dashboard,Go to Dashboard,ទៅផ្ទាំងគ្រប់គ្រង,workspace,ok
+SNPro Media Processing Workspace,SNPro Media Processing Workspace,កន្លែងធ្វើការដំណើរការមេឌៀ SNPro,workspace,ok
+"Process, enhance, and manage your media files in one private workspace.","Process, enhance, and manage your media files in one private workspace.",???????? ???????????? ?????????????????????????????????????????????????????????,workspace,ok
+Explore Tools,Explore Tools,?????????????,general,ok
+Available Tools,Available Tools,????????????,general,ok
+Completed Today,Completed Today,????????????????,jobs,ok
+Needs Attention,Needs Attention,?????????????????????????,general,ok
+Tool Catalog,Tool Catalog,???????????,general,ok
+Quickly find and launch the tool you need.,Quickly find and launch the tool you need.,??????? ?????????????????????????????????????????????,general,ok
+Tool categories,Tool categories,????????????,general,ok
+Search tools...,Search tools...,?????????????...,general,ok
+Search tools,Search tools,?????????????,general,ok
+View All Tools,View All Tools,????????????????,general,ok
+Your current processing tasks.,Your current processing tasks.,????????????????????????????????????,jobs,ok
+Open active jobs,Open active jobs,??????????????????????,jobs,ok
+View all,View all,??????????,general,ok
+Could not refresh job status.,Could not refresh job status.,?????????????????????????????????????,jobs,ok
+Retry,Retry,??????????????,general,ok
+Get help with your SNPro workspace and account.,Get help with your SNPro workspace and account.,ទទួលជំនួយសម្រាប់កន្លែងធ្វើការ និងគណនី SNPro របស់អ្នក។,workspace,ok
+Important information about using SNPro.,Important information about using SNPro.,ព័ត៌មានសំខាន់អំពីការប្រើប្រាស់ SNPro។,workspace,ok
+Information about SNPro.,Information about SNPro.,ព័ត៌មានអំពី SNPro។,workspace,ok
+Workspace support,Workspace support,ជំនួយកន្លែងធ្វើការ,workspace,ok
+"For account or workspace help, open Settings while signed in.","For account or workspace help, open Settings while signed in.",សម្រាប់ជំនួយគណនី ឬកន្លែងធ្វើការ សូមបើកការកំណត់ខណៈពេលចូលគណនី។,workspace,ok
+Open Settings,Open Settings,បើកការកំណត់,workspace,ok
+Sign in to access your account settings and workspace support options.,Sign in to access your account settings and workspace support options.,ចូលគណនីដើម្បីចូលប្រើការកំណត់គណនី និងជម្រើសជំនួយកន្លែងធ្វើការ។,workspace,ok
+Placeholder content.,Placeholder content.,មាតិកាបណ្តោះអាសន្ន។,general,ok
+This page is a layout placeholder. Final content must be provided and reviewed before publication.,This page is a layout placeholder. Final content must be provided and reviewed before publication.,ទំព័រនេះជាកន្លែងដាក់បណ្តោះអាសន្ន។ មាតិកាចុងក្រោយត្រូវតែផ្តល់ និងពិនិត្យមុនពេលផ្សព្វផ្សាយ។,general,ok
+Back to home,Back to home,ត្រឡប់ទៅទំព័រដើម,general,ok
+Account,Account,គណនី,auth/account,ok
+Manage your account details and password. Changes require your current password.,Manage your account details and password. Changes require your current password.,គ្រប់គ្រងព័ត៌មានលម្អិតគណនី និងពាក្យសម្ងាត់របស់អ្នក។ ការផ្លាស់ប្តូរតម្រូវឱ្យមានពាក្យសម្ងាត់បច្ចុប្បន្ន។,tools/document,ok
+Account summary,Account summary,សង្ខេបគណនី,auth/account,ok
+Full name,Full name,ឈ្មោះពេញ,general,ok
+Not set,Not set,មិនទាន់កំណត់,general,ok
+Email verified,Email verified,បានផ្ទៀងផ្ទាត់អ៊ីមែល,auth/account,ok
+Yes,Yes,បាទ/ចាស,general,ok
+No,No,ទេ,general,ok
+Account type,Account type,ប្រភេទគណនី,auth/account,ok
+Standard,Standard,ស្តង់ដារ,general,ok
+Registered,Registered,បានចុះឈ្មោះ,auth/account,ok
+Last login,Last login,ការចូលចុងក្រោយ,auth/account,ok
+Read-only summary. Use the form to update supported fields.,Read-only summary. Use the form to update supported fields.,សង្ខេបសម្រាប់អានតែប៉ុណ្ណោះ។ ប្រើទម្រង់ដើម្បីធ្វើបច្ចុប្បន្នភាពវាលដែលគាំទ្រ។,general,ok
+Edit profile,Edit profile,កែប្រវត្តិរូប,workspace,ok
+Username and email are editable. Current password is required for any profile save.,Username and email are editable. Current password is required for any profile save.,ឈ្មោះអ្នកប្រើ និងអ៊ីមែលអាចកែបាន។ តម្រូវឱ្យមានពាក្យសម្ងាត់បច្ចុប្បន្នសម្រាប់ការរក្សាទុកប្រវត្តិរូបណាមួយ។,workspace,ok
+Change password,Change password,ប្តូរពាក្យសម្ងាត់,tools/document,ok
+(optional),(optional),(ស្រេចចិត្ត),general,ok
+Leave new password blank to keep your current password.,Leave new password blank to keep your current password.,ទុកពាក្យសម្ងាត់ថ្មីឱ្យនៅទទេដើម្បីរក្សាពាក្យសម្ងាត់បច្ចុប្បន្ន។,tools/document,ok
+Current password,Current password,ពាក្យសម្ងាត់បច្ចុប្បន្ន,tools/document,ok
+Show current password,Show current password,បង្ហាញពាក្យសម្ងាត់បច្ចុប្បន្ន,tools/document,ok
+Required to confirm any profile change.,Required to confirm any profile change.,តម្រូវឱ្យបញ្ជាក់សម្រាប់ការផ្លាស់ប្តូរប្រវត្តិរូបណាមួយ។,workspace,ok
+Show new password,Show new password,បង្ហាញពាក្យសម្ងាត់ថ្មី,tools/document,ok
+Save changes,Save changes,រក្សាទុកការផ្លាស់ប្តូរ,general,ok
+Workspace,Workspace,?????????????,workspace,ok
+"Choose a tool, upload your file, and get a result. %(count)s tools available across video, audio, image, document, and A","Choose a tool, upload your file, and get a result. %(count)s tools available across video, audio, image, document, and AI workflows.",??????????? ?????????????????? ????????????????? ????????? %(count)s ?????????? ??????? ?????? ????? ?????????????? AI?,tools/image+qr,ok
+Active jobs,Active jobs,???????????????????,jobs,ok
+History,History,????????,jobs,ok
+Find the right tool,Find the right tool,??????????????????????????,general,ok
+"Search by name or purpose, then filter by category.","Search by name or purpose, then filter by category.",??????????????? ???????? ???????????????????????,general,ok
+%(count)s tools,%(count)s tools,%(count)s ??????,general,ok
+Category filters,Category filters,???????????,general,ok
+All,All,ទាំងអស់,general,ok
+Clear,Clear,??????,general,ok
+Start tool,Start tool,???????????????,general,ok
+No matching tools,No matching tools,???????????????????????,general,ok
+"Try a different name, category, or clear your filters.","Try a different name, category, or clear your filters.",??????????????? ??????????? ?????????????????????,general,ok
+Clear filters,Clear filters,???????????,general,ok
+Manage appearance and account access. Only settings supported by this workspace are shown.,Manage appearance and account access. Only settings supported by this workspace are shown.,គ្រប់គ្រងរូបរាង និងការចូលប្រើគណនី។ មានតែការកំណត់ដែលកន្លែងធ្វើការនេះគាំទ្រត្រូវបានបង្ហាញ។,workspace,ok
+Choose the interface language. Your choice is saved to your account.,Choose the interface language. Your choice is saved to your account.,ជ្រើសរើសភាសាចំណុចប្រទាក់។ ជម្រើសរបស់អ្នកនឹងត្រូវរក្សាទុកក្នុងគណនីរបស់អ្នក។,auth/account,ok
+Applies to the whole workspace.,Applies to the whole workspace.,អនុវត្តចំពោះកន្លែងធ្វើការទាំងមូល។,workspace,ok
+Appearance,Appearance,រូបរាង,general,ok
+Theme preference is saved on this device using the existing workspace theme setting.,Theme preference is saved on this device using the existing workspace theme setting.,ចំណូលចិត្តស្បែកត្រូវបានរក្សាទុកនៅលើឧបករណ៍នេះដោយប្រើការកំណត់ស្បែកកន្លែងធ្វើការដែលមានស្រាប់។,workspace,ok
+Toggle light or dark theme,Toggle light or dark theme,ប្តូររចនាប័ទ្មភ្លឺ ឬងងឹត,general,ok
+Use system default theme,Use system default theme,ប្រើរចនាប័ទ្មលំនាំដើមប្រព័ន្ធ,general,ok
+Use system default,Use system default,ប្រើលំនាំដើមប្រព័ន្ធ,general,ok
+Applies to the current browser/device.,Applies to the current browser/device.,អនុវត្តចំពោះកម្មវិធីរុករក/ឧបករណ៍បច្ចុប្បន្ន។,general,ok
+Account security,Account security,សុវត្ថិភាពគណនី,auth/account,ok
+Password changes are handled on Profile. Current password is required and the form is CSRF-protected.,Password changes are handled on Profile. Current password is required and the form is CSRF-protected.,ការផ្លាស់ប្តូរពាក្យសម្ងាត់ត្រូវបានគ្រប់គ្រងនៅលើទំព័រប្រវត្តិរូប។ តម្រូវឱ្យមានពាក្យសម្ងាត់បច្ចុប្បន្ន ហើយទម្រង់ត្រូវបានការពារដោយ CSRF។,workspace,ok
+Manage password,Manage password,គ្រប់គ្រងពាក្យសម្ងាត់,tools/document,ok
+"Update your username, email, or password from your profile page.","Update your username, email, or password from your profile page.",ធ្វើបច្ចុប្បន្នភាពឈ្មោះអ្នកប្រើ អ៊ីមែល ឬពាក្យសម្ងាត់ពីទំព័រប្រវត្តិរូបរបស់អ្នក។,workspace,ok
+Open profile,Open profile,បើកប្រវត្តិរូប,workspace,ok
+Activity,Activity,????????,general,ok
+Review job history and download completed results.,Review job history and download completed results.,ពិនិត្យប្រវត្តិការងារ និងទាញយកលទ្ធផលដែលបានបញ្ចប់។,jobs,ok
+View history,View history,មើលប្រវត្តិ,jobs,ok
+Support,Support,ជំនួយ,general,ok
+Get help or contact the team.,Get help or contact the team.,ទទួលជំនួយ ឬទាក់ទងក្រុមការងារ។,general,ok
+Contact support,Contact support,ទាក់ទងផ្នែកជំនួយ,general,ok
+Signed in as %(username)s,Signed in as %(username)s,បានចូលជា %(username)s,general,ok
+Tools,Tools,ឧបករណ៍,general,ok
+AI-assisted,AI-assisted,មានជំនួយ AI,general,ok
+Tool summary,Tool summary,សង្ខេបឧបករណ៍,general,ok
+Your input,Your input,ទិន្នន័យបញ្ចូលរបស់អ្នក,general,ok
+Result file,Result file,ឯកសារលទ្ធផល,general,ok
+Private to your account,Private to your account,ឯកជនសម្រាប់គណនីរបស់អ្នក,auth/account,ok
+Jump to tool configuration,Jump to tool configuration,លោតទៅការកំណត់ឧបករណ៍,general,ok
+Configure,Configure,កំណត់រចនាសម្ព័ន្ធ,general,ok
+Workflow,Workflow,លំហូរការងារ,general,ok
+"Runs in the background - follow it live on the job page, even if you close this tab.","Runs in the background - follow it live on the job page, even if you close this tab.",ដំណើរការនៅផ្ទៃខាងក្រោយ — តាមដានផ្ទាល់នៅទំព័រការងារ ទោះបីអ្នកបិទផ្ទាំងនេះក៏ដោយ។,jobs,ok
+Submission summary,Submission summary,សង្ខេបការដាក់ស្នើ,general,ok
+Files stay private to your account. Nothing is shared publicly.,Files stay private to your account. Nothing is shared publicly.,ឯកសារនៅតែឯកជនសម្រាប់គណនីរបស់អ្នក។ គ្មានអ្វីត្រូវបានចែករំលែកជាសាធារណៈទេ។,auth/account,ok
+"Review your input and settings, then run the job. You can track progress on the job page.","Review your input and settings, then run the job. You can track progress on the job page.",ពិនិត្យមើលការបញ្ចូល និងការកំណត់របស់អ្នក រួចដំណើរការការងារ។ អ្នកអាចតាមដានវឌ្ឍនភាពនៅទំព័រការងារ។,workspace,ok
+Shortcut: Ctrl+Enter,Shortcut: Ctrl+Enter,ផ្លូវកាត់៖ Ctrl+Enter,general,ok
+Run tool,Run tool,ដំណើរការឧបករណ៍,general,ok
+Tool guidance,Tool guidance,ការណែនាំឧបករណ៍,general,ok
+At a glance,At a glance,មើលភ្លាមៗ,general,ok
+Input,Input,ទិន្នន័យបញ្ចូល,general,ok
+See the form,See the form,មើលទម្រង់,general,ok
+Output,Output,លទ្ធផល,general,ok
+Runs,Runs,របៀបដំណើរការ,general,ok
+Limits,Limits,កម្រិត,general,ok
+Global request cap applies,Global request cap applies,អនុវត្តកម្រិតសំណើសរុប,general,ok
+How it works,How it works,របៀបដំណើរការ,general,ok
+"Add your input, run the tool, then download the result from the job page.","Add your input, run the tool, then download the result from the job page.",បញ្ចូលទិន្នន័យរបស់អ្នក ដំណើរការឧបករណ៍ បន្ទាប់មកទាញយកលទ្ធផលពីទំព័រការងារ។,jobs,ok
+Supported formats,Supported formats,ទម្រង់ដែលគាំទ្រ,general,ok
+Input:,Input:,ទិន្នន័យបញ្ចូល៖,general,ok
+Formats:,Formats:,ទម្រង់៖,general,ok
+See the upload control for accepted types.,See the upload control for accepted types.,សូមមើលការគ្រប់គ្រងផ្ទុកឡើងសម្រាប់ប្រភេទដែលទទួលយក។,general,ok
+Tips & limits,Tips & limits,គន្លឹះ និងកម្រិត,general,ok
+"Use a clear, well-formed file for the best result. Unsupported files are rejected.","Use a clear, well-formed file for the best result. Unsupported files are rejected.",ប្រើឯកសារច្បាស់លាស់ និងមានទម្រង់ត្រឹមត្រូវសម្រាប់លទ្ធផលល្អបំផុត។ ឯកសារដែលមិនគាំទ្រនឹងត្រូវបានបដិសេធ។,general,ok
+Need a hand?,Need a hand?,ត្រូវការជំនួយ?,general,ok
+"Every run is saved as a job. Track progress, retry, or download past results.","Every run is saved as a job. Track progress, retry, or download past results.",រាល់ការដំណើរការត្រូវបានរក្សាទុកជាការងារ។ តាមដានវឌ្ឍនភាព ព្យាយាមម្តងទៀត ឬទាញយកលទ្ធផលចាស់ៗ។,jobs,ok
+View my jobs,View my jobs,មើលការងាររបស់ខ្ញុំ,jobs,ok
+Recent runs,Recent runs,ការដំណើរការថ្មីៗ,general,ok
+"Track real processing status, review jobs that need attention, and open results when they are ready.","Track real processing status, review jobs that need attention, and open results when they are ready.",តាមដានស្ថានភាពដំណើរការពិត ពិនិត្យការងារដែលត្រូវការចំណាំ និងបើកលទ្ធផលនៅពេលរួចរាល់។,jobs,ok
+New job,New job,ការងារថ្មី,jobs,ok
+Job summary,Job summary,សង្ខេបការងារ,jobs,ok
+Active,Active,កំពុងដំណើរការ,general,ok
+Queued or processing,Queued or processing,កំពុងរង់ចាំ ឬកំពុងដំណើរការ,jobs,ok
+Needs attention,Needs attention,ត្រូវការចំណាំ,general,ok
+Failed jobs to review,Failed jobs to review,ការងារបរាជ័យដែលត្រូវពិនិត្យ,jobs,ok
+Successful results,Successful results,លទ្ធផលជោគជ័យ,general,ok
+Cancelled jobs (see full history),Cancelled jobs (see full history),ការងារបានបោះបង់ (មើលប្រវត្តិពេញ),jobs,ok
+Showing %(count)s jobs.,Showing %(count)s jobs.,បង្ហាញការងារ %(count)s។,jobs,ok
+Job filter,Job filter,តម្រងការងារ,jobs,ok
+Updated,Updated,បានធ្វើបច្ចុប្បន្នភាព,general,ok
+Progress,Progress,វឌ្ឍនភាព,general,ok
+Action,Action,សកម្មភាព,general,ok
+Job #%(id)s,Job #%(id)s,ការងារ #%(id)s,jobs,ok
+Open result,Open result,បើកលទ្ធផល,general,ok
+Track,Track,តាមដាន,general,ok
+No active jobs,No active jobs,គ្មានការងារកំពុងដំណើរការ,jobs,ok
+Nothing here right now,Nothing here right now,មិនមានអ្វីនៅទីនេះទេឥឡូវនេះ,general,ok
+Start a tool and live progress will appear here.,Start a tool and live progress will appear here.,ចាប់ផ្តើមឧបករណ៍មួយ ហើយវឌ្ឍនភាពផ្ទាល់នឹងបង្ហាញនៅទីនេះ។,general,ok
+Try another filter or start a new job.,Try another filter or start a new job.,សាកល្បងតម្រងផ្សេង ឬចាប់ផ្តើមការងារថ្មី។,jobs,ok
+Remove / Replace Video Audio,Remove / Replace Video Audio,លុប / ជំនួសអូឌីយ៉ូវីដេអូ,tools/audio,ok
+"Strip a video's original audio track, or swap it out for your own MP3/WAV.","Strip a video's original audio track, or swap it out for your own MP3/WAV.",ដកបទអូឌីយ៉ូដើមរបស់វីដេអូចេញ ឬជំនួសដោយ MP3/WAV របស់អ្នក។,tools/audio,ok
+"Drag a video here, or","Drag a video here, or",អូសវីដេអូមកទីនេះ ឬ,tools/video,ok
+browse,browse,រកមើល,general,ok
+Replacement audio (optional),Replacement audio (optional),អូឌីយ៉ូជំនួស (ស្រេចចិត្ត),tools/audio,ok
+"Drag an mp3/wav here, or","Drag an mp3/wav here, or",អូស mp3/wav មកទីនេះ ឬ,tools/audio,ok
+".mp3, .wav, .m4a, .ogg, .flac — leave empty to just remove audio",".mp3, .wav, .m4a, .ogg, .flac — leave empty to just remove audio",".mp3, .wav, .m4a, .ogg, .flac — ទុកទទេដើម្បីលុបអូឌីយ៉ូចោល",tools/audio,ok
+Process video,Process video,ដំណើរការវីដេអូ,tools/video,ok
+We load your video and extract its audio track.,We load your video and extract its audio track.,យើងផ្ទុកវីដេអូរបស់អ្នក ហើយដកបទអូឌីយ៉ូចេញ។,tools/audio,ok
+"If you provided a replacement, we attach it.","If you provided a replacement, we attach it.",ប្រសិនបើអ្នកបានផ្តល់អូឌីយ៉ូជំនួស យើងនឹងភ្ជាប់វា។,general,ok
+"If not, we output a silent video.","If not, we output a silent video.",បើមិនដូច្នោះទេ យើងនឹងបង្កើតវីដេអូគ្មានសំឡេង។,tools/video,ok
+You get a new MP4 with the audio modified.,You get a new MP4 with the audio modified.,អ្នកនឹងទទួលបាន MP4 ថ្មីដែលបានកែអូឌីយ៉ូ។,tools/audio,ok
+Remove unwanted background music or add professional narration.,Remove unwanted background music or add professional narration.,លុបតន្ត្រីផ្ទៃខាងក្រោយដែលមិនចង់បាន ឬបន្ថែមសំឡេងបរិយាយជំនាញ។,tools/image+qr,ok
+Automated Video Editing Pipeline,Automated Video Editing Pipeline,បំពង់កែវីដេអូស្វ័យប្រវត្តិ,tools/video,ok
+"Turn raw footage into a polished, ready-to-publish video — trimmed, transitioned, captioned, and exported in the formats","Turn raw footage into a polished, ready-to-publish video — trimmed, transitioned, captioned, and exported in the formats you need.",បម្លែងវីដេអូឆៅទៅជាវីដេអូរួចរាល់សម្រាប់ផ្សព្វផ្សាយ — កាត់ បន្ថែមការផ្លាស់ប្តូរ ចំណងជើងរង និងនាំចេញតាមទម្រង់ដែលអ្នកត្រូវការ។,tools/video,ok
+Video clips,Video clips,វីដេអូខ្លី,tools/video,ok
+"Drag video clips here, or","Drag video clips here, or",អូសវីដេអូខ្លីមកទីនេះ ឬ,tools/video,ok
+multiple clips are concatenated in order,multiple clips are concatenated in order,វីដេអូខ្លីច្រើននឹងត្រូវបានបញ្ចូលគ្នាតាមលំដាប់,tools/video,ok
+Background music,Background music,តន្ត្រីផ្ទៃខាងក្រោយ,tools/image+qr,ok
+"If provided, music will be synced and volume-ducked during speech.","If provided, music will be synced and volume-ducked during speech.",ប្រសិនបើផ្តល់ តន្ត្រីនឹងត្រូវបានសមកាលកម្ម និងបន្ថយសំឡេងនៅពេលមានសំឡេងនិយាយ។,tools/audio,ok
+Choose a template,Choose a template,ជ្រើសគំរូ,general,ok
+Upload your own JSON,Upload your own JSON,ផ្ទុកឡើង JSON របស់អ្នក,general,ok
+Template preview,Template preview,មើលគំរូជាមុន,general,ok
+live from the template JSON,live from the template JSON,ផ្ទាល់ពី JSON គំរូ,general,ok
+Aspect,Aspect,សមាមាត្រ,general,ok
+Resolution,Resolution,គុណភាពបង្ហាញ,general,ok
+Transition,Transition,ការផ្លាស់ប្តូរ,general,ok
+Audio ducking,Audio ducking,បន្ថយសំឡេងអូឌីយ៉ូ,tools/audio,ok
+Colour grade,Colour grade,កម្រិតពណ៌,general,ok
+Captions,Captions,ចំណងជើងរង,general,ok
+Type a title below to preview it on the frame.,Type a title below to preview it on the frame.,វាយចំណងជើងខាងក្រោមដើម្បីមើលជាមុននៅលើស៊ុម។,tools/video,ok
+Custom template JSON,Custom template JSON,JSON គំរូផ្ទាល់ខ្លួន,general,ok
+JSON must match the template schema (see documentation).,JSON must match the template schema (see documentation).,JSON ត្រូវតែត្រូវនឹង schema គំរូ (សូមមើលឯកសារ)។,tools/document,ok
+Editing options,Editing options,ជម្រើសកែសម្រួល,general,ok
+Trim silences automatically,Trim silences automatically,កាត់ភាពស្ងៀមស្ងាត់ដោយស្វ័យប្រវត្តិ,general,ok
+Generate & burn captions,Generate & burn captions,បង្កើត និងដាក់ចំណងជើងរង,general,ok
+Auto-select the best moments,Auto-select the best moments,ជ្រើសរើសពេលវេលាល្អបំផុតដោយស្វ័យប្រវត្តិ,general,ok
+Target highlight length,Target highlight length,ប្រវែងចំណុចសំខាន់គោលដៅ,general,ok
+Picks the highest-energy moments up to about this length.,Picks the highest-energy moments up to about this length.,ជ្រើសរើសពេលវេលាដែលមានថាមពលខ្ពស់បំផុតរហូតដល់ប្រវែងនេះ។,workspace,ok
+Caption language,Caption language,ភាសាចំណងជើងរង,general,ok
+Auto-detect,Auto-detect,រកឃើញដោយស្វ័យប្រវត្តិ,general,ok
+Title text,Title text,អត្ថបទចំណងជើង,general,ok
+e.g. Our Product Launch,e.g. Our Product Launch,ឧ. ការចាប់ផ្តើមផលិតផលរបស់យើង,general,ok
+Export formats,Export formats,ទម្រង់នាំចេញ,general,ok
+Vertical (TikTok/Reels),Vertical (TikTok/Reels),បញ្ឈរ (TikTok/Reels),tools/video,ok
+Start Automated Edit,Start Automated Edit,ចាប់ផ្តើមកែស្វ័យប្រវត្តិ,general,ok
+"Upload multiple clips, background music, and choose a template style.","Upload multiple clips, background music, and choose a template style.",ផ្ទុកឡើងវីដេអូខ្លីច្រើន តន្ត្រីផ្ទៃខាងក្រោយ និងជ្រើសរចនាប័ទ្មគំរូ។,tools/image+qr,ok
+"Our pipeline trims silence, syncs audio, adds transitions, and generates captions.","Our pipeline trims silence, syncs audio, adds transitions, and generates captions.",បំពង់របស់យើងកាត់ភាពស្ងៀមស្ងាត់ សមកាលកម្មអូឌីយ៉ូ បន្ថែមការផ្លាស់ប្តូរ និងបង្កើតចំណងជើងរង។,tools/audio,ok
+"Export ready-to-publish videos in 1080p, 4K, or vertical formats.","Export ready-to-publish videos in 1080p, 4K, or vertical formats.","នាំចេញវីដេអូរួចរាល់សម្រាប់ផ្សព្វផ្សាយក្នុងទម្រង់ 1080p, 4K ឬបញ្ឈរ។",tools/video,ok
+Professional automated editing in minutes.,Professional automated editing in minutes.,ការកែសម្រួលស្វ័យប្រវត្តិប្រកបដោយវិជ្ជាជីវៈក្នុងរយៈពេលប៉ុន្មាននាទី។,general,ok
+Upload a photo and get a transparent PNG with the background automatically cut out.,Upload a photo and get a transparent PNG with the background automatically cut out.,ផ្ទុកឡើងរូបថត ហើយទទួលបាន PNG ថ្លាជាមួយផ្ទៃខាងក្រោយត្រូវបានកាត់ចេញដោយស្វ័យប្រវត្តិ។,tools/image+qr,ok
+"Drag a photo here, or","Drag a photo here, or",អូសរូបថតមកទីនេះ ឬ,tools/image+qr,ok
+The AI detects the main subject in your photo.,The AI detects the main subject in your photo.,AI រកឃើញវត្ថុសំខាន់ក្នុងរូបថតរបស់អ្នក។,tools/image+qr,ok
+It separates the subject from the background.,It separates the subject from the background.,វាបែងចែកវត្ថុចេញពីផ្ទៃខាងក្រោយ។,tools/image+qr,ok
+You get a PNG with a transparent background.,You get a PNG with a transparent background.,អ្នកទទួលបាន PNG ដែលមានផ្ទៃខាងក្រោយថ្លា។,tools/image+qr,ok
+Works best with clear subjects and plain backgrounds.,Works best with clear subjects and plain backgrounds.,ដំណើរការល្អបំផុតជាមួយវត្ថុច្បាស់ និងផ្ទៃខាងក្រោយសាមញ្ញ។,tools/image+qr,ok
+Cut out a subject and place it onto a new background with a soft shadow and lighting match.,Cut out a subject and place it onto a new background with a soft shadow and lighting match.,កាត់វត្ថុចេញ ហើយដាក់លើផ្ទៃខាងក្រោយថ្មីជាមួយស្រមោលទន់ និងការផ្គូផ្គងពន្លឺ។,tools/image+qr,ok
+Subject photo,Subject photo,រូបថតវត្ថុ,tools/image+qr,ok
+"Drag the subject photo here, or","Drag the subject photo here, or",អូសរូបថតវត្ថុមកទីនេះ ឬ,tools/image+qr,ok
+New background photo,New background photo,រូបថតផ្ទៃខាងក្រោយថ្មី,tools/image+qr,ok
+"Drag the new background here, or","Drag the new background here, or",អូសផ្ទៃខាងក្រោយថ្មីមកទីនេះ ឬ,tools/image+qr,ok
+Match lighting from,Match lighting from,ផ្គូផ្គងពន្លឺពី,general,ok
+No adjustment,No adjustment,មិនកែតម្រូវ,general,ok
+Light from the left,Light from the left,ពន្លឺពីឆ្វេង,general,ok
+Light from the right,Light from the right,ពន្លឺពីស្តាំ,general,ok
+Light from above,Light from above,ពន្លឺពីលើ,general,ok
+Light from below,Light from below,ពន្លឺពីក្រោម,general,ok
+Composite image,Composite image,រូបភាពផ្សំ,tools/image+qr,ok
+We extract your subject from the first photo using AI.,We extract your subject from the first photo using AI.,យើងដកវត្ថុរបស់អ្នកចេញពីរូបថតទីមួយដោយប្រើ AI។,tools/image+qr,ok
+The subject is placed onto your new background.,The subject is placed onto your new background.,វត្ថុត្រូវបានដាក់លើផ្ទៃខាងក្រោយថ្មីរបស់អ្នក។,tools/image+qr,ok
+A soft shadow and lighting gradient are added to blend it naturally.,A soft shadow and lighting gradient are added to blend it naturally.,ស្រមោលទន់ និងជម្រាលពន្លឺត្រូវបានបន្ថែមដើម្បីឱ្យលាយគ្នាធម្មជាតិ។,general,ok
+Choose subject photos with good contrast and clear separation.,Choose subject photos with good contrast and clear separation.,ជ្រើសរើសរូបថតវត្ថុដែលមានកម្រិតពណ៌ច្បាស់ និងបែងចែកច្បាស់។,tools/image+qr,ok
+"Merge images, videos, text files, and existing PDFs into one clean, ordered PDF document.","Merge images, videos, text files, and existing PDFs into one clean, ordered PDF document.",បញ្ចូលរូបភាព វីដេអូ ឯកសារអត្ថបទ និង PDF ដែលមានស្រាប់ទៅជាឯកសារ PDF តែមួយស្អាតតាមលំដាប់។,tools/image+qr,ok
+Files,Files,ឯកសារ,general,ok
+"Drag & drop files here, or","Drag & drop files here, or",អូស និងទម្លាក់ឯកសារមកទីនេះ ឬ,general,ok
+Options,Options,ជម្រើស,general,ok
+Page size,Page size,ទំហំទំព័រ,general,ok
+Orientation,Orientation,ទិស,general,ok
+Portrait,Portrait,បញ្ឈរ,general,ok
+Landscape,Landscape,ផ្តេក,general,ok
+Add page numbers,Add page numbers,បន្ថែមលេខទំព័រ,general,ok
+Header text (optional),Header text (optional),អត្ថបទបឋមកថា (ស្រេចចិត្ត),general,ok
+e.g. Project Report,e.g. Project Report,ឧ. របាយការណ៍គម្រោង,general,ok
+Footer text (optional),Footer text (optional),អត្ថបទបាតកថា (ស្រេចចិត្ត),general,ok
+e.g. Confidential,e.g. Confidential,ឧ. សម្ងាត់,general,ok
+"Upload multiple documents, images, or media files.","Upload multiple documents, images, or media files.",ផ្ទុកឡើងឯកសារ រូបភាព ឬមេឌៀច្រើន។,tools/image+qr,ok
+Arrange them in your desired order.,Arrange them in your desired order.,រៀបចំវាតាមលំដាប់ដែលអ្នកចង់បាន។,general,ok
+"Customize page size, orientation, and headers/footers.","Customize page size, orientation, and headers/footers.",ប្តូរទំហំទំព័រ ទិស និងបឋមកថា/បាតកថាតាមបំណង។,general,ok
+We compile everything into a single professional PDF.,We compile everything into a single professional PDF.,យើងចងក្រងអ្វីៗទាំងអស់ទៅជា PDF ជំនាញតែមួយ។,tools/document,ok
+"Combine reports, receipts, and images effortlessly.","Combine reports, receipts, and images effortlessly.",បញ្ចូលរបាយការណ៍ បង្កាន់ដៃ និងរូបភាពបានយ៉ាងងាយស្រួល។,tools/image+qr,ok
+Your jobs,Your jobs,ការងាររបស់អ្នក,jobs,ok
+"Track, download, and manage your conversion activity.","Track, download, and manage your conversion activity.",តាមដាន ទាញយក និងគ្រប់គ្រងសកម្មភាពបម្លែងរបស់អ្នក។,tools/video,ok
+Filter jobs,Filter jobs,តម្រងការងារ,jobs,ok
+Search jobs,Search jobs,ស្វែងរកការងារ,jobs,ok
+Search jobs...,Search jobs...,ស្វែងរកការងារ...,jobs,ok
+Filter job status,Filter job status,តម្រងស្ថានភាពការងារ,jobs,ok
+Filter by tool,Filter by tool,តម្រងតាមឧបករណ៍,general,ok
+All tools,All tools,ឧបករណ៍ទាំងអស់,general,ok
+Date,Date,កាលបរិច្ឆេទ,general,ok
+Actions,Actions,សកម្មភាព,general,ok
+Download result,Download result,ទាញយកលទ្ធផល,tools/video,ok
+Delete this job and its files?,Delete this job and its files?,លុបការងារនេះ និងឯកសាររបស់វា?,jobs,ok
+Delete job,Delete job,លុបការងារ,jobs,ok
+History pagination,History pagination,ការបែងទំព័រប្រវត្តិ,jobs,ok
+Prev,Prev,មុន,general,ok
+Next,Next,បន្ទាប់,general,ok
+No jobs match,No jobs match,គ្មានការងារត្រូវគ្នា,jobs,ok
+Try clearing filters.,Try clearing filters.,សាកល្បងសម្អាតតម្រង។,general,ok
+You have not run any conversions yet.,You have not run any conversions yet.,អ្នកមិនទាន់បានដំណើរការការបម្លែងណាមួយនៅឡើយទេ។,general,ok
+Turn your photos into a cinematic slideshow with AI motion and voiceover.,Turn your photos into a cinematic slideshow with AI motion and voiceover.,បម្លែងរូបថតរបស់អ្នកទៅជាស្លាយសម្ដែងស៊ីនេម៉ាជាមួយចលនា AI និងសំឡេងបរិយាយ។,tools/image+qr,ok
+"Images (select multiple, in order)","Images (select multiple, in order)",រូបភាព (ជ្រើសរើសច្រើន តាមលំដាប់),tools/image+qr,ok
+"Drag photos here, or","Drag photos here, or",អូសរូបថតមកទីនេះ ឬ,tools/image+qr,ok
+Ken Burns effect (zoom + pan),Ken Burns effect (zoom + pan),បែបផែន Ken Burns (ពង្រីក + រំកិល),general,ok
+Adds cinematic motion to each photo.,Adds cinematic motion to each photo.,បន្ថែមចលនាស៊ីនេម៉ាទៅរូបថតនីមួយៗ។,tools/image+qr,ok
+AI Voiceover,AI Voiceover,សំឡេងបរិយាយ AI,tools/audio,ok
+Voiceover options,Voiceover options,ជម្រើសសំឡេងបរិយាយ,tools/audio,ok
+Script for voiceover,Script for voiceover,អត្ថបទសម្រាប់សំឡេងបរិយាយ,tools/audio,ok
+Write a script to narrate your slideshow...,Write a script to narrate your slideshow...,សរសេរអត្ថបទដើម្បីបរិយាយស្លាយរបស់អ្នក...,general,ok
+ElevenLabs Voice ID (optional),ElevenLabs Voice ID (optional),លេខសម្គាល់សំឡេង ElevenLabs (ស្រេចចិត្ត),tools/audio,ok
+Leave empty to use the default voice.,Leave empty to use the default voice.,ទុកទទេដើម្បីប្រើសំឡេងលំនាំដើម។,tools/audio,ok
+Background music (optional),Background music (optional),តន្ត្រីផ្ទៃខាងក្រោយ (ស្រេចចិត្ត),tools/image+qr,ok
+Frames per second,Frames per second,ស៊ុមក្នុងមួយវិនាទី,tools/video,ok
+Build AI Video,Build AI Video,បង្កើតវីដេអូ AI,tools/video,ok
+Upload your images in the desired order.,Upload your images in the desired order.,ផ្ទុកឡើងរូបភាពរបស់អ្នកតាមលំដាប់ដែលចង់បាន។,tools/image+qr,ok
+Enable Ken Burns for cinematic motion.,Enable Ken Burns for cinematic motion.,បើក Ken Burns សម្រាប់ចលនាស៊ីនេម៉ា។,general,ok
+Add a voiceover script to narrate your story.,Add a voiceover script to narrate your story.,បន្ថែមអត្ថបទសំឡេងបរិយាយដើម្បីនិទានរឿងរបស់អ្នក។,tools/audio,ok
+"Optionally, add background music.","Optionally, add background music.",ជាជម្រើស បន្ថែមតន្ត្រីផ្ទៃខាងក្រោយ។,tools/image+qr,ok
+We generate a professional video with all elements.,We generate a professional video with all elements.,យើងបង្កើតវីដេអូជំនាញជាមួយធាតុទាំងអស់។,tools/video,ok
+Download your finished MP4.,Download your finished MP4.,ទាញយក MP4 ដែលរួចរាល់របស់អ្នក។,tools/video,ok
+Ensure images are in the correct order.,Ensure images are in the correct order.,ត្រូវប្រាកដថារូបភាពស្ថិតនៅក្នុងលំដាប់ត្រឹមត្រូវ។,tools/image+qr,ok
+Started %(time)s,Started %(time)s,បានចាប់ផ្តើម %(time)s,general,ok
+Connecting...,Connecting...,កំពុងភ្ជាប់...,general,ok
+Elapsed,Elapsed,ពេលកន្លងផុត,general,ok
+Worker,Worker,Worker,general,ok
+Checking...,Checking...,កំពុងពិនិត្យ...,general,ok
+Job progress,Job progress,វឌ្ឍនភាពការងារ,jobs,ok
+Stage:,Stage:,ដំណាក់កាល៖,general,ok
+This is taking longer than usual.,This is taking longer than usual.,ការនេះចំណាយពេលយូរជាងធម្មតា។,general,ok
+"The worker may be busy or offline. You can keep waiting, cancel, or start again.","The worker may be busy or offline. You can keep waiting, cancel, or start again.",Worker អាចរវល់ ឬក្រៅបណ្តាញ។ អ្នកអាចបន្តរង់ចាំ បោះបង់ ឬចាប់ផ្តើមម្តងទៀត។,jobs,ok
+Open PDF,Open PDF,បើក PDF,tools/document,ok
+Result file:,Result file:,ឯកសារលទ្ធផល៖,general,ok
+Subtitles,Subtitles,ចំណងជើងរង,general,ok
+Start again,Start again,ចាប់ផ្តើមម្តងទៀត,general,ok
+Run this tool again,Run this tool again,ដំណើរការឧបករណ៍នេះម្តងទៀត,general,ok
+Cancel job,Cancel job,បោះបង់ការងារ,jobs,ok
+Cancelled:,Cancelled:,បានបោះបង់៖,jobs,ok
+Error:,Error:,កំហុស៖,general,ok
+Job cancelled by user.,Job cancelled by user.,ការងារត្រូវបានបោះបង់ដោយអ្នកប្រើ។,jobs,ok
+An unknown error occurred.,An unknown error occurred.,មានកំហុសមិនស្គាល់បានកើតឡើង។,general,ok
+Use Start again to run this tool with new input.,Use Start again to run this tool with new input.,ប្រើ ចាប់ផ្តើមម្តងទៀត ដើម្បីដំណើរការឧបករណ៍នេះជាមួយការបញ្ចូលថ្មី។,general,ok
+All jobs,All jobs,ការងារទាំងអស់,jobs,ok
+"Convert a PDF into an editable .docx file, preserving layout where possible.","Convert a PDF into an editable .docx file, preserving layout where possible.",បម្លែង PDF ទៅជាឯកសារ .docx ដែលអាចកែបាន ដោយរក្សាប្លង់នៅពេលអាចធ្វើបាន។,tools/document,ok
+PDF file,PDF file,ឯកសារ PDF,tools/document,ok
+"Drag a PDF here, or","Drag a PDF here, or",អូស PDF មកទីនេះ ឬ,tools/document,ok
+Convert to Word,Convert to Word,បម្លែងទៅ Word,tools/document,ok
+Upload a PDF file.,Upload a PDF file.,ផ្ទុកឡើងឯកសារ PDF។,tools/document,ok
+We extract the text and layout using pdf2docx.,We extract the text and layout using pdf2docx.,យើងដកអត្ថបទ និងប្លង់ចេញដោយប្រើ pdf2docx។,tools/document,ok
+You get a .docx file ready to edit in Microsoft Word or LibreOffice.,You get a .docx file ready to edit in Microsoft Word or LibreOffice.,អ្នកទទួលបានឯកសារ .docx រួចរាល់សម្រាប់កែក្នុង Microsoft Word ឬ LibreOffice។,tools/document,ok
+"Complex layouts (tables, images) are preserved as much as possible.","Complex layouts (tables, images) are preserved as much as possible.",ប្លង់ស្មុគស្មាញ (តារាង រូបភាព) ត្រូវបានរក្សាឱ្យបានច្រើនតាមដែលអាចធ្វើបាន។,tools/image+qr,ok
+Scanned PDFs without text layers may require OCR first.,Scanned PDFs without text layers may require OCR first.,PDF ស្កេនដែលគ្មានស្រទាប់អត្ថបទអាចត្រូវការ OCR ជាមុនសិន។,tools/document,ok
+Repair photo,Repair photo,ជួសជុលរូបថត,tools/image+qr,ok
+We denoise the image using advanced algorithms.,We denoise the image using advanced algorithms.,យើងកាត់សម្លេងរំខានរូបភាពដោយប្រើក្បួនដោះស្រាយកម្រិតខ្ពស់។,tools/image+qr,ok
+Contrast is restored using adaptive histogram equalization.,Contrast is restored using adaptive histogram equalization.,កម្រិតពណ៌ត្រូវបានស្ដារឡើងវិញដោយប្រើ adaptive histogram equalization។,general,ok
+A light sharpening filter enhances details.,A light sharpening filter enhances details.,តម្រងធ្វើឱ្យច្បាស់ស្រាលបង្កើនព័ត៌មានលម្អិត។,tools/video,ok
+Turn any text or URL into a downloadable QR code — instantly.,Turn any text or URL into a downloadable QR code — instantly.,បម្លែងអត្ថបទ ឬ URL ណាមួយទៅជាកូដ QR ដែលអាចទាញយកបាន — ភ្លាមៗ។,tools/image+qr,ok
+Text or URL,Text or URL,អត្ថបទ ឬ URL,general,ok
+"Paste a URL, phone number, or any text you want to encode.","Paste a URL, phone number, or any text you want to encode.",បិទភ្ជាប់ URL លេខទូរស័ព្ទ ឬអត្ថបទណាមួយដែលអ្នកចង់បម្លែងជាកូដ។,general,ok
+Generate QR code,Generate QR code,បង្កើតកូដ QR,tools/image+qr,ok
+Enter any text or URL.,Enter any text or URL.,បញ្ចូលអត្ថបទ ឬ URL ណាមួយ។,general,ok
+We generate a high-quality QR code.,We generate a high-quality QR code.,យើងបង្កើតកូដ QR គុណភាពខ្ពស់។,tools/image+qr,ok
+Download the PNG instantly.,Download the PNG instantly.,ទាញយក PNG ភ្លាមៗ។,tools/video,ok
+No waiting — it runs instantly.,No waiting — it runs instantly.,មិនចាំយូរ — វាដំណើរការភ្លាមៗ។,general,ok
+"Share your profile link, a Wi-Fi password, a product page, or contact cards.","Share your profile link, a Wi-Fi password, a product page, or contact cards.",ចែករំលែកតំណប្រវត្តិរូប ពាក្យសម្ងាត់ Wi-Fi ទំព័រផលិតផល ឬកាតទំនាក់ទំនង។,workspace,ok
+"Upload an audio file (WAV, OGG, MP3, M4A, FLAC, MP4) to get a transcription.","Upload an audio file (WAV, OGG, MP3, M4A, FLAC, MP4) to get a transcription.","ផ្ទុកឡើងឯកសារអូឌីយ៉ូ (WAV, OGG, MP3, M4A, FLAC, MP4) ដើម្បីទទួលបានអត្ថបទបម្លែង។",tools/audio,ok
+"Drag an audio file here, or","Drag an audio file here, or",អូសឯកសារអូឌីយ៉ូមកទីនេះ ឬ,tools/audio,ok
+Transcribe,Transcribe,បម្លែងជាអត្ថបទ,tools/audio,ok
+We convert your audio to a WAV format.,We convert your audio to a WAV format.,យើងបម្លែងអូឌីយ៉ូរបស់អ្នកទៅជាទម្រង់ WAV។,tools/audio,ok
+Google Speech Recognition transcribes the speech.,Google Speech Recognition transcribes the speech.,Google Speech Recognition បម្លែងសំឡេងនិយាយជាអត្ថបទ។,tools/audio,ok
+You get a plain text transcript.,You get a plain text transcript.,អ្នកទទួលបានអត្ថបទបម្លែងធម្មតា។,tools/audio,ok
+Upload spoken audio and get back natural-sounding speech in another language.,Upload spoken audio and get back natural-sounding speech in another language.,ផ្ទុកឡើងអូឌីយ៉ូនិយាយ ហើយទទួលបានសំឡេងនិយាយធម្មជាតិក្នុងភាសាផ្សេង។,tools/audio,ok
+Spoken language,Spoken language,ភាសានិយាយ,general,ok
+Translate to,Translate to,បកប្រែទៅ,general,ok
+Translate speech,Translate speech,បកប្រែសំឡេងនិយាយ,tools/audio,ok
+Your audio is transcribed to text.,Your audio is transcribed to text.,អូឌីយ៉ូរបស់អ្នកត្រូវបានបម្លែងជាអត្ថបទ។,tools/audio,ok
+The text is translated into your chosen language.,The text is translated into your chosen language.,អត្ថបទត្រូវបានបកប្រែទៅជាភាសាដែលអ្នកបានជ្រើស។,general,ok
+Natural-sounding speech is generated from the translation.,Natural-sounding speech is generated from the translation.,សំឡេងនិយាយធម្មជាតិត្រូវបានបង្កើតពីការបកប្រែ។,tools/audio,ok
+You get an MP3 to preview and download.,You get an MP3 to preview and download.,អ្នកទទួលបាន MP3 ដើម្បីស្តាប់មុន និងទាញយក។,tools/audio,ok
+Supports dozens of languages worldwide.,Supports dozens of languages worldwide.,គាំទ្រភាសារាប់សិបជុំវិញពិភពលោក។,general,ok
+"Turn typed or pasted text into a natural-sounding MP3. Pick a language, preview it in your browser, then generate the fi","Turn typed or pasted text into a natural-sounding MP3. Pick a language, preview it in your browser, then generate the file.",បម្លែងអត្ថបទដែលវាយ ឬបិទភ្ជាប់ទៅជា MP3 សំឡេងធម្មជាតិ។ ជ្រើសភាសា សាកល្បងក្នុងកម្មវិធីរុករក រួចបង្កើតឯកសារ។,tools/audio,ok
+"Up to 5,000 characters. Longer text may take a few seconds.","Up to 5,000 characters. Longer text may take a few seconds.","រហូតដល់ 5,000 តួអក្សរ។ អត្ថបទវែងអាចចំណាយពេលពីរបីវិនាទី។",general,ok
+Accent / region,Accent / region,សម្លេង / តំបន់,general,ok
+Accent variants apply to Google gTTS mode. Offline Windows SAPI uses installed system voices.,Accent variants apply to Google gTTS mode. Offline Windows SAPI uses installed system voices.,ជម្រើសសម្លេងអនុវត្តចំពោះរបៀប Google gTTS។ Windows SAPI ក្រៅបណ្តាញប្រើសំឡេងប្រព័ន្ធដែលបានដំឡើង។,tools/audio,ok
+Voice engine,Voice engine,ម៉ាស៊ីនសំឡេង,tools/audio,ok
+Auto (prefer local offline Windows SAPI when supported),Auto (prefer local offline Windows SAPI when supported),ស្វ័យប្រវត្តិ (ចូលចិត្ត Windows SAPI ក្រៅបណ្តាញនៅពេលគាំទ្រ),general,ok
+Local offline (Windows SAPI),Local offline (Windows SAPI),ក្នុងឧបករណ៍ក្រៅបណ្តាញ (Windows SAPI),general,ok
+Google gTTS (requires network),Google gTTS (requires network),Google gTTS (ត្រូវការបណ្តាញ),general,ok
+ElevenLabs (requires API key/quota),ElevenLabs (requires API key/quota),ElevenLabs (ត្រូវការ API key/quota),general,ok
+The provider used is recorded in job details.,The provider used is recorded in job details.,អ្នកផ្តល់សេវាដែលប្រើត្រូវបានកត់ត្រានៅក្នុងព័ត៌មានលម្អិតការងារ។,jobs,ok
+Speak slowly,Speak slowly,និយាយយឺត,general,ok
+Preview in browser,Preview in browser,សាកល្បងក្នុងកម្មវិធីរុករក,general,ok
+Generate MP3,Generate MP3,បង្កើត MP3,tools/audio,ok
+"Choose a language and, if you like, an accent.","Choose a language and, if you like, an accent.",ជ្រើសភាសា និងប្រសិនបើចង់បាន សម្លេងមួយ។,general,ok
+Preview the text in your browser before generating.,Preview the text in your browser before generating.,សាកល្បងអត្ថបទក្នុងកម្មវិធីរុករកមុនពេលបង្កើត។,general,ok
+We create the MP3 and save it to your jobs.,We create the MP3 and save it to your jobs.,យើងបង្កើត MP3 ហើយរក្សាទុកវានៅក្នុងការងាររបស់អ្នក។,jobs,ok
+Play it on the job page or download it.,Play it on the job page or download it.,ចាក់វានៅទំព័រការងារ ឬទាញយកវា។,jobs,ok
+"Add punctuation for natural pauses. For long documents, generate a few sections and combine them.","Add punctuation for natural pauses. For long documents, generate a few sections and combine them.",បន្ថែមសញ្ញាវណ្ណយុត្តសម្រាប់ការឈប់ធម្មជាតិ។ សម្រាប់ឯកសារវែង សូមបង្កើតជាផ្នែកៗ ហើយបញ្ចូលគ្នា។,tools/document,ok
+Coming soon,Coming soon,មកដល់ឆាប់ៗ,general,ok
+This tool is under active development. Check back later!,This tool is under active development. Check back later!,ឧបករណ៍នេះកំពុងស្ថិតក្នុងការអភិវឌ្ឍ។ សូមត្រឡប់មកមើលពេលក្រោយ!,general,ok
+About this tool,About this tool,អំពីឧបករណ៍នេះ,workspace,ok
+Need it now?,Need it now?,ត្រូវការវាឥឡូវនេះ?,general,ok
+"If you need this tool urgently, please contact support.","If you need this tool urgently, please contact support.",ប្រសិនបើអ្នកត្រូវការឧបករណ៍នេះជាបន្ទាន់ សូមទាក់ទងផ្នែកគាំទ្រ។,general,ok
+"Paste a YouTube, Facebook, or TikTok link. Runs in the background with live progress.","Paste a YouTube, Facebook, or TikTok link. Runs in the background with live progress.","បិទភ្ជាប់តំណ YouTube, Facebook ឬ TikTok។ ដំណើរការនៅផ្ទៃខាងក្រោយជាមួយវឌ្ឍនភាពផ្ទាល់។",tools/image+qr,ok
+Video URL,Video URL,URL វីដេអូ,tools/video,ok
+Save as,Save as,រក្សាទុកជា,general,ok
+Video (MP4),Video (MP4),វីដេអូ (MP4),tools/video,ok
+Audio only (MP3),Audio only (MP3),អូឌីយ៉ូតែប៉ុណ្ណោះ (MP3),tools/audio,ok
+Start download,Start download,ចាប់ផ្តើមទាញយក,tools/video,ok
+Output resolution,Output resolution,គុណភាពបង្ហាញលទ្ធផល,general,ok
+Keep original,Keep original,រក្សាដើម,general,ok
+4K (Ultra HD),4K (Ultra HD),4K (Ultra HD),general,ok
+Output frame rate,Output frame rate,អត្រាស៊ុមលទ្ធផល,tools/video,ok
+Fine-tuning options,Fine-tuning options,ជម្រើសកែតម្រូវលម្អិត,general,ok
+Denoise,Denoise,កាត់សម្លេងរំខាន,general,ok
+Off,Off,បិទ,general,ok
+Light (fast),Light (fast),ស្រាល (លឿន),general,ok
+Medium,Medium,មធ្យម,general,ok
+Strong (slower),Strong (slower),ខ្លាំង (យឺតជាង),general,ok
+Sharpen,Sharpen,ធ្វើឱ្យច្បាស់,general,ok
+Light,Light,ស្រាល,general,ok
+Strong,Strong,ខ្លាំង,general,ok
+Smooth motion (used if no fps chosen above),Smooth motion (used if no fps chosen above),ធ្វើឱ្យចលនារលូន (ប្រើប្រសិនបើមិនបានជ្រើស fps ខាងលើ),general,ok
+Auto color enhance (contrast/saturation),Auto color enhance (contrast/saturation),បង្កើនពណ៌ស្វ័យប្រវត្តិ (កម្រិតពណ៌/តិត្ថិភាព),tools/video,ok
+Use AI enhancement when available,Use AI enhancement when available,ប្រើការបង្កើនគុណភាព AI នៅពេលមាន,tools/video,ok
+Falls back automatically to FFmpeg if AI is unavailable or fails.,Falls back automatically to FFmpeg if AI is unavailable or fails.,ត្រឡប់ទៅ FFmpeg ដោយស្វ័យប្រវត្តិ ប្រសិនបើ AI មិនមាន ឬបរាជ័យ។,general,ok
+Enhance video,Enhance video,បង្កើនគុណភាពវីដេអូ,tools/video,ok
+"FFmpeg handles denoising, sharpening, color, and base scaling in one fast pass.","FFmpeg handles denoising, sharpening, color, and base scaling in one fast pass.",FFmpeg គ្រប់គ្រងការកាត់សម្លេងរំខាន ធ្វើឱ្យច្បាស់ ពណ៌ និងការពង្រីកមូលដ្ឋានក្នុងដំណាក់កាលលឿនតែមួយ។,general,ok
+"If enabled, AI models (Real-ESRGAN, RIFE) upscale resolution and smooth motion.","If enabled, AI models (Real-ESRGAN, RIFE) upscale resolution and smooth motion.","ប្រសិនបើបើក ម៉ូដែល AI (Real-ESRGAN, RIFE) នឹងពង្រីកគុណភាពបង្ហាញ និងធ្វើឱ្យចលនារលូន។",general,ok
+Original audio is re-attached and you get an enhanced MP4.,Original audio is re-attached and you get an enhanced MP4.,អូឌីយ៉ូដើមត្រូវបានភ្ជាប់មកវិញ ហើយអ្នកទទួលបាន MP4 ដែលបានបង្កើនគុណភាព។,tools/audio,ok
+Capped at 15 minutes per video on shared server.,Capped at 15 minutes per video on shared server.,កំណត់ត្រឹម 15 នាទីក្នុងមួយវីដេអូនៅលើម៉ាស៊ីនមេរួម។,tools/video,ok
+"Drag & drop a video here, or","Drag & drop a video here, or",អូស និងទម្លាក់វីដេអូមកទីនេះ ឬ,tools/video,ok
+Supported formats: .mp4 .mov .avi .mkv,Supported formats: .mp4 .mov .avi .mkv,ទម្រង់ដែលគាំទ្រ៖ .mp4 .mov .avi .mkv,general,ok
+Source language,Source language,ភាសាដើម,general,ok
+Leave as Auto-detect for automatic language detection.,Leave as Auto-detect for automatic language detection.,ទុកជា រកឃើញដោយស្វ័យប្រវត្តិ សម្រាប់ការរកឃើញភាសាដោយស្វ័យប្រវត្តិ។,general,ok
+Choose a language...,Choose a language...,ជ្រើសភាសា...,general,ok
+Also generate subtitles (.srt) in the target language,Also generate subtitles (.srt) in the target language,បង្កើតចំណងជើងរង (.srt) ជាភាសាគោលដៅផងដែរ,general,ok
+Translate Video,Translate Video,បកប្រែវីដេអូ,tools/video,ok
+The speech is transcribed and translated into your target language.,The speech is transcribed and translated into your target language.,សំឡេងនិយាយត្រូវបានបម្លែងជាអត្ថបទ ហើយបកប្រែទៅជាភាសាគោលដៅរបស់អ្នក។,tools/audio,ok
+A new voice track is generated and dubbed onto the video.,A new voice track is generated and dubbed onto the video.,បទសំឡេងថ្មីត្រូវបានបង្កើត និងដាក់លើវីដេអូ។,tools/audio,ok
+"Optionally, matching subtitles are generated.","Optionally, matching subtitles are generated.",ជាជម្រើស ចំណងជើងរងដែលត្រូវគ្នានឹងត្រូវបានបង្កើត។,general,ok
+Keep videos under 10 minutes for optimal processing speed.,Keep videos under 10 minutes for optimal processing speed.,រក្សាវីដេអូឱ្យក្រោម 10 នាទីសម្រាប់ល្បឿនដំណើរការល្អបំផុត។,jobs,ok
+Extract still frames from a video and download them as a ZIP.,Extract still frames from a video and download them as a ZIP.,ដកស៊ុមរូបភាពពីវីដេអូ ហើយទាញយកជា ZIP។,tools/video,ok
+Capture mode,Capture mode,របៀបចាប់យក,general,ok
+Every N seconds (interval),Every N seconds (interval),រាល់ N វិនាទី (ចន្លោះពេល),general,ok
+Scene changes only,Scene changes only,តែពេលឈុតផ្លាស់ប្តូរ,general,ok
+Scene mode keeps a frame whenever the picture changes - ideal for long videos with static stretches.,Scene mode keeps a frame whenever the picture changes - ideal for long videos with static stretches.,របៀបឈុតរក្សាស៊ុមមួយនៅពេលរូបភាពផ្លាស់ប្តូរ — សាកសមសម្រាប់វីដេអូវែងដែលមានចម្រៀងនឹង។,tools/video,ok
+1 = one frame every second. Use 0.5 for one frame every 2 seconds.,1 = one frame every second. Use 0.5 for one frame every 2 seconds.,1 = មួយស៊ុមរាល់វិនាទី។ ប្រើ 0.5 សម្រាប់មួយស៊ុមរាល់ 2 វិនាទី។,tools/video,ok
+Scene sensitivity,Scene sensitivity,ភាពរសើបនៃឈុត,general,ok
+"0.1 catches small changes, 0.9 only hard cuts. 0.4 is a good start.","0.1 catches small changes, 0.9 only hard cuts. 0.4 is a good start.",0.1 ចាប់ការផ្លាស់ប្តូរតូចៗ 0.9 ចាប់តែការកាត់ច្បាស់ៗ។ 0.4 ជាចំណុចចាប់ផ្តើមល្អ។,general,ok
+Extract frames,Extract frames,ដកស៊ុម,tools/video,ok
+"Pick a mode: a fixed interval, or scene changes only.","Pick a mode: a fixed interval, or scene changes only.",ជ្រើសរបៀប៖ ចន្លោះពេលថេរ ឬតែពេលឈុតផ្លាស់ប្តូរ។,general,ok
+FFmpeg extracts the matching frames (OpenCV is the fallback).,FFmpeg extracts the matching frames (OpenCV is the fallback).,FFmpeg ដកស៊ុមដែលត្រូវគ្នា (OpenCV ជាជម្រើសបម្រុង)។,tools/video,ok
+Frames are saved as JPEG images.,Frames are saved as JPEG images.,ស៊ុមត្រូវបានរក្សាទុកជារូបភាព JPEG។,tools/image+qr,ok
+Everything is packed into a ZIP - each frame is named sequentially.,Everything is packed into a ZIP - each frame is named sequentially.,អ្វីៗទាំងអស់ត្រូវបានខ្ចប់ទៅជា ZIP — ស៊ុមនីមួយៗត្រូវបានដាក់ឈ្មោះតាមលំដាប់។,tools/video,ok
+Scene mode is best for long footage: it skips static stretches instead of producing thousands of near-identical frames. ,Scene mode is best for long footage: it skips static stretches instead of producing thousands of near-identical frames. Raise the sensitivity value if you get too many frames.,របៀបឈុតល្អបំផុតសម្រាប់វីដេអូវែង៖ វារំលងចម្រៀងនឹងជំនួសឱ្យការបង្កើតស៊ុមស្ទើរតែដូចគ្នារាប់ពាន់។ បង្កើនតម្លៃភាពរសើបប្រសិនបើអ្នកទទួលបានស៊ុមច្រើនពេក។,tools/video,ok
+Cancelling,Cancelling,កំពុងបោះបង់,jobs,ok

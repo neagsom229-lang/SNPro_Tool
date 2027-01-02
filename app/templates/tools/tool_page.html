@@ -4,7 +4,7 @@
   <link rel="stylesheet" href="{{ static_url('css/pages/tool.css') }}">
 {% endblock %}
 
-{% block title %}{{ tool.name }} · SNPro{% endblock %}
+{% block title %}{{ tool.name }} - {{ _('SNPro') }}{% endblock %}
 
 {% block content %}
 <div class="container py-5">
@@ -25,8 +25,8 @@
         <div class="card-body p-4">
           <div class="text-center py-5">
             <i class="bi bi-tools display-1 text-secondary" aria-hidden="true"></i>
-            <h3 class="mt-3">Coming soon</h3>
-            <p class="text-secondary">This tool is under active development. Check back later!</p>
+            <h3 class="mt-3">{{ _('Coming soon') }}</h3>
+            <p class="text-secondary">{{ _('This tool is under active development. Check back later!') }}</p>
           </div>
         </div>
       </div>
@@ -35,14 +35,14 @@
     <div class="col-lg-4">
       <div class="card border-0 bg-body-tertiary">
         <div class="card-body p-4">
-          <h2 class="h6 mb-3">About this tool</h2>
+          <h2 class="h6 mb-3">{{ _('About this tool') }}</h2>
           <p class="small text-secondary mb-0">{{ tool.desc }}</p>
         </div>
       </div>
       <div class="card border-0 bg-body-tertiary mt-3">
         <div class="card-body p-4">
-          <h2 class="h6 mb-2">Need it now?</h2>
-          <p class="small text-secondary mb-0">If you need this tool urgently, please contact support – we might be able to prioritise it.</p>
+          <h2 class="h6 mb-2">{{ _('Need it now?') }}</h2>
+          <p class="small text-secondary mb-0">{{ _('If you need this tool urgently, please contact support.') }}</p>
         </div>
       </div>
     </div>

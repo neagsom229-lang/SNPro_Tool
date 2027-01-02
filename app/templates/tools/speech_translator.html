@@ -2,12 +2,12 @@
 
 {% block title %}Speech Translator · SNPro{% endblock %}
 {% block tool_icon %}<i class="bi bi-translate" aria-hidden="true"></i>{% endblock %}
-{% block tool_title %}Speech Translator{% endblock %}
-{% block tool_description %}Upload spoken audio and get back natural-sounding speech in another language.{% endblock %}
+{% block tool_title %}{{ _('Speech Translator') }}{% endblock %}
+{% block tool_description %}{{ _('Upload spoken audio and get back natural-sounding speech in another language.') }}{% endblock %}
 
 {% block form_content %}
 <div class="mb-3">
-  <label class="form-label fw-semibold" for="audio_file">Audio file</label>
+  <label class="form-label fw-semibold" for="audio_file">{{ _("Audio file") }}</label>
   <div class="upload-dropzone" data-for="audio_file">
     <i class="bi bi-cloud-arrow-up fs-1 text-primary" aria-hidden="true"></i>
     <p class="dropzone-label mb-1 mt-2">Drag & drop an audio file here, or <span class="link-primary text-decoration-underline">browse</span></p>
@@ -18,16 +18,16 @@
 
 <div class="row g-3 mt-1">
   <div class="col-md-6">
-    <label for="sourceLang" class="form-label fw-semibold">Spoken language</label>
+    <label for="sourceLang" class="form-label fw-semibold">{{ _("Spoken language") }}</label>
     <select id="sourceLang" name="source_lang" class="form-select">
-      <option value="">Auto-detect</option>
+      <option value="">{{ _("Auto-detect") }}</option>
       {% for code, name in languages.items() %}
       <option value="{{ code }}">{{ name }}</option>
       {% endfor %}
     </select>
   </div>
   <div class="col-md-6">
-    <label for="targetLang" class="form-label fw-semibold">Translate to</label>
+    <label for="targetLang" class="form-label fw-semibold">{{ _("Translate to") }}</label>
     <select id="targetLang" name="target_lang" class="form-select" required>
       <option value="" disabled selected>Choose a language…</option>
       {% for code, name in languages.items() %}
@@ -39,18 +39,18 @@
 {% endblock %}
 
 {% block submit_label %}
-<i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Translate speech
+<i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> {{ _("Translate speech") }}
 {% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">
-  <li class="mb-2">Your audio is transcribed to text.</li>
-  <li class="mb-2">The text is translated into your chosen language.</li>
-  <li class="mb-2">Natural-sounding speech is generated from the translation.</li>
-  <li>You get an MP3 to preview and download.</li>
+  <li class="mb-2">{{ _("Your audio is transcribed to text.") }}</li>
+  <li class="mb-2">{{ _("The text is translated into your chosen language.") }}</li>
+  <li class="mb-2">{{ _("Natural-sounding speech is generated from the translation.") }}</li>
+  <li>{{ _("You get an MP3 to preview and download.") }}</li>
 </ol>
 {% endblock %}
 
 {% block tips %}
-<p class="mb-0">Supports dozens of languages worldwide.</p>
+<p class="mb-0">{{ _("Supports dozens of languages worldwide.") }}</p>
 {% endblock %}

@@ -2,29 +2,29 @@
 
 {% block title %}AI Background Remover — SNPro{% endblock %}
 {% block tool_icon %}<i class="bi bi-person-bounding-box" aria-hidden="true"></i>{% endblock %}
-{% block tool_title %}AI Background Remover{% endblock %}
-{% block tool_description %}Upload a photo and get a transparent PNG with the background automatically cut out.{% endblock %}
+{% block tool_title %}{{ _('AI Background Remover') }}{% endblock %}
+{% block tool_description %}{{ _('Upload a photo and get a transparent PNG with the background automatically cut out.') }}{% endblock %}
 
 {% block form_content %}
 <div class="mb-4">
-  <label class="form-label fw-semibold" for="image">Image</label>
+  <label class="form-label fw-semibold" for="image">{{ _("Image") }}</label>
   <div class="upload-dropzone" data-for="image">
     <i class="bi bi-person-bounding-box fs-1 text-primary" aria-hidden="true"></i>
-    <p class="dropzone-label mb-1 mt-2">Drag a photo here, or <span class="link-primary text-decoration-underline">browse</span></p>
+    <p class="dropzone-label mb-1 mt-2">{{ _("Drag a photo here, or") }} <span class="link-primary text-decoration-underline">{{ _("browse") }}</span></p>
     <small class="text-secondary">.png, .jpg, .jpeg, .webp, .bmp</small>
     <input type="file" id="image" name="image" class="d-none" accept=".png,.jpg,.jpeg,.webp,.bmp" required>
   </div>
 </div>
 {% endblock %}
 
-{% block submit_label %}<i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Remove background{% endblock %}
+{% block submit_label %}<i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>{{ _("Remove background") }}{% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">
-  <li class="mb-2">The AI detects the main subject in your photo.</li>
-  <li class="mb-2">It separates the subject from the background.</li>
-  <li class="mb-2">You get a PNG with a transparent background.</li>
-  <li>Works best with clear subjects and plain backgrounds.</li>
+  <li class="mb-2">{{ _("The AI detects the main subject in your photo.") }}</li>
+  <li class="mb-2">{{ _("It separates the subject from the background.") }}</li>
+  <li class="mb-2">{{ _("You get a PNG with a transparent background.") }}</li>
+  <li>{{ _("Works best with clear subjects and plain backgrounds.") }}</li>
 </ol>
 {% endblock %}
 

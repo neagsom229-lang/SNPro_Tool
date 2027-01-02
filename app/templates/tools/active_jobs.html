@@ -5,57 +5,57 @@
 {% endblock %}
 
 {% block breadcrumb_items %}
-  <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Workspace</a></li>
-  <li class="breadcrumb-item active" aria-current="page">Active Jobs</li>
+  <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">{{ _('Workspace') }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ _('Active Jobs') }}</li>
 {% endblock %}
 
 {% block content %}
 <div class="history-workspace">
   <header class="page-header">
     <div class="page-header-copy">
-      <p class="page-eyebrow">Activity</p>
+      <p class="page-eyebrow">{{ _('Activity') }}</p>
       <h1 class="page-title">{{ title }}</h1>
-      <p class="page-subtitle">Track real processing status, review jobs that need attention, and open results when they are ready.</p>
+      <p class="page-subtitle">{{ _('Track real processing status, review jobs that need attention, and open results when they are ready.') }}</p>
     </div>
     <div class="page-actions">
-      <a href="{{ url_for('main.dashboard') }}#all-tools" class="btn btn-outline-snpro btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New job</a>
+      <a href="{{ url_for('main.dashboard') }}#all-tools" class="btn btn-outline-snpro btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ _("New job") }}</a>
     </div>
   </header>
 
-  <div class="ws-metrics ws-metrics-compact" aria-label="Job summary">
+  <div class="ws-metrics ws-metrics-compact" aria-label="{{ _('Job summary') }}">
     <a class="metric-card card-snpro" href="{{ url_for('tools.active_jobs', status='active') }}">
-      <div class="metric-top"><span class="metric-icon is-run" aria-hidden="true"><i class="bi bi-activity"></i></span><span class="metric-label">Active</span></div>
+      <div class="metric-top"><span class="metric-icon is-run" aria-hidden="true"><i class="bi bi-activity"></i></span><span class="metric-label">{{ _("Active") }}</span></div>
       <div class="metric-value">{{ summary.active }}</div>
-      <div class="metric-foot">Queued or processing</div>
+      <div class="metric-foot">{{ _("Queued or processing") }}</div>
     </a>
     <a class="metric-card card-snpro" href="{{ url_for('tools.active_jobs', status='attention') }}">
-      <div class="metric-top"><span class="metric-icon is-warn" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span><span class="metric-label">Needs attention</span></div>
+      <div class="metric-top"><span class="metric-icon is-warn" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span><span class="metric-label">{{ _("Needs attention") }}</span></div>
       <div class="metric-value">{{ summary.attention }}</div>
-      <div class="metric-foot">Failed jobs to review</div>
+      <div class="metric-foot">{{ _("Failed jobs to review") }}</div>
     </a>
     <a class="metric-card card-snpro" href="{{ url_for('tools.active_jobs', status='completed') }}">
-      <div class="metric-top"><span class="metric-icon is-ok" aria-hidden="true"><i class="bi bi-check2-circle"></i></span><span class="metric-label">Completed</span></div>
+      <div class="metric-top"><span class="metric-icon is-ok" aria-hidden="true"><i class="bi bi-check2-circle"></i></span><span class="metric-label">{{ _("Completed") }}</span></div>
       <div class="metric-value">{{ summary.completed }}</div>
-      <div class="metric-foot">Successful results</div>
+      <div class="metric-foot">{{ _("Successful results") }}</div>
     </a>
     <a class="metric-card card-snpro" href="{{ url_for('tools.history') }}">
-      <div class="metric-top"><span class="metric-icon" aria-hidden="true"><i class="bi bi-clock-history"></i></span><span class="metric-label">History</span></div>
+      <div class="metric-top"><span class="metric-icon" aria-hidden="true"><i class="bi bi-clock-history"></i></span><span class="metric-label">{{ _("History") }}</span></div>
       <div class="metric-value">{{ summary.cancelled }}</div>
-      <div class="metric-foot">Cancelled jobs (see full history)</div>
+      <div class="metric-foot">{{ _("Cancelled jobs (see full history)") }}</div>
     </a>
   </div>
 
   <div class="card-snpro hist-card p-4">
     <div class="panel-head">
       <div>
-        <h2 class="panel-title panel-title-sm">Jobs</h2>
-        <p class="panel-hint">Showing {{ jobs|length }} job{{ '' if jobs|length == 1 else 's' }}.</p>
+        <h2 class="panel-title panel-title-sm">{{ _('Jobs') }}</h2>
+        <p class="panel-hint">{{ _('Showing %(count)s jobs.', count=jobs|length) }}</p>
       </div>
-      <div class="btn-group btn-group-sm" role="group" aria-label="Job filter">
-        <a href="{{ url_for('tools.active_jobs', status='active') }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'active' }}">Active</a>
-        <a href="{{ url_for('tools.active_jobs', status='attention') }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'attention' }}">Needs attention</a>
-        <a href="{{ url_for('tools.active_jobs', status='completed') }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'completed' }}">Completed</a>
-        <a href="{{ url_for('tools.active_jobs', status='all') }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'all' }}">All</a>
+      <div class="btn-group btn-group-sm" role="group" aria-label="{{ _('Job filter') }}">
+        <a href="{{ url_for('tools.active_jobs', status='active') }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'active' }}">{{ _('Active') }}</a>
+        <a href="{{ url_for('tools.active_jobs', status='attention') }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'attention' }}">{{ _('Needs attention') }}</a>
+        <a href="{{ url_for('tools.active_jobs', status='completed') }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'completed' }}">{{ _('Completed') }}</a>
+        <a href="{{ url_for('tools.active_jobs', status='all') }}" class="btn btn-outline-snpro {{ 'active' if status_filter == 'all' }}">{{ _('All') }}</a>
       </div>
     </div>
 
@@ -63,19 +63,19 @@
       <div class="hist-table-wrap">
         <table class="hist-table">
           <thead>
-            <tr><th scope="col">Job</th><th scope="col">Updated</th><th scope="col">Progress</th><th scope="col">Status</th><th scope="col" class="text-end">Action</th></tr>
+            <tr><th scope="col">{{ _("Job") }}</th><th scope="col">{{ _("Updated") }}</th><th scope="col">{{ _("Progress") }}</th><th scope="col">{{ _("Status") }}</th><th scope="col" class="text-end">{{ _("Action") }}</th></tr>
           </thead>
           <tbody>
             {% for job in jobs %}
             <tr class="hist-row">
-              <td class="hist-job" data-label="Job">
+              <td class="hist-job" data-label="{{ _('Job') }}">
                 <a href="{{ url_for('tools.job_view', job_id=job.id) }}" class="text-decoration-none">
                   <strong>{{ job.tool.replace('_',' ').replace('-',' ')|title }}</strong>
                 </a>
-                <span class="hist-filename">{{ job.input_label or ('Job #' ~ job.id) }}</span>
+                <span class="hist-filename">{{ job.input_label or (_('Job #%(id)s', id=job.id)) }}</span>
               </td>
-              <td class="hist-date" data-label="Updated">{{ job.updated_at.strftime('%Y-%m-%d %H:%M') if job.updated_at else '' }} UTC</td>
-              <td class="hist-date" data-label="Progress">
+              <td class="hist-date" data-label="{{ _('Updated') }}">{{ job.updated_at.strftime('%Y-%m-%d %H:%M') if job.updated_at else '' }} UTC</td>
+              <td class="hist-date" data-label="{{ _('Progress') }}">
                 {% if job.status in ('pending','running','cancelling') %}
                   <div class="mini-progress" aria-label="Progress {{ job.progress or 0 }} percent"><span id="jbar-{{ job.id }}"></span></div>
                   <span class="small text-dim">{{ job.progress or 0 }}%</span>
@@ -83,12 +83,12 @@
                   <span class="small text-dim">—</span>
                 {% endif %}
               </td>
-              <td data-label="Status">
-                <span class="status-pill {{ job.status }}">{{ {'pending':'Queued','running':'Processing','success':'Completed','failure':'Failed','cancelled':'Cancelled','cancelling':'Cancelling'}.get(job.status, job.status) }}</span>
+              <td data-label="{{ _('Status') }}">
+                <span class="status-pill {{ job.status }}">{{ job_status_label(job.status) }}</span>
               </td>
-              <td class="text-end hist-actions" data-label="Action">
+              <td class="text-end hist-actions" data-label="{{ _('Action') }}">
                 <a href="{{ url_for('tools.job_view', job_id=job.id) }}" class="btn btn-sm btn-outline-snpro">
-                  {% if job.status == 'success' and job.result_path %}Open result{% else %}Track{% endif %}
+                  {% if job.status == 'success' and job.result_path %}{{ _('Open result') }}{% else %}{{ _('Track') }}{% endif %}
                 </a>
               </td>
             </tr>
@@ -99,9 +99,9 @@
     {% else %}
       <div class="empty-state hist-empty">
         <i class="bi bi-activity" aria-hidden="true"></i>
-        <h3>{{ 'No active jobs' if status_filter == 'active' else 'Nothing here right now' }}</h3>
-        <p>{{ 'Start a tool and live progress will appear here.' if status_filter == 'active' else 'Try another filter or start a new job.' }}</p>
-        <a href="{{ url_for('main.dashboard') }}#all-tools" class="btn btn-accent btn-sm">Browse tools</a>
+        <h3>{{ _('No active jobs') if status_filter == 'active' else _('Nothing here right now') }}</h3>
+        <p>{{ _('Start a tool and live progress will appear here.') if status_filter == 'active' else _('Try another filter or start a new job.') }}</p>
+        <a href="{{ url_for('main.dashboard') }}#all-tools" class="btn btn-accent btn-sm">{{ _('Browse tools') }}</a>
       </div>
     {% endif %}
   </div>

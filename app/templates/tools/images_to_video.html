@@ -2,15 +2,15 @@
 
 {% block title %}Images to Video — SNPro{% endblock %}
 {% block tool_icon %}<i class="bi bi-images" aria-hidden="true"></i>{% endblock %}
-{% block tool_title %}Images to Video{% endblock %}
-{% block tool_description %}Turn your photos into a cinematic slideshow with AI motion and voiceover.{% endblock %}
+{% block tool_title %}{{ _('Images to Video') }}{% endblock %}
+{% block tool_description %}{{ _('Turn your photos into a cinematic slideshow with AI motion and voiceover.') }}{% endblock %}
 
 {% block form_content %}
 <div class="mb-3">
-  <label class="form-label fw-semibold" for="images">Images (select multiple, in order)</label>
+  <label class="form-label fw-semibold" for="images">{{ _("Images (select multiple, in order)") }}</label>
   <div class="upload-dropzone" data-for="images">
     <i class="bi bi-images fs-1 text-primary" aria-hidden="true"></i>
-    <p class="dropzone-label mb-1 mt-2">Drag photos here, or <span class="link-primary text-decoration-underline">browse</span></p>
+    <p class="dropzone-label mb-1 mt-2">{{ _("Drag photos here, or") }} <span class="link-primary text-decoration-underline">{{ _("browse") }}</span></p>
     <small class="text-secondary">.png, .jpg, .jpeg, .webp, .bmp — select 2 or more</small>
     <input type="file" id="images" name="images" class="d-none" accept=".png,.jpg,.jpeg,.webp,.bmp" multiple required>
   </div>
@@ -22,30 +22,30 @@
     <div class="form-check">
       <input class="form-check-input" type="checkbox" id="ken_burns" name="ken_burns">
       <label class="form-check-label" for="ken_burns">
-        <i class="bi bi-arrows-move me-1" aria-hidden="true"></i> Ken Burns effect (zoom + pan)
+        <i class="bi bi-arrows-move me-1" aria-hidden="true"></i> {{ _("Ken Burns effect (zoom + pan)") }}
       </label>
-      <div class="text-secondary small">Adds cinematic motion to each photo.</div>
+      <div class="text-secondary small">{{ _("Adds cinematic motion to each photo.") }}</div>
     </div>
   </div>
   <div class="col-md-6">
     <div class="form-check">
       <input class="form-check-input" type="checkbox" id="voiceover" name="voiceover" aria-controls="voiceoverOptions">
       <label class="form-check-label" for="voiceover">
-        <i class="bi bi-mic me-1" aria-hidden="true"></i> AI Voiceover
+        <i class="bi bi-mic me-1" aria-hidden="true"></i> {{ _("AI Voiceover") }}
       </label>
       <div class="text-secondary small">Generate a natural‑sounding narration.</div>
     </div>
   </div>
 </div>
 
-<div id="voiceoverOptions" class="d-none" role="region" aria-label="Voiceover options">
+<div id="voiceoverOptions" class="d-none" role="region" aria-label="{{ _("Voiceover options") }}">
   <div class="mb-3">
-    <label class="form-label fw-semibold" for="script">Script for voiceover</label>
-    <textarea class="form-control" id="script" name="script" rows="4" data-ai-assist="speak,clean,shorten" placeholder="Write a script to narrate your slideshow..."></textarea>
+    <label class="form-label fw-semibold" for="script">{{ _("Script for voiceover") }}</label>
+    <textarea class="form-control" id="script" name="script" rows="4" data-ai-assist="speak,clean,shorten" placeholder="{{ _('Write a script to narrate your slideshow...') }}"></textarea>
   </div>
   <div class="row g-3 mb-3">
     <div class="col-md-6">
-      <label class="form-label fw-semibold" for="voice_lang">Language</label>
+      <label class="form-label fw-semibold" for="voice_lang">{{ _("Language") }}</label>
       <select class="form-select" id="voice_lang" name="voice_lang">
         <option value="en">English</option>
         <option value="es">Spanish</option>
@@ -55,46 +55,46 @@
       </select>
     </div>
     <div class="col-md-6">
-      <label class="form-label fw-semibold" for="voice_id">ElevenLabs Voice ID (optional)</label>
+      <label class="form-label fw-semibold" for="voice_id">{{ _("ElevenLabs Voice ID (optional)") }}</label>
       <input type="text" class="form-control" id="voice_id" name="voice_id" placeholder="e.g. 21m00Tcm4TlvDq8ikWAM">
-      <div class="form-text">Leave empty to use the default voice.</div>
+      <div class="form-text">{{ _("Leave empty to use the default voice.") }}</div>
     </div>
   </div>
 </div>
 
 <!-- Background music -->
 <div class="mb-3">
-  <label class="form-label fw-semibold" for="audio">Background music (optional)</label>
+  <label class="form-label fw-semibold" for="audio">{{ _("Background music (optional)") }}</label>
   <div class="upload-dropzone" data-for="audio">
     <i class="bi bi-music-note-beamed fs-1 text-primary" aria-hidden="true"></i>
-    <p class="dropzone-label mb-1 mt-2">Drag an mp3/wav here, or <span class="link-primary text-decoration-underline">browse</span></p>
+    <p class="dropzone-label mb-1 mt-2">{{ _("Drag an mp3/wav here, or") }} <span class="link-primary text-decoration-underline">{{ _("browse") }}</span></p>
     <small class="text-secondary">.mp3, .wav, .m4a — optional, leave empty for silent slideshow</small>
     <input type="file" id="audio" name="audio" class="d-none" accept=".mp3,.wav,.m4a">
   </div>
 </div>
 
 <div class="mb-4">
-  <label class="form-label fw-semibold" for="fps">Frames per second</label>
+  <label class="form-label fw-semibold" for="fps">{{ _("Frames per second") }}</label>
   <input type="number" class="form-control" id="fps" name="fps" value="1" min="1" max="30">
   <div class="form-text">Low values (1–3) give each photo more screen time.</div>
 </div>
 {% endblock %}
 
-{% block submit_label %}<i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Build AI Video{% endblock %}
+{% block submit_label %}<i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>{{ _("Build AI Video") }}{% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">
-  <li class="mb-2">Upload your images in the desired order.</li>
-  <li class="mb-2">Enable <strong>Ken Burns</strong> for cinematic motion.</li>
-  <li class="mb-2">Add a <strong>voiceover script</strong> to narrate your story.</li>
-  <li class="mb-2">Optionally, add background music.</li>
-  <li class="mb-2">We generate a professional video with all elements.</li>
-  <li>Download your finished MP4.</li>
+  <li class="mb-2">{{ _("Upload your images in the desired order.") }}</li>
+  <li class="mb-2">{{ _("Enable Ken Burns for cinematic motion.") }}</li>
+  <li class="mb-2">{{ _("Add a voiceover script to narrate your story.") }}</li>
+  <li class="mb-2">{{ _("Optionally, add background music.") }}</li>
+  <li class="mb-2">{{ _("We generate a professional video with all elements.") }}</li>
+  <li>{{ _("Download your finished MP4.") }}</li>
 </ol>
 {% endblock %}
 
 {% block tips %}
-<p class="mb-0">Ensure images are in correct sequential format.</p>
+<p class="mb-0">{{ _("Ensure images are in the correct order.") }}</p>
 {% endblock %}
 
 {% block tool_extra_scripts %}

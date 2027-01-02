@@ -1,33 +1,33 @@
 {% extends "tools/_tool_layout.html" %}
 
-{% block title %}QR Code Generator — SNPro{% endblock %}
+{% block title %}{{ _('QR Code Generator') }} - {{ _('SNPro') }}{% endblock %}
 {% block tool_icon %}<i class="bi bi-qr-code" aria-hidden="true"></i>{% endblock %}
-{% block tool_title %}QR Code Generator{% endblock %}
-{% block tool_description %}Turn any text or URL into a downloadable QR code – instantly.{% endblock %}
+{% block tool_title %}{{ _('QR Code Generator') }}{% endblock %}
+{% block tool_description %}{{ _('Turn any text or URL into a downloadable QR code — instantly.') }}{% endblock %}
 
 {% block form_enctype %}application/x-www-form-urlencoded{% endblock %}
 
 {% block form_content %}
 <div class="mb-4">
-  <label for="text" class="form-label fw-semibold">Text or URL</label>
+  <label for="text" class="form-label fw-semibold">{{ _('Text or URL') }}</label>
   <input type="text" class="form-control" id="text" name="text" placeholder="https://example.com" data-ai-assist="clean" required>
-  <div class="form-text">Paste a URL, phone number, or any text you want to encode.</div>
+  <div class="form-text">{{ _('Paste a URL, phone number, or any text you want to encode.') }}</div>
 </div>
 {% endblock %}
 
 {% block submit_label %}
-<i class="bi bi-qr-code me-2" aria-hidden="true"></i>Generate QR code
+<i class="bi bi-qr-code me-2" aria-hidden="true"></i>{{ _('Generate QR code') }}
 {% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">
-  <li class="mb-2">Enter any text or URL.</li>
-  <li class="mb-2">We generate a high‑quality QR code.</li>
-  <li class="mb-2">Download the PNG instantly.</li>
-  <li>No waiting – it’s synchronous.</li>
+  <li class="mb-2">{{ _('Enter any text or URL.') }}</li>
+  <li class="mb-2">{{ _('We generate a high-quality QR code.') }}</li>
+  <li class="mb-2">{{ _('Download the PNG instantly.') }}</li>
+  <li>{{ _('No waiting — it runs instantly.') }}</li>
 </ol>
 {% endblock %}
 
 {% block tips %}
-<p class="mb-0">Share your profile link, a Wi‑Fi password, a product page, or contact cards.</p>
+<p class="mb-0">{{ _('Share your profile link, a Wi-Fi password, a product page, or contact cards.') }}</p>
 {% endblock %}

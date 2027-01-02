@@ -1,33 +1,33 @@
 {% extends "tools/_tool_layout.html" %}
 
-{% block title %}Auto‑Edit Video · SNPro{% endblock %}
+{% block title %}{{ _('Auto-Edit Video') }} - {{ _('SNPro') }}{% endblock %}
 {% block tool_icon %}<i class="bi bi-scissors" aria-hidden="true"></i>{% endblock %}
-{% block tool_title %}Automated Video Editing Pipeline{% endblock %}
-{% block tool_description %}Turn raw footage into a polished, ready‑to‑publish video – trimmed, transitioned, captioned, and exported in the formats you need.{% endblock %}
+{% block tool_title %}{{ _('Automated Video Editing Pipeline') }}{% endblock %}
+{% block tool_description %}{{ _('Turn raw footage into a polished, ready-to-publish video — trimmed, transitioned, captioned, and exported in the formats you need.') }}{% endblock %}
 
 {% block form_content %}
 <!-- Clips: shared dropzone with validation, reorder and remove -->
 <div class="mb-3">
-  <label class="form-label fw-semibold" for="clips-input">Video clips</label>
+  <label class="form-label fw-semibold" for="clips-input">{{ _('Video clips') }}</label>
   <div class="upload-dropzone" data-for="clips-input">
     <i class="bi bi-cloud-arrow-up fs-1 text-primary" aria-hidden="true"></i>
-    <p class="dropzone-label mb-1 mt-2">Drag video clips here, or <span class="link-primary text-decoration-underline">browse</span></p>
-    <small class="text-secondary">.mp4, .mov, .avi, .mkv — multiple clips are concatenated in order</small>
+    <p class="dropzone-label mb-1 mt-2">{{ _('Drag video clips here, or') }} <span class="link-primary text-decoration-underline">{{ _('browse') }}</span></p>
+    <small class="text-secondary">.mp4, .mov, .avi, .mkv — {{ _('multiple clips are concatenated in order') }}</small>
     <input type="file" id="clips-input" name="clips" class="d-none" multiple accept=".mp4,.mov,.avi,.mkv" required>
   </div>
 </div>
 
 <!-- Optional background music -->
 <div class="mb-3">
-  <label class="form-label fw-semibold" for="music-input">Background music <span class="text-secondary small">(optional)</span></label>
+  <label class="form-label fw-semibold" for="music-input">{{ _('Background music') }} <span class="text-secondary small">{{ _('(optional)') }}</span></label>
   <input type="file" id="music-input" name="music" class="form-control" accept=".mp3,.wav,.m4a,.ogg,.flac">
-  <div class="form-text">If provided, music will be synced and volume‑ducked during speech.</div>
+  <div class="form-text">{{ _('If provided, music will be synced and volume-ducked during speech.') }}</div>
 </div>
 
 <!-- Template picker (visual cards) -->
 <div class="mt-4">
   <fieldset>
-    <legend class="form-label fw-semibold d-block">Choose a template</legend>
+    <legend class="form-label fw-semibold d-block">{{ _('Choose a template') }}</legend>
     <div class="row g-2">
     {% for tpl in templates %}
     <div class="col-6 col-md-3">
@@ -57,7 +57,7 @@
                data-name="Custom" data-aspect="16:9">
         <span class="template-icon"><i class="bi bi-upload" aria-hidden="true"></i></span>
         <span class="template-name">Custom</span>
-        <span class="template-desc small text-secondary">Upload your own JSON</span>
+        <span class="template-desc small text-secondary">{{ _('Upload your own JSON') }}</span>
       </label>
     </div>
     </div>
@@ -73,43 +73,43 @@
     </div>
     <div class="tpl-preview-body">
       <p class="tpl-preview-title">
-        <i class="bi bi-sliders2" aria-hidden="true"></i> Template preview
-        <span class="tpl-preview-note">live from the template JSON</span>
+        <i class="bi bi-sliders2" aria-hidden="true"></i> {{ _('Template preview') }}
+        <span class="tpl-preview-note">{{ _('live from the template JSON') }}</span>
       </p>
       <dl class="tpl-preview-meta">
-        <div><dt>Aspect</dt><dd data-tpl-out="aspect">16:9</dd></div>
-        <div><dt>Resolution</dt><dd data-tpl-out="resolution">1920×1080</dd></div>
-        <div><dt>Transition</dt><dd data-tpl-out="transition">crossfade 1.0s</dd></div>
-        <div><dt>Audio ducking</dt><dd data-tpl-out="ducking">0.18</dd></div>
-        <div><dt>Colour grade</dt><dd data-tpl-out="grade">C 1.15 · S 0.9</dd></div>
-        <div><dt>Captions</dt><dd data-tpl-out="captions">54 px · bottom</dd></div>
+        <div><dt>{{ _("Aspect") }}</dt><dd data-tpl-out="aspect">16:9</dd></div>
+        <div><dt>{{ _("Resolution") }}</dt><dd data-tpl-out="resolution">1920×1080</dd></div>
+        <div><dt>{{ _("Transition") }}</dt><dd data-tpl-out="transition">crossfade 1.0s</dd></div>
+        <div><dt>{{ _("Audio ducking") }}</dt><dd data-tpl-out="ducking">0.18</dd></div>
+        <div><dt>{{ _("Colour grade") }}</dt><dd data-tpl-out="grade">C 1.15 · S 0.9</dd></div>
+        <div><dt>{{ _("Captions") }}</dt><dd data-tpl-out="captions">54 px · bottom</dd></div>
       </dl>
-      <p class="tpl-preview-hint">Type a title below to preview it on the frame.</p>
+      <p class="tpl-preview-hint">{{ _('Type a title below to preview it on the frame.') }}</p>
     </div>
   </div>
 
   <div id="custom-template-upload" class="mt-2 d-none">
-    <label class="form-label" for="custom-template-input">Custom template JSON</label>
+    <label class="form-label" for="custom-template-input">{{ _('Custom template JSON') }}</label>
     <input type="file" id="custom-template-input" name="custom_template" class="form-control" accept=".json">
-    <div class="form-text">JSON must match the template schema (see documentation).</div>
+    <div class="form-text">{{ _('JSON must match the template schema (see documentation).') }}</div>
   </div>
 </div>
 
 <!-- Options -->
 <details class="tool-advanced">
-  <summary>Editing options</summary>
+  <summary>{{ _('Editing options') }}</summary>
   <div class="tool-advanced-body">
   <div class="row g-3">
     <div class="col-sm-6">
       <div class="form-check form-switch">
         <input class="form-check-input" type="checkbox" name="trim_silence" id="trim-silence" checked>
-        <label class="form-check-label" for="trim-silence">Trim silences automatically</label>
+        <label class="form-check-label" for="trim-silence">{{ _('Trim silences automatically') }}</label>
       </div>
     </div>
     <div class="col-sm-6">
       <div class="form-check form-switch">
         <input class="form-check-input" type="checkbox" name="generate_captions" id="generate-captions" checked>
-        <label class="form-check-label" for="generate-captions">Generate &amp; burn captions</label>
+        <label class="form-check-label" for="generate-captions">{{ _('Generate & burn captions') }}</label>
       </div>
     </div>
 
@@ -117,12 +117,12 @@
       <div class="form-check form-switch">
         <input class="form-check-input" type="checkbox" name="auto_highlights" id="auto-highlights" aria-controls="highlight-duration-wrap">
         <label class="form-check-label" for="auto-highlights">
-          <i class="bi bi-stars" aria-hidden="true"></i> Auto-select the best moments
+          <i class="bi bi-stars" aria-hidden="true"></i> {{ _('Auto-select the best moments') }}
         </label>
       </div>
     </div>
     <div class="col-md-6 d-none" id="highlight-duration-wrap">
-      <label class="form-label" for="highlight-duration">Target highlight length</label>
+      <label class="form-label" for="highlight-duration">{{ _('Target highlight length') }}</label>
       <div class="input-group">
         <input type="range" class="form-range" id="highlight-duration" name="highlight_duration"
                min="10" max="300" step="5" value="30"
@@ -130,26 +130,26 @@
         <span class="input-group-text highlight-val-box" id="highlight-duration-value">30s</span>
       </div>
       <p class="text-muted small mb-0 mt-1">
-        Picks the highest-energy moments up to about this length.
+        {{ _('Picks the highest-energy moments up to about this length.') }}
       </p>
     </div>
 
     <div class="col-md-6">
-      <label class="form-label" for="captionLanguage">Caption language</label>
+      <label class="form-label" for="captionLanguage">{{ _('Caption language') }}</label>
       <select name="caption_language" id="captionLanguage" class="form-select">
-        <option value="" selected>Auto-detect</option>
+        <option value="" selected>{{ _('Auto-detect') }}</option>
         {% for code, label in languages.items() %}
         <option value="{{ code }}">{{ label }}</option>
         {% endfor %}
       </select>
     </div>
     <div class="col-md-6">
-      <label class="form-label" for="title-text-input">Title text <span class="text-secondary small">(optional)</span></label>
-      <input type="text" id="title-text-input" name="title_text" class="form-control" placeholder="e.g. Our Product Launch" data-ai-assist="title,clean">
+      <label class="form-label" for="title-text-input">{{ _('Title text') }} <span class="text-secondary small">{{ _('(optional)') }}</span></label>
+      <input type="text" id="title-text-input" name="title_text" class="form-control" placeholder="{{ _('e.g. Our Product Launch') }}" data-ai-assist="title,clean">
     </div>
     <div class="col-12">
       <fieldset>
-        <legend class="form-label d-block">Export formats</legend>
+        <legend class="form-label d-block">{{ _('Export formats') }}</legend>
         <div class="d-flex flex-wrap gap-3">
           <div class="form-check">
             <input class="form-check-input" type="checkbox" name="output_formats" value="1080p" id="fmt-1080p" checked>
@@ -161,7 +161,7 @@
           </div>
           <div class="form-check">
             <input class="form-check-input" type="checkbox" name="output_formats" value="vertical" id="fmt-vertical">
-            <label class="form-check-label" for="fmt-vertical">Vertical (TikTok/Reels)</label>
+            <label class="form-check-label" for="fmt-vertical">{{ _('Vertical (TikTok/Reels)') }}</label>
           </div>
         </div>
       </fieldset>
@@ -172,19 +172,19 @@
 {% endblock %}
 
 {% block submit_label %}
-<i class="bi bi-scissors me-2" aria-hidden="true"></i>Start Automated Edit
+<i class="bi bi-scissors me-2" aria-hidden="true"></i>{{ _("Start Automated Edit") }}
 {% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">
-  <li class="mb-2">Upload multiple clips, background music, and choose a template style.</li>
-  <li class="mb-2">Our pipeline trims silence, syncs audio, adds transitions, and generates captions.</li>
-  <li>Export ready-to-publish videos in 1080p, 4K, or vertical formats.</li>
+  <li class="mb-2">{{ _('Upload multiple clips, background music, and choose a template style.') }}</li>
+  <li class="mb-2">{{ _('Our pipeline trims silence, syncs audio, adds transitions, and generates captions.') }}</li>
+  <li>{{ _('Export ready-to-publish videos in 1080p, 4K, or vertical formats.') }}</li>
 </ol>
 {% endblock %}
 
 {% block tips %}
-<p class="mb-0">Professional automated editing in minutes.</p>
+<p class="mb-0">{{ _('Professional automated editing in minutes.') }}</p>
 {% endblock %}
 
 {% block tool_extra_scripts %}

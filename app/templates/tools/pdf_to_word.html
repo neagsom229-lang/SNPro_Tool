@@ -2,32 +2,32 @@
 
 {% block title %}PDF to Word — SNPro{% endblock %}
 {% block tool_icon %}<i class="bi bi-file-earmark-word" aria-hidden="true"></i>{% endblock %}
-{% block tool_title %}PDF to Word{% endblock %}
-{% block tool_description %}Convert a PDF into an editable .docx file, preserving layout where possible.{% endblock %}
+{% block tool_title %}{{ _('PDF to Word') }}{% endblock %}
+{% block tool_description %}{{ _('Convert a PDF into an editable .docx file, preserving layout where possible.') }}{% endblock %}
 
 {% block form_content %}
 <div class="mb-4">
-  <label class="form-label fw-semibold" for="pdf">PDF file</label>
+  <label class="form-label fw-semibold" for="pdf">{{ _("PDF file") }}</label>
   <div class="upload-dropzone" data-for="pdf">
     <i class="bi bi-file-earmark-arrow-up fs-1 text-primary" aria-hidden="true"></i>
-    <p class="dropzone-label mb-1 mt-2">Drag a PDF here, or <span class="link-primary text-decoration-underline">browse</span></p>
+    <p class="dropzone-label mb-1 mt-2">{{ _("Drag a PDF here, or") }} <span class="link-primary text-decoration-underline">{{ _("browse") }}</span></p>
     <small class="text-secondary">.pdf up to 500MB</small>
     <input type="file" id="pdf" name="pdf" class="d-none" accept=".pdf" required>
   </div>
 </div>
 {% endblock %}
 
-{% block submit_label %}<i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Convert to Word{% endblock %}
+{% block submit_label %}<i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>{{ _("Convert to Word") }}{% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">
-  <li class="mb-2">Upload a PDF file.</li>
-  <li class="mb-2">We extract the text and layout using `pdf2docx`.</li>
-  <li class="mb-2">You get a .docx file ready to edit in Microsoft Word or LibreOffice.</li>
-  <li>Complex layouts (tables, images) are preserved as much as possible.</li>
+  <li class="mb-2">{{ _("Upload a PDF file.") }}</li>
+  <li class="mb-2">{{ _("We extract the text and layout using pdf2docx.") }}</li>
+  <li class="mb-2">{{ _("You get a .docx file ready to edit in Microsoft Word or LibreOffice.") }}</li>
+  <li>{{ _("Complex layouts (tables, images) are preserved as much as possible.") }}</li>
 </ol>
 {% endblock %}
 
 {% block tips %}
-<p class="mb-0">Scanned PDFs without text layers may require OCR first.</p>
+<p class="mb-0">{{ _("Scanned PDFs without text layers may require OCR first.") }}</p>
 {% endblock %}

@@ -2,26 +2,26 @@
 
 {% block title %}Text to Speech — SNPro{% endblock %}
 {% block tool_icon %}<i class="bi bi-volume-up" aria-hidden="true"></i>{% endblock %}
-{% block tool_title %}Text to Speech{% endblock %}
-{% block tool_description %}Turn typed or pasted text into a natural-sounding MP3. Pick a language, preview it in your browser, then generate the file.{% endblock %}
+{% block tool_title %}{{ _('Text to Speech') }}{% endblock %}
+{% block tool_description %}{{ _('Turn typed or pasted text into a natural-sounding MP3. Pick a language, preview it in your browser, then generate the file.') }}{% endblock %}
 
 {% block form_enctype %}application/x-www-form-urlencoded{% endblock %}
 
 {% block form_content %}
 <div class="mb-3">
-  <label for="text" class="form-label fw-semibold">Text</label>
+  <label for="text" class="form-label fw-semibold">{{ _("Text") }}</label>
   <textarea class="form-control" id="text" name="text" rows="7" maxlength="5000"
             data-ai-assist="speak,clean,shorten"
             placeholder="Type or paste the text you want to hear…" required></textarea>
   <div class="field-meta">
-    <span>Up to 5,000 characters. Longer text may take a few seconds.</span>
+    <span>{{ _("Up to 5,000 characters. Longer text may take a few seconds.") }}</span>
     <span class="char-counter" data-counter-for="text" aria-live="polite">0 / 5000</span>
   </div>
 </div>
 
 <div class="row g-3 mb-3">
   <div class="col-md-6">
-    <label for="lang" class="form-label fw-semibold">Language</label>
+    <label for="lang" class="form-label fw-semibold">{{ _("Language") }}</label>
     <select class="form-select" id="lang" name="lang">
       {% for code, name in languages.items() %}
         <option value="{{ code }}" {{ 'selected' if code == 'en' }}>{{ name }}</option>
@@ -29,35 +29,35 @@
     </select>
   </div>
   <div class="col-md-6">
-    <label for="tld" class="form-label fw-semibold">Accent / region</label>
+    <label for="tld" class="form-label fw-semibold">{{ _("Accent / region") }}</label>
     <select class="form-select" id="tld" name="tld">
       {% for code, name in accents.items() %}
         <option value="{{ code }}" {{ 'selected' if code == 'com' }}>{{ name }}</option>
       {% endfor %}
     </select>
-    <div class="form-text">Accent variants apply to Google gTTS mode. Offline Windows SAPI uses installed system voices.</div>
+    <div class="form-text">{{ _("Accent variants apply to Google gTTS mode. Offline Windows SAPI uses installed system voices.") }}</div>
   </div>
 </div>
 
 <div class="mb-3">
-  <label for="provider" class="form-label fw-semibold">Voice engine</label>
+  <label for="provider" class="form-label fw-semibold">{{ _("Voice engine") }}</label>
   <select class="form-select" id="provider" name="provider">
-    <option value="auto" selected>Auto (prefer local offline Windows SAPI when supported)</option>
-    <option value="local_sapi">Local offline (Windows SAPI)</option>
-    <option value="gtts">Google gTTS (requires network)</option>
-    <option value="elevenlabs">ElevenLabs (requires API key/quota)</option>
+    <option value="auto" selected>{{ _("Auto (prefer local offline Windows SAPI when supported)") }}</option>
+    <option value="local_sapi">{{ _("Local offline (Windows SAPI)") }}</option>
+    <option value="gtts">{{ _("Google gTTS (requires network)") }}</option>
+    <option value="elevenlabs">{{ _("ElevenLabs (requires API key/quota)") }}</option>
   </select>
-  <div class="form-text">Provider used is recorded in job details. Local SAPI currently supports installed Windows voices (English on this machine).</div>
+  <div class="form-text">{{ _("The provider used is recorded in job details.") }}</div>
 </div>
 
 <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-2">
   <div class="form-check">
     <input class="form-check-input" type="checkbox" name="slow" id="slow">
-    <label class="form-check-label" for="slow">Speak slowly</label>
+    <label class="form-check-label" for="slow">{{ _("Speak slowly") }}</label>
   </div>
   <div class="d-flex align-items-center gap-2">
     <button type="button" class="btn btn-outline-snpro btn-sm" data-tts-preview aria-pressed="false">
-      <i class="bi bi-play-circle" aria-hidden="true"></i> Preview in browser
+      <i class="bi bi-play-circle" aria-hidden="true"></i> {{ _("Preview in browser") }}
     </button>
     <span id="ttsPreviewStatus" class="small text-dim" aria-live="polite"></span>
   </div>
@@ -65,18 +65,18 @@
 {% endblock %}
 
 {% block submit_label %}
-<i class="bi bi-soundwave me-2" aria-hidden="true"></i>Generate MP3
+<i class="bi bi-soundwave me-2" aria-hidden="true"></i>{{ _("Generate MP3") }}
 {% endblock %}
 
 {% block how_it_works %}
 <ol class="ps-3 mb-0">
-  <li class="mb-2">Choose a language and, if you like, an accent.</li>
-  <li class="mb-2">Preview the text in your browser before generating.</li>
-  <li class="mb-2">We create the MP3 and save it to your jobs.</li>
-  <li>Play it on the job page or download it.</li>
+  <li class="mb-2">{{ _("Choose a language and, if you like, an accent.") }}</li>
+  <li class="mb-2">{{ _("Preview the text in your browser before generating.") }}</li>
+  <li class="mb-2">{{ _("We create the MP3 and save it to your jobs.") }}</li>
+  <li>{{ _("Play it on the job page or download it.") }}</li>
 </ol>
 {% endblock %}
 
 {% block tips %}
-<p class="mb-0">Add punctuation for natural pauses. For long documents, generate a few sections and combine them.</p>
+<p class="mb-0">{{ _("Add punctuation for natural pauses. For long documents, generate a few sections and combine them.") }}</p>
 {% endblock %}
