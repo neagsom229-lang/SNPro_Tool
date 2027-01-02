@@ -9,6 +9,9 @@
  */
 (function () {
   "use strict";
+  const I18N = window.SNPRO_I18N || {};
+  const t = (k, d) => I18N[k] || d;
+  const fmt = (s, vars) => String(s).replace(/%\((\w+)\)s/g, (_, k) => (vars && vars[k] != null ? vars[k] : ''));
 
   function humanSize(bytes) {
     if (bytes === null || bytes === undefined) return "";
@@ -116,14 +119,14 @@
       var up = document.createElement("button");
       up.type = "button";
       up.className = "btn btn-sm btn-outline-secondary";
-      up.setAttribute("aria-label", "Move " + file.name + " up");
+      up.setAttribute("aria-label", fmt(t('moveUp', 'Move %(name)s up'), {name: file.name}));
       up.disabled = index === 0;
       up.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
       up.addEventListener("click", function () { onMove(index, -1); });
       var down = document.createElement("button");
       down.type = "button";
       down.className = "btn btn-sm btn-outline-secondary";
-      down.setAttribute("aria-label", "Move " + file.name + " down");
+      down.setAttribute("aria-label", fmt(t('moveDown', 'Move %(name)s down'), {name: file.name}));
       down.disabled = index === total - 1;
       down.innerHTML = '<i class="bi bi-arrow-down" aria-hidden="true"></i>';
       down.addEventListener("click", function () { onMove(index, 1); });
@@ -134,7 +137,7 @@
     var remove = document.createElement("button");
     remove.type = "button";
     remove.className = "btn btn-sm btn-outline-danger";
-    remove.setAttribute("aria-label", "Remove " + file.name);
+    remove.setAttribute("aria-label", fmt(t('removeFile', 'Remove %(name)s'), {name: file.name}));
     remove.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
     remove.addEventListener("click", function () { onRemove(index); });
     right.appendChild(remove);
@@ -171,7 +174,7 @@
     var fieldWrap = zone.closest(".mb-3, .mb-4, .tool-field") || zone.parentElement;
     var fieldLabel = fieldWrap ? fieldWrap.querySelector('label[for="' + input.id + '"]') : null;
     if (fieldLabel && !zone.getAttribute("aria-label")) {
-      zone.setAttribute("aria-label", "Choose " + (multiple ? "files" : "a file") + " for " + fieldLabel.textContent.trim());
+      zone.setAttribute("aria-label", fmt(t(multiple ? 'chooseFilesFor' : 'chooseFileFor', multiple ? 'Choose files for %(field)s' : 'Choose a file for %(field)s'), {field: fieldLabel.textContent.trim()}));
     }
     var hint = fieldWrap ? fieldWrap.querySelector(".form-text, small") : null;
     if (hint) {
@@ -230,7 +233,7 @@
     function commit() {
       var ok = syncInput(input, files);
       if (!ok && files.length) {
-        reportError("Your browser could not attach the selected files. Please re-select them.");
+        reportError(t('browserCouldNotAttach', 'Your browser could not attach the selected files. Please re-select them.'));
       }
       list.textContent = "";
       files.forEach(function (file, index) {
@@ -277,11 +280,11 @@
       for (var i = 0; i < incomingArr.length; i += 1) {
         var file = incomingArr[i];
         if (!allowedByAccept(file, accept)) {
-          reportError('"' + file.name + '" is not an accepted file type.');
+          reportError(fmt(t('fileNotAccepted', '"%(name)s" is not an accepted file type.'), {name: file.name}));
           return;
         }
         if (maxSize && file.size > maxSize) {
-          reportError('"' + file.name + '" is ' + humanSize(file.size) + ". The limit is " + humanSize(maxSize) + ".");
+          reportError(fmt(t('fileTooLarge', '"%(name)s" is %(size)s. The limit is %(limit)s.'), {name: file.name, size: humanSize(file.size), limit: humanSize(maxSize)}));
           return;
         }
         added.push(file);
@@ -297,7 +300,7 @@
     zone.setAttribute("tabindex", "0");
     zone.setAttribute("role", "button");
     if (!zone.getAttribute("aria-label")) {
-      zone.setAttribute("aria-label", "Choose " + (multiple ? "files" : "a file"));
+      zone.setAttribute("aria-label", t(multiple ? 'chooseFiles' : 'chooseFile', multiple ? 'Choose files' : 'Choose a file'));
     }
     zone.addEventListener("click", function (e) {
       if (e.target.closest("button")) return;

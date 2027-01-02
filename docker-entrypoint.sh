@@ -7,11 +7,18 @@ ROLE="${ROLE:-combined}"
 export PORT="${PORT:-5000}"
 export CELERY_CONCURRENCY="${CELERY_CONCURRENCY:-2}"
 
+run_migrations() {
+  echo "Running database migrations..."
+  flask db upgrade
+}
+
 case "$ROLE" in
   combined)
+    run_migrations
     exec supervisord -c /etc/supervisor/conf.d/supervisord.conf
     ;;
   web)
+    run_migrations
     exec gunicorn run:app --bind 0.0.0.0:"$PORT" --workers 1 --threads 4 --timeout 120
     ;;
   worker)

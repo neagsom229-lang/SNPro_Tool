@@ -2343,3 +2343,30 @@ msgstr "របៀបឈុតល្អបំផុតសម្រាប់វី
 
 msgid "Cancelling"
 msgstr "កំពុងបោះបង់"
+
+msgid "Dismiss"
+msgstr "បិទ"
+
+msgid "Choose a file for %(field)s"
+msgstr "ជ្រើសឯកសារសម្រាប់ %(field)s"
+
+msgid "Choose files for %(field)s"
+msgstr "ជ្រើសឯកសារសម្រាប់ %(field)s"
+
+msgid "Move %(name)s up"
+msgstr "ផ្លាស់ទី %(name)s ឡើង"
+
+msgid "Move %(name)s down"
+msgstr "ផ្លាស់ទី %(name)s ចុះ"
+
+msgid "Remove %(name)s"
+msgstr "លុប %(name)s"
+
+msgid "\"%(name)s\" is not an accepted file type."
+msgstr "\"%(name)s\" មិនមែនជាប្រភេទឯកសារដែលទទួលយកទេ។"
+
+msgid "\"%(name)s\" is %(size)s. The limit is %(limit)s."
+msgstr "\"%(name)s\" មានទំហំ %(size)s។ កំណត់គឺ %(limit)s។"
+
+msgid "Your browser could not attach the selected files. Please re-select them."
+msgstr "កម្មវិធីរុករករបស់អ្នកមិនអាចភ្ជាប់ឯកសារដែលបានជ្រើសបានទេ។ សូមជ្រើសម្តងទៀត។"
