@@ -43,7 +43,7 @@
     btn.addEventListener("click", function () {
       var value = text ? text.value.trim() : "";
       if (!value) {
-        if (status) status.textContent = "Type some text first.";
+        if (status) status.textContent = (window.SNPRO_I18N||{}).typeSomeText||"Type some text first.";
         if (text) text.focus();
         return;
       }
@@ -53,8 +53,8 @@
       var slow = document.getElementById("slow");
       utter.rate = slow && slow.checked ? 0.8 : 1;
       utter.onstart = function () { btn.setAttribute("aria-pressed", "true"); if (status) status.textContent = "Previewing in your browser…"; };
-      utter.onend = function () { btn.setAttribute("aria-pressed", "false"); if (status) status.textContent = "Preview finished."; };
-      utter.onerror = function () { btn.setAttribute("aria-pressed", "false"); if (status) status.textContent = "This browser could not preview speech."; };
+      utter.onend = function () { btn.setAttribute("aria-pressed", "false"); if (status) status.textContent = (window.SNPRO_I18N||{}).previewFinished||"Preview finished."; };
+      utter.onerror = function () { btn.setAttribute("aria-pressed", "false"); if (status) status.textContent = (window.SNPRO_I18N||{}).previewSpeechUnavailable||"This browser could not preview speech."; };
       window.speechSynthesis.speak(utter);
     });
   }
@@ -143,7 +143,7 @@
       host.textContent = "";
       var title = document.createElement("p");
       title.className = "tool-review-title";
-      title.innerHTML = '<i class="bi bi-clipboard-check" aria-hidden="true"></i> Ready to submit';
+      title.innerHTML = '<i class="bi bi-clipboard-check" aria-hidden="true"></i> ' + ((window.SNPRO_I18N||{}).readyToSubmit||'Ready to submit');
       var list = document.createElement("dl");
       list.className = "tool-review-list";
       rows.slice(0, 8).forEach(function (row) {
@@ -280,7 +280,7 @@
         copyText(text || "").then(function () {
           btn.classList.add("is-copied");
           var old = btn.innerHTML;
-          btn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i> Copied';
+          btn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i> ' + ((window.SNPRO_I18N||{}).copiedShort||'Copied');
           window.setTimeout(function () { btn.classList.remove("is-copied"); btn.innerHTML = old; }, 1800);
         }).catch(function () {});
       });
@@ -345,11 +345,11 @@
         var copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.className = "btn btn-outline-snpro btn-sm mt-2";
-        copyBtn.innerHTML = '<i class="bi bi-clipboard" aria-hidden="true"></i> Copy text';
+        copyBtn.innerHTML = '<i class="bi bi-clipboard" aria-hidden="true"></i> ' + ((window.SNPRO_I18N||{}).copyText||'Copy text');
         copyBtn.addEventListener("click", function () {
           copyText(area.value).then(function () {
-            copyBtn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i> Copied';
-            window.setTimeout(function () { copyBtn.innerHTML = '<i class="bi bi-clipboard" aria-hidden="true"></i> Copy text'; }, 1600);
+            copyBtn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i> ' + ((window.SNPRO_I18N||{}).copiedShort||'Copied');
+            window.setTimeout(function () { copyBtn.innerHTML = '<i class="bi bi-clipboard" aria-hidden="true"></i> ' + ((window.SNPRO_I18N||{}).copyText||'Copy text'); }, 1600);
           });
         });
         preview.appendChild(copyBtn);
@@ -389,7 +389,7 @@
         if (stale) {
           var mins = Math.round(timeout / 60);
           var copy = staleEl.querySelector("[data-stale-copy]");
-          if (copy) copy.textContent = "This job has been active for " + humanDuration(seconds) + ", longer than the usual " + mins + " min for this tool.";
+          if (copy) copy.textContent = ((window.SNPRO_I18N||{}).jobActiveLonger||"This job has been active for %(elapsed)s, longer than the usual %(mins)s min for this tool.").replace('%(elapsed)s', humanDuration(seconds)).replace('%(mins)s', mins);
         }
       }
     }
@@ -404,12 +404,12 @@
         .then(function (data) {
           if (!data) return;
           var ok = data.worker_status === "ok";
-          healthEl.textContent = ok ? "Worker online" : "Worker unavailable";
+          healthEl.textContent = ok ? ((window.SNPRO_I18N||{}).workerOnline||"Worker online") : ((window.SNPRO_I18N||{}).workerUnavailable||"Worker unavailable");
           healthEl.classList.toggle("is-ok", ok);
           healthEl.classList.toggle("is-bad", !ok);
         })
         .catch(function () {
-          healthEl.textContent = "Worker status unknown";
+          healthEl.textContent = (window.SNPRO_I18N||{}).workerStatusUnknown||"Worker status unknown";
         });
     }
 

@@ -2400,3 +2400,54 @@ msgstr "សង្ខេប"
 
 msgid "Undo"
 msgstr "មិនធ្វើវិញ"
+
+msgid "Type some text first."
+msgstr "សូមវាយអត្ថបទជាមុនសិន។"
+
+msgid "Previewing in your browser."
+msgstr "កំពុងសាកល្បងក្នុងកម្មវិធីរុករករបស់អ្នក។"
+
+msgid "Preview finished."
+msgstr "ការសាកល្បងបានបញ្ចប់។"
+
+msgid "This browser could not preview speech."
+msgstr "កម្មវិធីរុករកនេះមិនអាចសាកល្បងសំឡេងបានទេ។"
+
+msgid "Ready to submit"
+msgstr "រួចរាល់សម្រាប់ដាក់ស្នើ"
+
+msgid "Copied"
+msgstr "បានចម្លង"
+
+msgid "Copy text"
+msgstr "ចម្លងអត្ថបទ"
+
+msgid "Worker online"
+msgstr "Worker ออนไลน์"
+
+msgid "Worker unavailable"
+msgstr "Worker មិនអាចប្រើបាន"
+
+msgid "Worker status unknown"
+msgstr "មិនស្គាល់ស្ថានភាព Worker"
+
+msgid "This job has been active for %(elapsed)s, longer than the usual %(mins)s min for this tool."
+msgstr "ការងារនេះបានដំណើរការរយៈពេល %(elapsed)s យូរជាង %(mins)s នាទីធម្មតាសម្រាប់ឧបករណ៍នេះ។"
+
+msgid "Hide password"
+msgstr "លាក់ពាក្យសម្ងាត់"
+
+msgid "Stopped"
+msgstr "បានបញ្ឈប់"
+
+msgid "Every frame, graded."
+msgstr "រាល់ស៊ុមត្រូវបានកែពណ៌។"
+
+msgid "Preview complete - %(count)s steps"
+msgstr "ការមើលជាមុនបានបញ្ចប់ - %(count)s ជំហាន"
+
+msgid "Ready to download."
+msgstr "រួចរាល់សម្រាប់ទាញយក។"
+
+msgid "Step %(n)s of %(total)s"
+msgstr "ជំហាន %(n)s នៃ %(total)s"

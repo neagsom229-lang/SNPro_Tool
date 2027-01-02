@@ -183,13 +183,13 @@
       if (progress) progress.setAttribute("aria-valuenow", "0");
       if (fill) fill.style.width = "0%";
       if (mini) mini.style.width = "0%";
-      if (statusEl) statusEl.textContent = message || "Stopped";
+      if (statusEl) statusEl.textContent = message || ((window.SNPRO_I18N||{}).stopped||"Stopped");
       if (screen) screen.classList.remove("is-playing");
     }
 
     function resetPreview() {
       stopPreview("Ready");
-      if (caption) caption.textContent = "Every frame, graded.";
+      if (caption) caption.textContent = (window.SNPRO_I18N||{}).everyFrameGraded||"Every frame, graded.";
     }
 
     function runPreview() {
@@ -225,8 +225,8 @@
           steps[steps.length - 1].classList.remove("is-active");
           steps[steps.length - 1].classList.add("is-done");
           setRunState("idle");
-          if (statusEl) statusEl.textContent = "Preview complete - " + steps.length + " steps";
-          if (caption) caption.textContent = "Ready to download.";
+          if (statusEl) statusEl.textContent = ((window.SNPRO_I18N||{}).previewCompleteSteps||"Preview complete - %(count)s steps").replace('%(count)s', steps.length);
+          if (caption) caption.textContent = (window.SNPRO_I18N||{}).readyToDownload||"Ready to download.";
           if (screen) screen.classList.remove("is-playing");
           if (runBtn) {
             runBtn.innerHTML = '<i class="bi bi-arrow-repeat" aria-hidden="true"></i> Run again';
