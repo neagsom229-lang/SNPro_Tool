@@ -32,6 +32,9 @@
     })();
   </script>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ static_url('vendor/bootstrap/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ static_url('vendor/bootstrap-icons/bootstrap-icons.css') }}">
   <link rel="stylesheet" href="{{ static_url('css/tokens.css') }}">
@@ -71,8 +74,13 @@
 
   <aside id="sidebar" class="app-sidebar" aria-label="Sidebar navigation">
     <div class="sidebar-brand">
-      <a class="brand-mark" href="{{ url_for('main.index') }}" aria-label="SNPro home">
-        <span class="dot" aria-hidden="true"></span>
+      <a class="brand-mark" href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.index') }}" aria-label="SNPro home">
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="24" height="24" rx="7" fill="#F9B128"/>
+            <path d="M9 7.5L16 12L9 16.5V7.5Z" fill="#0B1B3F"/>
+          </svg>
+        </span>
         <span class="sidebar-brand-name">SNPro</span>
       </a>
       <button id="sidebarClose" class="icon-btn sidebar-close" type="button" aria-label="Close navigation">
@@ -84,12 +92,12 @@
       <p class="sidebar-group-label">WORKSPACE</p>
       <ul class="sidebar-list">
         <li>
-          <a class="sidebar-link" title="{{ 'Overview' if current_user.is_authenticated else 'Home' }}" href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.index') }}">
+          <a class="sidebar-link{% if request.endpoint == 'main.dashboard' %} is-active{% endif %}" title="{{ 'Overview' if current_user.is_authenticated else 'Home' }}" href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.index') }}" {% if request.endpoint == 'main.dashboard' %}aria-current="page"{% endif %}>
             <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>{{ 'Overview' if current_user.is_authenticated else 'Home' }}</span>
           </a>
         </li>
         <li>
-          <a class="sidebar-link" title="All Tools" href="{{ url_for('main.search') }}">
+          <a class="sidebar-link{% if request.endpoint == 'main.search' %} is-active{% endif %}" title="All Tools" href="{{ url_for('main.search') }}" {% if request.endpoint == 'main.search' %}aria-current="page"{% endif %}>
             <i class="bi bi-tools" aria-hidden="true"></i><span>All Tools</span>
           </a>
         </li>
@@ -99,12 +107,12 @@
       <p class="sidebar-group-label">ACTIVITY</p>
       <ul class="sidebar-list">
         <li>
-          <a class="sidebar-link" title="Active Jobs" href="{{ url_for('tools.active_jobs') }}">
+          <a class="sidebar-link{% if request.endpoint == 'tools.active_jobs' %} is-active{% endif %}" title="Active Jobs" href="{{ url_for('tools.active_jobs') }}" {% if request.endpoint == 'tools.active_jobs' %}aria-current="page"{% endif %}>
             <i class="bi bi-activity" aria-hidden="true"></i><span>Active Jobs</span>
           </a>
         </li>
         <li>
-          <a class="sidebar-link" title="Job History" href="{{ url_for('tools.history') }}">
+          <a class="sidebar-link{% if request.endpoint == 'tools.history' %} is-active{% endif %}" title="Job History" href="{{ url_for('tools.history') }}" {% if request.endpoint == 'tools.history' %}aria-current="page"{% endif %}>
             <i class="bi bi-clock-history" aria-hidden="true"></i><span>Job History</span>
           </a>
         </li>
@@ -113,12 +121,12 @@
       <p class="sidebar-group-label">ACCOUNT</p>
       <ul class="sidebar-list">
         <li>
-          <a class="sidebar-link" title="Profile" href="{{ url_for('main.profile') }}">
+          <a class="sidebar-link{% if request.endpoint == 'main.profile' %} is-active{% endif %}" title="Profile" href="{{ url_for('main.profile') }}" {% if request.endpoint == 'main.profile' %}aria-current="page"{% endif %}>
             <i class="bi bi-person" aria-hidden="true"></i><span>Profile</span>
           </a>
         </li>
         <li>
-          <a class="sidebar-link" title="Settings" href="{{ url_for('main.settings') }}">
+          <a class="sidebar-link{% if request.endpoint == 'main.settings' %} is-active{% endif %}" title="Settings" href="{{ url_for('main.settings') }}" {% if request.endpoint == 'main.settings' %}aria-current="page"{% endif %}>
             <i class="bi bi-gear" aria-hidden="true"></i><span>Settings</span>
           </a>
         </li>
@@ -145,7 +153,7 @@
             <span>Personal workspace</span>
           </div>
         </div>
-        <a class="sidebar-link" title="Sign out" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Sign out</span></a>
+        <a class="sidebar-link sidebar-signout" title="Sign out" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Sign out</span></a>
       {% else %}
         <p class="sidebar-footer-note">Sign in to run tools and track jobs.</p>
         <a class="btn btn-accent btn-sm w-100" href="{{ url_for('auth.login') }}">Sign in</a>
@@ -156,14 +164,14 @@
   <div class="app-main">
     <header class="app-header">
       <div class="app-header-left">
-        <button id="sidebarToggle" class="icon-btn" type="button"
+        <button id="sidebarToggle" class="icon-btn sidebar-mobile-toggle" type="button"
                 aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation">
           <i class="bi bi-list" aria-hidden="true"></i>
         </button>
-        <button id="commandPaletteTrigger" class="header-command" type="button" aria-haspopup="dialog" aria-controls="commandPalette" aria-label="Open search (Ctrl+K)">
+        <button id="commandPaletteTrigger" class="header-command header-command-pill" type="button" aria-haspopup="dialog" aria-controls="commandPalette" aria-label="Open search (Ctrl+K)">
           <i class="bi bi-search" aria-hidden="true"></i>
           <span class="header-command-label">Search tools, jobs, pages...</span>
-          <kbd class="header-kbd" aria-hidden="true">Ctrl K</kbd>
+          <kbd class="header-kbd" aria-hidden="true">Ctrl + K</kbd>
         </button>
       </div>
 
@@ -174,9 +182,9 @@
 
         {% if current_user.is_authenticated %}
         <div class="dropdown user-menu">
-          <button class="user-chip" type="button" id="userDropdown"
+          <button class="user-chip user-avatar-menu" type="button" id="userDropdown"
                   data-bs-toggle="dropdown" aria-expanded="false" aria-label="User menu">
-            <span class="avatar-placeholder" aria-hidden="true">{{ current_user.username[:1] | upper }}</span>
+            <span class="avatar-placeholder avatar-amber" aria-hidden="true">{{ current_user.username[:1] | upper }}</span>
             <span class="user-name">{{ current_user.username }}</span>
             <i class="bi bi-chevron-down" aria-hidden="true"></i>
           </button>

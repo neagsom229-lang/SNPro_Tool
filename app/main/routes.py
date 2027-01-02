@@ -715,10 +715,41 @@ def dashboard():
         .limit(8)
         .all()
     )
+    # Queue position for pending jobs (real, per-user FIFO by created_at).
+    pending_ids = [j.id for j in active_jobs if j.status == "pending"]
+    queue_pos = {}
+    if pending_ids:
+        pending_rows = (
+            Job.query.filter_by(user_id=current_user.id, status="pending")
+            .order_by(Job.created_at.asc()).with_entities(Job.id).all()
+        )
+        for idx, (jid,) in enumerate(pending_rows, start=1):
+            if jid in pending_ids:
+                queue_pos[jid] = idx
+
     recent_completed = [
         j for j in recent_jobs if j.status in ("success", "failure", "cancelled")
-    ][:6]
+    ][:3]
     metrics = _dashboard_metrics(current_user.id)
+
+    def _rel_time(dt):
+        if not dt:
+            return ""
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        val = dt.replace(tzinfo=None) if hasattr(dt, 'tzinfo') else dt
+        secs = max(0, int((now - val).total_seconds()))
+        if secs < 60:
+            return "just now"
+        if secs < 3600:
+            return f"{secs // 60} min ago"
+        if secs < 86400:
+            return f"{secs // 3600} hr ago"
+        if secs < 172800:
+            return "yesterday"
+        return f"{secs // 86400} days ago"
+
+    tool_categories = ["All Tools", "Video", "Audio", "Images", "Documents"]
 
     return render_template(
         "main/dashboard.html",
@@ -730,6 +761,10 @@ def dashboard():
         metrics=metrics,
         frequent_tools=frequent_tools,
         frequent_is_usage=frequent_is_usage,
+        queue_pos=queue_pos,
+        rel_time=_rel_time,
+        tool_categories=tool_categories,
+        total_tools=len(TOOLS),
     )
 
 @main_bp.route("/_debug/redis-url")

@@ -1333,10 +1333,17 @@ def history():
     status_filter = request.args.get("status", "")
     tool_filter = request.args.get("tool", "").strip()
     search_q = request.args.get("q", "").strip()
+    period = request.args.get("period", "").strip().lower()
     base = Job.query.filter_by(user_id=current_user.id)
     q = base
     if status_filter in {"pending", "running", "success", "failure", "cancelled"}:
         q = q.filter_by(status=status_filter)
+    if period == "today":
+        from datetime import datetime, timedelta, timezone
+        now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+        day_start = datetime(now_utc.year, now_utc.month, now_utc.day)
+        day_end = day_start + timedelta(days=1)
+        q = q.filter(Job.updated_at >= day_start, Job.updated_at < day_end)
     if tool_filter:
         q = q.filter_by(tool=tool_filter)
     if search_q:
@@ -1351,6 +1358,7 @@ def history():
         tool_filter=tool_filter,
         search_q=search_q,
         tools_used=tools_used,
+        period=period,
     )
 
 
