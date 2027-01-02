@@ -266,6 +266,36 @@ def create_app(config_class=Config):
         except Exception:
             return "Request too large.", 413
 
+    def _error_payload(code, name, description):
+        from flask import jsonify, render_template
+        wants_json = (
+            request.path.startswith('/api/')
+            or request.path.endswith('.json')
+            or request.accept_mimetypes.accept_json and not request.accept_mimetypes.accept_html
+        )
+        if wants_json:
+            return jsonify({'error': name.lower().replace(' ', '_'), 'message': description}), code
+        try:
+            return render_template('errors/error.html', code=code, name=name, description=description), code
+        except Exception:
+            return f'{code} {name}', code
+
+    @app.errorhandler(400)
+    def bad_request(e):
+        return _error_payload(400, 'Bad request', 'The request could not be understood. Please check your input and try again.')
+
+    @app.errorhandler(403)
+    def forbidden(e):
+        return _error_payload(403, 'Access denied', 'You do not have permission to access this page.')
+
+    @app.errorhandler(404)
+    def not_found(e):
+        return _error_payload(404, 'Page not found', 'The page you requested could not be found. It may have moved or the link may be incorrect.')
+
+    @app.errorhandler(500)
+    def server_error(e):
+        return _error_payload(500, 'Something went wrong', 'An unexpected error occurred. Please try again, or return to the workspace.')
+
     # =============== CLI COMMANDS ===============
     @app.cli.command("make-admin")
     @click.argument("username")

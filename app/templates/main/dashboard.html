@@ -414,9 +414,14 @@
         if (r.selectorText === selector) { sheet.deleteRule(i); }
       }
       sheet.insertRule(selector + '{width:' + prog + '%}', sheet.cssRules.length);
-    } else {
-      var bar = document.getElementById('jbar-' + jobId);
-      if (bar) bar.style.width = prog + '%';
+    } else if (styleEl) {
+      // Fallback: update textContent of nonce'd style element (CSP-safe).
+      var selector2 = '#jbar-' + jobId;
+      var rule2 = selector2 + '{width:' + prog + '%}';
+      var txt2 = styleEl.textContent || '';
+      var re2 = new RegExp('#jbar-' + jobId + '\{width:[^}]+\}');
+      if (re2.test(txt2)) { styleEl.textContent = txt2.replace(re2, rule2); }
+      else { styleEl.textContent = txt2 + '\n' + rule2; }
     }
   }
   poll = function(){

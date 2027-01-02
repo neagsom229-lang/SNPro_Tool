@@ -89,9 +89,10 @@
            aria-valuenow="{{ job.progress or 0 }}" aria-valuemin="0" aria-valuemax="100"
            aria-label="Job progress"></div>
     </div>
-    <script nonce="{{ csp_nonce }}">
-      document.getElementById('jobProgressBar').style.width = '{{ job.progress or 0 }}%';
-    </script>
+    <style nonce="{{ csp_nonce }}" id="jobProgressStyle">
+      #jobProgressBar { width: {{ job.progress or 0 }}%; }
+      #jobStepper { --job-progress: {{ job.progress or 0 }}; }
+    </style>
 
     <p id="jobStageRow" class="job-stage small text-body-secondary" {% if not job.stage %}hidden{% endif %}>
       <i class="bi bi-activity me-1" aria-hidden="true"></i>Stage: <span id="jobStage">{{ job.stage or '' }}</span>
