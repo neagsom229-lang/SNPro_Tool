@@ -8,7 +8,7 @@ services:
   - type: web
     name: snpro-web
     env: python
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && pybabel compile -d translations
     startCommand: gunicorn run:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
     healthCheckPath: /healthz
     envVars:
@@ -40,7 +40,7 @@ services:
   - type: worker
     name: snpro-worker
     env: python
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && pybabel compile -d translations
     startCommand: celery -A celery_worker.celery worker -B --loglevel=info --concurrency=2 -Q heavy,light,whisper
     envVars:
       - key: FLASK_SECRET_KEY

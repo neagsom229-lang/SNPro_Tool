@@ -1,9 +1,9 @@
 import os
 import gzip
-from flask import Flask, g, request, url_for
+from flask import Flask, g, request, url_for, session
 from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config, BASE_DIR
-from extensions import db, login_manager, csrf, migrate, limiter, make_celery
+from extensions import db, login_manager, csrf, migrate, limiter, make_celery, babel
 from datetime import datetime, timezone
 import click
 
@@ -61,6 +61,27 @@ def create_app(config_class=Config):
     csrf.init_app(app)
     migrate.init_app(app, db)
     limiter.init_app(app)
+
+    def select_locale():
+        supported = app.config.get("BABEL_SUPPORTED_LOCALES", ["en"])
+        default = app.config.get("BABEL_DEFAULT_LOCALE", "en")
+        try:
+            from flask_login import current_user as _cu
+            if _cu.is_authenticated:
+                lang = getattr(_cu, "preferred_language", None)
+                if lang in supported:
+                    return lang
+        except Exception:
+            pass
+        lang = session.get("lang")
+        if lang in supported:
+            return lang
+        lang = request.cookies.get("lang")
+        if lang in supported:
+            return lang
+        return default
+
+    babel.init_app(app, locale_selector=select_locale)
     make_celery(app)  # Celery must be configured before importing tasks (blueprints)
 
     # Import all models so SQLAlchemy knows about them
@@ -155,7 +176,19 @@ def create_app(config_class=Config):
             if os.path.exists(file_path):
                 v = str(int(os.path.getmtime(file_path)))
             return url_for('static', filename=filename) + (f"?v={v}" if v else "")
-        return {"csp_nonce": getattr(g, "csp_nonce", ""), "static_url": static_url}
+        try:
+            from flask_babel import get_locale as _get_locale
+            current_locale = str(_get_locale() or app.config.get("BABEL_DEFAULT_LOCALE", "en"))
+        except Exception:
+            current_locale = app.config.get("BABEL_DEFAULT_LOCALE", "en")
+        from utils import job_status_label as _job_status_label
+        return {
+            "csp_nonce": getattr(g, "csp_nonce", ""),
+            "static_url": static_url,
+            "current_locale": current_locale,
+            "available_languages": app.config.get("LANGUAGES", {"en": "English", "km": "?????"}),
+            "job_status_label": _job_status_label,
+        }
 
     # Register blueprints (imported after Celery init)
     from app.auth.routes import auth_bp
@@ -282,19 +315,35 @@ def create_app(config_class=Config):
 
     @app.errorhandler(400)
     def bad_request(e):
-        return _error_payload(400, 'Bad request', 'The request could not be understood. Please check your input and try again.')
+        try:
+            from flask_babel import gettext as _
+            return _error_payload(400, _('Bad request'), _('The request could not be understood. Please check your input and try again.'))
+        except Exception:
+            return _error_payload(400, 'Bad request', 'The request could not be understood. Please check your input and try again.')
 
     @app.errorhandler(403)
     def forbidden(e):
-        return _error_payload(403, 'Access denied', 'You do not have permission to access this page.')
+        try:
+            from flask_babel import gettext as _
+            return _error_payload(403, _('Access denied'), _('You do not have permission to access this page.'))
+        except Exception:
+            return _error_payload(403, 'Access denied', 'You do not have permission to access this page.')
 
     @app.errorhandler(404)
     def not_found(e):
-        return _error_payload(404, 'Page not found', 'The page you requested could not be found. It may have moved or the link may be incorrect.')
+        try:
+            from flask_babel import gettext as _
+            return _error_payload(404, _('Page not found'), _('The page you requested could not be found. It may have moved or the link may be incorrect.'))
+        except Exception:
+            return _error_payload(404, 'Page not found', 'The page you requested could not be found. It may have moved or the link may be incorrect.')
 
     @app.errorhandler(500)
     def server_error(e):
-        return _error_payload(500, 'Something went wrong', 'An unexpected error occurred. Please try again, or return to the workspace.')
+        try:
+            from flask_babel import gettext as _
+            return _error_payload(500, _('Something went wrong'), _('An unexpected error occurred. Please try again, or return to the workspace.'))
+        except Exception:
+            return _error_payload(500, 'Something went wrong', 'An unexpected error occurred. Please try again, or return to the workspace.')
 
     # =============== CLI COMMANDS ===============
     @app.cli.command("make-admin")

@@ -13,6 +13,7 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     full_name = db.Column(db.String(120), nullable=True, default="")
     is_admin = db.Column(db.Boolean, default=False, nullable=False)
+    preferred_language = db.Column(db.String(5), nullable=False, default="en")
 
     # Verification & Security fields
     is_verified = db.Column(db.Boolean, default=False, nullable=False)

@@ -1,5 +1,22 @@
 from datetime import datetime, timezone
 
+def job_status_label(status):
+    # Lazy import to avoid hard dependency during some CLI contexts
+    try:
+        from flask_babel import gettext as _
+    except Exception:
+        _ = lambda s, **k: s % k if k else s
+    labels = {
+        'pending': _('Queued'),
+        'running': _('Processing'),
+        'cancelling': _('Cancelling'),
+        'success': _('Completed'),
+        'failure': _('Failed'),
+        'cancelled': _('Cancelled'),
+    }
+    return labels.get(status, status.replace('_', ' ').title() if status else '')
+
+
 def utcnow():
     """Return timezone-aware UTC datetime."""
     return datetime.now(timezone.utc)

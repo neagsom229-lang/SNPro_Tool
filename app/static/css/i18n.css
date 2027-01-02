@@ -1,0 +1,143 @@
+/* Language switcher */
+.lang-switcher-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border, #d9d9d9);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+}
+.lang-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted, #555);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  min-width: 2.5rem;
+}
+.lang-btn:hover { color: var(--text, #111); background: var(--surface-alt, #f5f5f5); }
+.lang-btn.is-active {
+  background: var(--accent, #f9b128);
+  color: #111;
+}
+.lang-btn:focus-visible {
+  outline: 2px solid var(--accent, #f9b128);
+  outline-offset: 1px;
+}
+.lang-switcher--mkt .lang-btn { font-size: 0.74rem; padding: 0.3rem 0.55rem; }
+
+@media (max-width: 767.98px) {
+  .app-header-right .lang-switcher { margin-right: 0.15rem; }
+  .lang-btn { padding: 0.35rem 0.5rem; font-size: 0.74rem; }
+}
+
+/* Khmer typography (Kantumruy Pro / Noto Sans Khmer) */
+:lang(km) {
+  --font-sans: "Kantumruy Pro", "Noto Sans Khmer", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Kantumruy Pro", "Noto Sans Khmer", "Inter", system-ui, -apple-system, sans-serif;
+}
+html[lang="km"] body,
+html[lang="km"] button,
+html[lang="km"] input,
+html[lang="km"] select,
+html[lang="km"] textarea,
+html[lang="km"] .btn,
+html[lang="km"] .sidebar-link,
+html[lang="km"] .dropdown-item,
+html[lang="km"] .nav-link {
+  font-family: "Kantumruy Pro", "Noto Sans Khmer", "Inter", system-ui, -apple-system, sans-serif;
+}
+html[lang="km"] body {
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+html[lang="km"] .page-title,
+html[lang="km"] .ws-hero-title,
+html[lang="km"] .mkt-hero h1,
+html[lang="km"] .hero-title,
+html[lang="km"] h1, html[lang="km"] h2, html[lang="km"] h3,
+html[lang="km"] h4, html[lang="km"] h5, html[lang="km"] h6 {
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+html[lang="km"] .btn,
+html[lang="km"] .sidebar-link span,
+html[lang="km"] .nav-link,
+html[lang="km"] .dropdown-item,
+html[lang="km"] .badge,
+html[lang="km"] .v3-chip,
+html[lang="km"] .filter-btn,
+html[lang="km"] .category-btn,
+html[lang="km"] .mkt-links a,
+html[lang="km"] .footer-heading {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  font-style: normal;
+}
+/* Khmer words don't break on spaces - allow wrapping and avoid clipping */
+html[lang="km"] .btn,
+html[lang="km"] .sidebar-link,
+html[lang="km"] .nav-link,
+html[lang="km"] .dropdown-item,
+html[lang="km"] .v3-tool-name,
+html[lang="km"] .v3-tool-desc,
+html[lang="km"] .v3-stat-label,
+html[lang="km"] .page-subtitle,
+html[lang="km"] .panel-hint,
+html[lang="km"] .text-dim,
+html[lang="km"] .form-label,
+html[lang="km"] .form-text,
+html[lang="km"] .form-check-label,
+html[lang="km"] .alert,
+html[lang="km"] .card-snpro,
+html[lang="km"] td,
+html[lang="km"] th {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.7;
+}
+html[lang="km"] .btn {
+  white-space: normal;
+  height: auto;
+  min-height: 2.75rem;
+  line-height: 1.5;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+html[lang="km"] .btn-sm {
+  min-height: 2.1rem;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+html[lang="km"] .sidebar-link {
+  height: auto;
+  min-height: 40px;
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+  align-items: flex-start;
+}
+html[lang="km"] .sidebar-link i { margin-top: 0.2rem; }
+html[lang="km"] .v3-chip,
+html[lang="km"] .category-btn,
+html[lang="km"] .filter-btn {
+  white-space: normal;
+  height: auto;
+  min-height: 34px;
+  line-height: 1.4;
+}
+html[lang="km"] .v3-tool-card { min-height: 0; }
+html[lang="km"] .v3-tool-desc { -webkit-line-clamp: 3; min-height: 0; }
+html[lang="km"] .table-responsive { overflow-x: auto; }
+html[lang="km"] .breadcrumb { flex-wrap: wrap; }
+html[lang="km"] input::placeholder,
+html[lang="km"] textarea::placeholder { line-height: 1.6; }
+/* Keep brand/numeric bits stable */
+.brand-logo, .brand-mark svg, code, pre, kbd { font-family: inherit; }

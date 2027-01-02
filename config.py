@@ -100,6 +100,12 @@ class Config:
             RATELIMIT_STORAGE_URI = _redis_url
     RATELIMIT_DEFAULT = "200 per hour"
 
+    # ---- i18n / languages ----
+    BABEL_DEFAULT_LOCALE = "en"
+    BABEL_SUPPORTED_LOCALES = ["en", "km"]
+    LANGUAGES = {"en": "English", "km": "?????"}
+    BABEL_TRANSLATION_DIRECTORIES = os.path.join(BASE_DIR, "translations")
+
     # ---- Allowed file extensions (used by _ext_ok) ----
     ALLOWED_AUDIO_EXT = {
         "mp3", "wav", "m4a", "ogg", "flac",
