@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}About — SNPro{% endblock %}
+{% block title %}{{ _('About') }} — SNPro{% endblock %}
 {% block extra_head %}
 <style nonce="{{ csp_nonce }}">
   .about-hero { background: linear-gradient(145deg, var(--surface), var(--surface-2)); border-radius: 20px; padding: 3.5rem 2rem; border: 1px solid var(--border); }
@@ -12,7 +12,7 @@
 {% block content %}
 <div class="container py-4 py-md-5">
   <div class="about-hero text-center mb-5">
-    <p class="page-eyebrow">About SNPro</p>
+    <p class="page-eyebrow">{{ _('About SNPro') }}</p>
     <h1 class="display-5 fw-bold">A practical workspace for media jobs</h1>
     <p class="lead text-body-secondary mt-3 mx-auto about-lead">
       SNPro brings video, audio, image, document, and QR tools into one private account — so you can upload, process, track jobs, and download results in one place.

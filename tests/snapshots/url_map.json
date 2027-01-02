@@ -180,6 +180,13 @@
     "endpoint": "main.search"
   },
   {
+    "rule": "/set-language",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "main.set_language"
+  },
+  {
     "rule": "/settings",
     "methods": [
       "GET"

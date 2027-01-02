@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ title or 'Settings' }} - SNPro{% endblock %}
+{% block title %}{{ title or _('Settings') }} - {{ _('SNPro') }}{% endblock %}
 {% block content %}
 {% if title or content %}
   {# Static content pages (Contact/Terms/Privacy) reuse this template #}
@@ -13,52 +13,64 @@
 <div class="account-workspace">
   <header class="page-header">
     <div class="page-header-copy">
-      <p class="page-eyebrow">Account</p>
-      <h1 class="page-title">Settings</h1>
-      <p class="page-subtitle">Manage appearance and account access. Only settings supported by this workspace are shown.</p>
+      <p class="page-eyebrow">{{ _('Account') }}</p>
+      <h1 class="page-title">{{ _('Settings') }}</h1>
+      <p class="page-subtitle">{{ _('Manage appearance and account access. Only settings supported by this workspace are shown.') }}</p>
     </div>
   </header>
 
   <div class="settings-grid">
+    <section class="card-snpro p-4" aria-labelledby="languageHeading">
+      <h2 class="h6 mb-2" id="languageHeading"><i class="bi bi-translate me-2" aria-hidden="true"></i>{{ _('Language') }}</h2>
+      <p class="text-dim small">{{ _('Choose the interface language. Your choice is saved to your account.') }}</p>
+      <form method="post" action="{{ url_for('main.set_language') }}" class="d-flex gap-2 flex-wrap align-items-center">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button type="submit" name="lang" value="en" class="btn btn-sm {% if current_locale == 'en' %}btn-accent{% else %}btn-outline-snpro{% endif %}" aria-pressed="{{ 'true' if current_locale == 'en' else 'false' }}" lang="en">English</button>
+        <button type="submit" name="lang" value="km" class="btn btn-sm {% if current_locale == 'km' %}btn-accent{% else %}btn-outline-snpro{% endif %}" aria-pressed="{{ 'true' if current_locale == 'km' else 'false' }}" lang="km">?????</button>
+      </form>
+      <p class="text-dim small mt-3 mb-0">{{ _('Applies to the whole workspace.') }}</p>
+    </section>
+
     <section class="card-snpro p-4" aria-labelledby="appearanceHeading">
-      <h2 class="h6 mb-2" id="appearanceHeading"><i class="bi bi-palette me-2" aria-hidden="true"></i>Appearance</h2>
-      <p class="text-dim small">Theme preference is saved on this device using the existing workspace theme setting.</p>
+      <h2 class="h6 mb-2" id="appearanceHeading"><i class="bi bi-palette me-2" aria-hidden="true"></i>{{ _('Appearance') }}</h2>
+      <p class="text-dim small">{{ _('Theme preference is saved on this device using the existing workspace theme setting.') }}</p>
       <div class="d-flex gap-2 flex-wrap">
-        <button type="button" class="btn btn-outline-snpro btn-sm" data-theme-toggle aria-label="Toggle light or dark theme"><i class="bi bi-circle-half" aria-hidden="true"></i> Toggle theme</button>
-        <button type="button" class="btn btn-outline-snpro btn-sm" data-theme-system aria-label="Use system default theme"><i class="bi bi-laptop" aria-hidden="true"></i> Use system default</button>
+        <button type="button" class="btn btn-outline-snpro btn-sm" data-theme-toggle aria-label="{{ _('Toggle light or dark theme') }}"><i class="bi bi-circle-half" aria-hidden="true"></i> {{ _('Toggle theme') }}</button>
+        <button type="button" class="btn btn-outline-snpro btn-sm" data-theme-system aria-label="{{ _('Use system default theme') }}"><i class="bi bi-laptop" aria-hidden="true"></i> {{ _('Use system default') }}</button>
       </div>
-      <p class="text-dim small mt-3 mb-0">Applies to the current browser/device.</p>
+      <p class="text-dim small mt-3 mb-0">{{ _('Applies to the current browser/device.') }}</p>
     </section>
 
     <section class="card-snpro p-4" aria-labelledby="securityHeading">
-      <h2 class="h6 mb-2" id="securityHeading"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Account security</h2>
-      <p class="text-dim small">Password changes are handled on Profile. Current password is required and the form is CSRF-protected.</p>
-      <a href="{{ url_for('main.profile') }}" class="btn btn-outline-snpro btn-sm">Manage password</a>
+      <h2 class="h6 mb-2" id="securityHeading"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>{{ _('Account security') }}</h2>
+      <p class="text-dim small">{{ _('Password changes are handled on Profile. Current password is required and the form is CSRF-protected.') }}</p>
+      <a href="{{ url_for('main.profile') }}" class="btn btn-outline-snpro btn-sm">{{ _('Manage password') }}</a>
     </section>
 
     <section class="card-snpro p-4" aria-labelledby="profileHeading">
-      <h2 class="h6 mb-2" id="profileHeading"><i class="bi bi-person me-2" aria-hidden="true"></i>Profile</h2>
-      <p class="text-dim small">Update your username, email, or password from your profile page.</p>
-      <a href="{{ url_for('main.profile') }}" class="btn btn-outline-snpro btn-sm">Open profile</a>
+      <h2 class="h6 mb-2" id="profileHeading"><i class="bi bi-person me-2" aria-hidden="true"></i>{{ _('Profile') }}</h2>
+      <p class="text-dim small">{{ _('Update your username, email, or password from your profile page.') }}</p>
+      <a href="{{ url_for('main.profile') }}" class="btn btn-outline-snpro btn-sm">{{ _('Open profile') }}</a>
     </section>
 
     <section class="card-snpro p-4" aria-labelledby="activityHeading">
-      <h2 class="h6 mb-2" id="activityHeading"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Activity</h2>
-      <p class="text-dim small">Review job history and download completed results.</p>
-      <a href="{{ url_for('tools.history') }}" class="btn btn-outline-snpro btn-sm">View history</a>
+      <h2 class="h6 mb-2" id="activityHeading"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ _('Activity') }}</h2>
+      <p class="text-dim small">{{ _('Review job history and download completed results.') }}</p>
+      <a href="{{ url_for('tools.history') }}" class="btn btn-outline-snpro btn-sm">{{ _('View history') }}</a>
     </section>
 
     <section class="card-snpro p-4" aria-labelledby="supportHeading">
-      <h2 class="h6 mb-2" id="supportHeading"><i class="bi bi-headset me-2" aria-hidden="true"></i>Support</h2>
-      <p class="text-dim small">Get help or contact the team.</p>
-      <a href="{{ url_for('main.contact') }}" class="btn btn-outline-snpro btn-sm">Contact support</a>
+      <h2 class="h6 mb-2" id="supportHeading"><i class="bi bi-headset me-2" aria-hidden="true"></i>{{ _('Support') }}</h2>
+      <p class="text-dim small">{{ _('Get help or contact the team.') }}</p>
+      <a href="{{ url_for('main.contact') }}" class="btn btn-outline-snpro btn-sm">{{ _('Contact support') }}</a>
     </section>
   </div>
 
   <hr class="my-4">
   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <span class="text-dim small">Signed in as <strong>{{ current_user.username }}</strong></span>
-    <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm">Sign out</a>
+    <span class="text-dim small">{{ _('Signed in as %(username)s', username=current_user.username) }}</span>
+    <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm">{{ _('Sign out') }}</a>
   </div>
 </div>
 {% endif %}

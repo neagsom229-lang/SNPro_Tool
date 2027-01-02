@@ -4,6 +4,7 @@ import hashlib
 import secrets
 from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app, session
 from flask_login import login_user, logout_user, login_required, current_user
+from flask_babel import gettext as _
 from sqlalchemy import or_
 from urllib.parse import urlparse, urlencode
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -14,6 +15,7 @@ from extensions import db, limiter
 from models import User
 from utils import utcnow, ensure_utc
 from app.auth.forms import RegisterForm, LoginForm, ForgotPasswordForm, ResetPasswordForm
+from flask_babel import lazy_gettext as _l
 from app.auth.email import send_async_email
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
@@ -43,7 +45,7 @@ def register():
             or_(User.username == form.username.data.strip(), User.email == form.email.data.strip().lower())
         ).first()
         if existing:
-            flash("Username or email already taken.", "danger")
+            flash(_("Username or email already taken."), "danger")
         else:
             token = secrets.token_urlsafe(32)
             # Without SMTP credentials the verification email can never be
@@ -75,15 +77,15 @@ def register():
                 try:
                     send_async_email.delay(
                         to_email=user.email,
-                        subject="Verify Your SNPro System Account",
+                        subject=_("Verify Your SNPro System Account"),
                         template_name="verify_email",
                         context={"username": user.username, "verify_url": verify_url}
                     )
                 except Exception as e:
                     current_app.logger.warning("Failed to queue verification email: %s", e)
-                flash("Account created successfully! Please check your email inbox to verify your account before logging in.", "success")
+                flash(_("Account created successfully! Please check your email inbox to verify your account before logging in."), "success")
             else:
-                flash("Account created and verified locally (email delivery is not configured). You can sign in now.", "success")
+                flash(_("Account created and verified locally (email delivery is not configured). You can sign in now."), "success")
             return redirect(url_for("auth.login"))
 
     return render_template("auth/register.html", form=form)
@@ -97,7 +99,7 @@ def verify_email(token):
 
     user = User.query.filter_by(verification_token=token).first()
     if not user or not user.verification_token_expires or ensure_utc(user.verification_token_expires) < utcnow():
-        flash("Invalid or expired verification link.", "danger")
+        flash(_("Invalid or expired verification link."), "danger")
         return redirect(url_for("auth.login"))
 
     user.is_verified = True
@@ -105,7 +107,7 @@ def verify_email(token):
     user.verification_token_expires = None
     db.session.commit()
 
-    flash("Email verified successfully! You can now sign in.", "success")
+    flash(_("Email verified successfully! You can now sign in."), "success")
     return redirect(url_for("auth.login"))
 
 
@@ -125,7 +127,7 @@ def google_login():
         return redirect(url_for("main.dashboard"))
     supabase_url, supabase_key = _supabase_config()
     if not supabase_url or not supabase_key:
-        flash("Google sign-in is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.", "warning")
+        flash(_("Google sign-in is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY."), "warning")
         return redirect(url_for("auth.login"))
     # PKCE: store the verifier in the session, send its S256 challenge.
     code_verifier = secrets.token_urlsafe(32)
@@ -157,7 +159,7 @@ def google_callback():
         flash("Google sign-in is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.", "warning")
         return redirect(url_for("auth.login"))
     if request.args.get("error"):
-        flash("Google sign-in was cancelled.", "warning")
+        flash(_("Google sign-in was cancelled."), "warning")
         return redirect(url_for("auth.login"))
     code = request.args.get("code")
     if not code:
@@ -165,7 +167,7 @@ def google_callback():
         return redirect(url_for("auth.login"))
     code_verifier = session.pop("google_oauth_code_verifier", None)
     if not code_verifier:
-        flash("Google sign-in failed (missing code verifier).", "danger")
+        flash(_("Google sign-in failed (missing code verifier)."), "danger")
         return redirect(url_for("auth.login"))
     try:
         resp = requests.post(
@@ -178,11 +180,11 @@ def google_callback():
             timeout=15,
         )
     except requests.RequestException:
-        flash("Google sign-in failed (could not reach Supabase).", "danger")
+        flash(_("Google sign-in failed (could not reach Supabase)."), "danger")
         return redirect(url_for("auth.login"))
     if resp.status_code != 200:
         current_app.logger.warning("Google OAuth token exchange failed: %s", resp.status_code)
-        flash("Google sign-in failed. Please try again.", "danger")
+        flash(_("Google sign-in failed. Please try again."), "danger")
         return redirect(url_for("auth.login"))
     try:
         data = resp.json()
@@ -192,7 +194,7 @@ def google_callback():
     user_info = data.get("user") or {}
     email = user_info.get("email")
     if not email:
-        flash("Google sign-in did not return an email.", "danger")
+        flash(_("Google sign-in did not return an email."), "danger")
         return redirect(url_for("auth.login"))
     user = User.query.filter_by(email=email.lower()).first()
     if not user:
@@ -226,7 +228,7 @@ def google_callback():
             user.is_verified = True
             db.session.commit()
     login_user(user, remember=False)
-    flash("Signed in with Google.", "success")
+    flash(_("Signed in with Google."), "success")
     next_page = session.pop("google_oauth_next", None)
     return redirect(_safe_next_url(next_page))
 
@@ -245,7 +247,7 @@ def login():
         # Check account lockout
         if user and user.is_locked:
             remaining_mins = int((ensure_utc(user.locked_until) - utcnow()).total_seconds() / 60) + 1
-            flash(f"Account is temporarily locked due to multiple failed login attempts. Please try again in {remaining_mins} minutes.", "danger")
+            flash(_("Account is temporarily locked due to multiple failed login attempts. Please try again in %(minutes)s minutes.", minutes=remaining_mins), "danger")
             return render_template("auth/login.html", form=form)
 
         ok = False
@@ -257,7 +259,7 @@ def login():
 
         if ok and user:
             if not user.is_verified:
-                flash("Please verify your email address before logging in. Check your inbox for the verification link.", "warning")
+                flash(_("Please verify your email address before logging in. Check your inbox for the verification link."), "warning")
                 return render_template("auth/login.html", form=form)
 
             # Reset failed attempts & update last login
@@ -269,7 +271,7 @@ def login():
             login_user(user, remember=form.remember.data)
             next_page = request.args.get("next")
             safe_next = _safe_next_url(next_page)
-            flash(f"Welcome back, {user.username}!", "success")
+            flash(_("Welcome back, %(name)s!", name=user.username), "success")
             return redirect(safe_next)
         else:
             if user:
@@ -277,10 +279,10 @@ def login():
                 if user.failed_login_attempts >= 5:
                     user.locked_until = utcnow() + timedelta(minutes=15)
                     db.session.commit()
-                    flash("Too many failed login attempts. Your account has been locked for 15 minutes.", "danger")
+                    flash(_("Too many failed login attempts. Your account has been locked for 15 minutes."), "danger")
                 else:
                     db.session.commit()
-                    flash("Invalid credentials.", "danger")
+                    flash(_("Invalid credentials."), "danger")
             else:
                 flash("Invalid credentials.", "danger")
 
@@ -309,14 +311,14 @@ def forgot_password():
             try:
                 send_async_email.delay(
                     to_email=user.email,
-                    subject="Password Reset Request - SNPro System",
+                    subject=_("Password Reset Request - SNPro System"),
                     template_name="reset_password",
                     context={"username": user.username, "reset_url": reset_url}
                 )
             except Exception:
                 pass
 
-        flash("If an account with that email exists, a password reset link has been sent.", "info")
+        flash(_("If an account with that email exists, a password reset link has been sent."), "info")
         return redirect(url_for("auth.login"))
 
     return render_template("auth/forgot_password.html", form=form)
@@ -330,7 +332,7 @@ def reset_password(token):
 
     user = User.query.filter_by(reset_password_token=token).first()
     if not user or not user.reset_password_expires or ensure_utc(user.reset_password_expires) < utcnow():
-        flash("Invalid or expired password reset link.", "danger")
+        flash(_("Invalid or expired password reset link."), "danger")
         return redirect(url_for("auth.login"))
 
     form = ResetPasswordForm()
@@ -342,7 +344,7 @@ def reset_password(token):
         user.locked_until = None
         db.session.commit()
 
-        flash("Your password has been successfully reset. You can now sign in.", "success")
+        flash(_("Your password has been successfully reset. You can now sign in."), "success")
         return redirect(url_for("auth.login"))
 
     return render_template("auth/reset_password.html", form=form)
@@ -352,5 +354,5 @@ def reset_password(token):
 @login_required
 def logout():
     logout_user()
-    flash("You have been signed out.", "info")
+    flash(_("You have been signed out."), "info")
     return redirect(url_for("main.index"))

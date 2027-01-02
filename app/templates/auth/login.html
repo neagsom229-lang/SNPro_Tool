@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Sign in — SNPro{% endblock %}
+{% block title %}{{ _('Sign in') }} - {{ _('SNPro') }}{% endblock %}
 {% block content %}
 <div class="auth-shell card-snpro p-4 p-md-5">
   <div class="auth-brand mb-4">
-    <p class="page-eyebrow">SNPro Workspace</p>
-    <h1 class="h3 mb-2">Welcome back</h1>
-    <p class="text-body-secondary mb-0">Sign in to access your tools, jobs, and results.</p>
+    <p class="page-eyebrow">{{ _('SNPro Workspace') }}</p>
+    <h1 class="h3 mb-2">{{ _('Welcome back') }}</h1>
+    <p class="text-body-secondary mb-0">{{ _('Sign in to access your tools, jobs, and results.') }}</p>
   </div>
 
   <form method="post" novalidate class="auth-form">
@@ -13,7 +13,7 @@
 
     <div class="mb-3">
       {{ form.username.label(class_="form-label") }}
-      {{ form.username(class_="form-control", placeholder="Username or email", autocomplete="username") }}
+      {{ form.username(class_="form-control", placeholder=_('Username or email'), autocomplete="username") }}
       {% for e in form.username.errors %}
         <div class="text-danger small mt-1" role="alert" aria-live="polite">{{ e }}</div>
       {% endfor %}
@@ -22,11 +22,11 @@
     <div class="mb-3">
       <div class="d-flex justify-content-between align-items-center gap-2">
         {{ form.password.label(class_="form-label mb-0") }}
-        <a class="small" href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+        <a class="small" href="{{ url_for('auth.forgot_password') }}">{{ _('Forgot password?') }}</a>
       </div>
       <div class="input-group mt-2">
-        {{ form.password(class_="form-control", placeholder="Enter your password", id="password", autocomplete="current-password") }}
-        <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#password" aria-label="Show password">
+        {{ form.password(class_="form-control", placeholder=_('Enter your password'), id="password", autocomplete="current-password") }}
+        <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#password" aria-label="{{ _('Show password') }}">
           <i class="bi bi-eye" aria-hidden="true"></i>
         </button>
       </div>
@@ -44,21 +44,21 @@
   </form>
 
   <div class="my-4">
-    <div class="text-center text-body-secondary small mb-3">or</div>
+    <div class="text-center text-body-secondary small mb-3">{{ _('or') }}</div>
     {% if config.get('SUPABASE_URL') and config.get('SUPABASE_ANON_KEY') %}
     <a href="{{ url_for('auth.google_login') }}" class="btn btn-outline-secondary w-100">
-      <i class="bi bi-google me-1" aria-hidden="true"></i> Sign in with Google
+      <i class="bi bi-google me-1" aria-hidden="true"></i> {{ _('Sign in with Google') }}
     </a>
     {% else %}
-    <button type="button" class="btn btn-outline-secondary w-100" disabled aria-disabled="true" title="Google sign-in is not configured">
-      <i class="bi bi-google me-1" aria-hidden="true"></i> Google sign-in unavailable
+    <button type="button" class="btn btn-outline-secondary w-100" disabled aria-disabled="true" title="{{ _('Google sign-in is not configured') }}">
+      <i class="bi bi-google me-1" aria-hidden="true"></i> {{ _('Google sign-in unavailable') }}
     </button>
-    <p class="small text-body-secondary mt-2 mb-0">Google sign-in is not configured in this environment.</p>
+    <p class="small text-body-secondary mt-2 mb-0">{{ _('Google sign-in is not configured in this environment.') }}</p>
     {% endif %}
   </div>
 
   <p class="text-body-secondary mb-0 small border-top pt-3">
-    No account yet? <a href="{{ url_for('auth.register') }}">Create one</a>.
+    {{ _('No account yet?') }} <a href="{{ url_for('auth.register') }}">{{ _('Create one') }}</a>.
   </p>
 </div>
 {% endblock %}

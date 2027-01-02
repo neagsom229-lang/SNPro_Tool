@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Create account — SNPro{% endblock %}
+{% block title %}{{ _('Create account') }} - {{ _('SNPro') }}{% endblock %}
 {% block content %}
 <div class="auth-shell card-snpro p-4 p-md-5">
   <div class="auth-brand mb-4">
-    <p class="page-eyebrow">SNPro Workspace</p>
-    <h1 class="h3 mb-2">Create your account</h1>
-    <p class="text-body-secondary mb-0">Get a private workspace for your media tools, jobs, and results.</p>
+    <p class="page-eyebrow">{{ _('SNPro Workspace') }}</p>
+    <h1 class="h3 mb-2">{{ _('Create your account') }}</h1>
+    <p class="text-body-secondary mb-0">{{ _('Get a private workspace for your media tools, jobs, and results.') }}</p>
   </div>
 
   <form method="post" novalidate class="auth-form">
@@ -13,7 +13,7 @@
 
     <div class="mb-3">
       {{ form.username.label(class_="form-label") }}
-      {{ form.username(class_="form-control", placeholder="Choose a username", autocomplete="username") }}
+      {{ form.username(class_="form-control", placeholder=_('Choose a username'), autocomplete="username") }}
       {% for e in form.username.errors %}
         <div class="text-danger small mt-1" role="alert" aria-live="polite">{{ e }}</div>
       {% endfor %}
@@ -21,7 +21,7 @@
 
     <div class="mb-3">
       {{ form.full_name.label(class_="form-label") }}
-      {{ form.full_name(class_="form-control", placeholder="Your name (optional)", autocomplete="name") }}
+      {{ form.full_name(class_="form-control", placeholder="{{ _('Your name (optional)') }}", autocomplete="name") }}
       {% for e in form.full_name.errors %}
         <div class="text-danger small mt-1" role="alert" aria-live="polite">{{ e }}</div>
       {% endfor %}
@@ -29,7 +29,7 @@
 
     <div class="mb-3">
       {{ form.email.label(class_="form-label") }}
-      {{ form.email(class_="form-control", placeholder="you@example.com", autocomplete="email") }}
+      {{ form.email(class_="form-control", placeholder=_('you@example.com'), autocomplete="email") }}
       {% for e in form.email.errors %}
         <div class="text-danger small mt-1" role="alert" aria-live="polite">{{ e }}</div>
       {% endfor %}
@@ -38,12 +38,12 @@
     <div class="mb-3">
       {{ form.password.label(class_="form-label") }}
       <div class="input-group">
-        {{ form.password(class_="form-control", placeholder="Create a strong password", id="password", autocomplete="new-password") }}
-        <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#password" aria-label="Show password">
+        {{ form.password(class_="form-control", placeholder=_('Create a strong password'), id="password", autocomplete="new-password") }}
+        <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#password" aria-label="{{ _('Show password') }}">
           <i class="bi bi-eye" aria-hidden="true"></i>
         </button>
       </div>
-      <div class="form-text">At least 8 characters, with uppercase, lowercase, number, and symbol.</div>
+      <div class="form-text">{{ _('At least 8 characters, with uppercase, lowercase, number, and symbol.') }}</div>
       {% for e in form.password.errors %}
         <div class="text-danger small mt-1" role="alert" aria-live="polite">{{ e }}</div>
       {% endfor %}
@@ -52,8 +52,8 @@
     <div class="mb-4">
       {{ form.confirm.label(class_="form-label") }}
       <div class="input-group">
-        {{ form.confirm(class_="form-control", placeholder="Repeat your password", id="confirm", autocomplete="new-password") }}
-        <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#confirm" aria-label="Show confirm password">
+        {{ form.confirm(class_="form-control", placeholder=_('Repeat your password'), id="confirm", autocomplete="new-password") }}
+        <button class="btn btn-outline-secondary" type="button" data-password-toggle data-target="#confirm" aria-label="{{ _('Show confirm password') }}">
           <i class="bi bi-eye" aria-hidden="true"></i>
         </button>
       </div>
@@ -66,21 +66,21 @@
   </form>
 
   <div class="my-4">
-    <div class="text-center text-body-secondary small mb-3">or</div>
+    <div class="text-center text-body-secondary small mb-3">{{ _('or') }}</div>
     {% if config.get('SUPABASE_URL') and config.get('SUPABASE_ANON_KEY') %}
     <a href="{{ url_for('auth.google_login') }}" class="btn btn-outline-secondary w-100">
-      <i class="bi bi-google me-1" aria-hidden="true"></i> Continue with Google
+      <i class="bi bi-google me-1" aria-hidden="true"></i> {{ _('Continue with Google') }}
     </a>
     {% else %}
-    <button type="button" class="btn btn-outline-secondary w-100" disabled aria-disabled="true" title="Google sign-in is not configured">
-      <i class="bi bi-google me-1" aria-hidden="true"></i> Google sign-in unavailable
+    <button type="button" class="btn btn-outline-secondary w-100" disabled aria-disabled="true" title="{{ _('Google sign-in is not configured') }}">
+      <i class="bi bi-google me-1" aria-hidden="true"></i> {{ _('Google sign-in unavailable') }}
     </button>
-    <p class="small text-body-secondary mt-2 mb-0">Google sign-in is not configured in this environment.</p>
+    <p class="small text-body-secondary mt-2 mb-0">{{ _('Google sign-in is not configured in this environment.') }}</p>
     {% endif %}
   </div>
 
   <p class="text-body-secondary mt-0 mb-0 small border-top pt-3">
-    Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>.
+    {{ _('Already have an account?') }} <a href="{{ url_for('auth.login') }}">{{ _('Sign in') }}</a>.
   </p>
 </div>
 {% endblock %}

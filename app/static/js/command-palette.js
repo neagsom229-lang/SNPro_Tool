@@ -40,7 +40,8 @@
     items = list || [];
     activeIndex = items.length ? 0 : -1;
     if (!items.length) {
-      results.innerHTML = '<div class="cmdk-empty">No results found. Try a tool name, job, or page.</div>';
+      var _msg = (window.SNPRO_I18N && window.SNPRO_I18N.noResults) || 'No results found. Try a tool name, job, or page.';
+      results.innerHTML = '<div class="cmdk-empty">' + escHtml(_msg) + '</div>';
       return;
     }
     var html = '';

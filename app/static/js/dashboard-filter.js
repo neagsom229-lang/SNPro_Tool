@@ -58,18 +58,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (countLabel) {
       if (defaultView && !expanded && matchedCount > 8) {
-        countLabel.textContent = 'Showing 8 of ' + total + ' tools';
+        var i18n=window.SNPRO_I18N||{}; countLabel.textContent = (i18n.showingTop||'Showing top %(shown)s of %(total)s tools').replace('%(shown)s','8').replace('%(total)s',String(total));
       } else if (query || !defaultView) {
-        countLabel.textContent = 'Showing ' + visibleCount + ' of ' + total + ' tools';
+        var i18n=window.SNPRO_I18N||{}; countLabel.textContent = (i18n.showingOf||'Showing %(shown)s of %(total)s tools').replace('%(shown)s',String(visibleCount)).replace('%(total)s',String(total));
       } else {
-        countLabel.textContent = 'Showing ' + visibleCount + ' of ' + total + ' tools';
+        var i18n=window.SNPRO_I18N||{}; countLabel.textContent = (i18n.showingOf||'Showing %(shown)s of %(total)s tools').replace('%(shown)s',String(visibleCount)).replace('%(total)s',String(total));
       }
     }
 
     if (toggleToolsView) {
       const canExpand = defaultView && matchedCount > 8;
       toggleToolsView.classList.toggle('d-none', !canExpand);
-      toggleToolsView.textContent = expanded ? 'Show top 8' : 'Show all tools';
+      var i18n=window.SNPRO_I18N||{}; toggleToolsView.textContent = expanded ? (i18n.showTop8||'Show top 8') : (i18n.showAllTools||'Show all tools');
       toggleToolsView.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     }
     if (viewAllToolsLink) {
